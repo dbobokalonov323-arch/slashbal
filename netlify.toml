@@ -1,0 +1,5 @@
+# Netlify fills in config.js from two environment variables (SUPABASE_URL and SUPABASE_KEY)
+# so the keys never have to be stored in this repository.
+[build]
+  publish = "."
+  command = "if [ -n \"$SUPABASE_URL\" ] && [ -n \"$SUPABASE_KEY\" ]; then printf 'window.SB_CONFIG={url:\"%s\",key:\"%s\"};\\n' \"$SUPABASE_URL\" \"$SUPABASE_KEY\" > config.js; fi"
