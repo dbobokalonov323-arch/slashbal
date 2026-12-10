@@ -1735,6 +1735,13 @@ html[data-ui="pixel"] input:not([type=checkbox]):not([type=range]),html[data-ui=
 #chat form .btn{border-radius:12px!important;width:42px;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
 #msgs .m.me .av{display:none!important}
 
+/* rain: moderator add-to-pot row */
+#chat .rain{flex-wrap:wrap}
+#chat .rain .rain-add{flex:1 0 100%;display:none;gap:8px;margin-top:2px}
+html[data-mod="1"] #chat .rain .rain-add{display:flex}
+#chat .rain .rain-add input{flex:1;min-width:0;height:36px;border-radius:10px;padding:0 12px;background:rgba(0,0,0,.25);border:1px solid rgba(251,191,36,.35);color:var(--ink);font-size:13px}
+#chat .rain .rain-add .btn{min-height:36px;padding:0 14px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.5);color:#fde68a}
+
 
 /* ui:65-vip.css */
 /* ===== 65-vip: VIP club chip + modal ===== */
@@ -2604,7 +2611,7 @@ $$("#rig [data-k]").forEach(el=>{const k=el.dataset.k;const f=()=>{rig[k]=el.typ
 $$("[data-add]").forEach(b=>b.onclick=()=>credit(+b.dataset.add));
 $("set-go").onclick=()=>{const v=+$("set-bal").value;if(v>=0){balance=Math.floor(v);setBal()}};
 // ---------- PROFILE, CHAT, EXTRAS ----------
-const RANKS=[["Rookie",0],["Bronze",1e4],["Silver",5e4],["Gold",25e4],["Platinum",1e6],["Sapphire",5e6],["Emerald",25e6],["Ruby",1e8],["Diamond",5e8],["Obsidian",5e9],["Mythic",1e11],["Slasher",1e12]];
+const RANKS=[["Rookie",0],["Bronze",1e6],["Silver",3.5e6],["Gold",12e6],["Platinum",42e6],["Emerald",150e6],["Sapphire",500e6],["Ruby",1.8e9],["Diamond",6.5e9],["Master",23e9],["Obsidian",80e9],["Mythic",290e9],["Slasher",1e12]];
 let wag=0;
 function profile(){save();$("s-p").className=st.p>0?"pos":st.p<0?"neg":"";let i=0;RANKS.forEach((r,k)=>{if(wag>=r[1])i=k});const cur=RANKS[i],nx=RANKS[i+1];
   $("pf-rank").textContent=cur[0];$("pf-wr").textContent=st.r?Math.round(st.w/st.r*100)+"%":"—";$("pf-bal").textContent=fmt(balance);$("pf-wag").textContent=fmt(wag);$("pf-g").textContent=st.r;raceDraw();
@@ -3980,9 +3987,9 @@ window.__sbSettings={open,get:()=>S};
 // ui:58-vipcore.js
 (()=>{
 // Shared VIP tables and math. The public site's SQL uses the same numbers (site/upgrade_vip.sql).
-const TIERS=[["Rookie",0,"#94a3b8"],["Bronze",1e4,"#cd7f32"],["Silver",5e4,"#cbd5e1"],["Gold",25e4,"#fbbf24"],["Platinum",1e6,"#67e8f9"],["Sapphire",5e6,"#3b82f6"],["Emerald",25e6,"#34d399"],["Ruby",1e8,"#f43f5e"],["Diamond",5e8,"#a5f3fc"],["Obsidian",5e9,"#8b5cf6"],["Mythic",1e11,"#f472b6"],["Slasher",1e12,"#fde047"]];
-const RATE=[0,.0005,.0007,.001,.0014,.0018,.0024,.0032,.0042,.0055,.007,.009];
-const DAILY=[300,500,900,1600,3000,6500,15000,50000,250000,1500000,2e7,2.5e8];
+const TIERS=[["Rookie",0,"#94a3b8"],["Bronze",1e6,"#cd7f32"],["Silver",3.5e6,"#cbd5e1"],["Gold",12e6,"#fbbf24"],["Platinum",42e6,"#67e8f9"],["Emerald",150e6,"#34d399"],["Sapphire",500e6,"#3b82f6"],["Ruby",1.8e9,"#f43f5e"],["Diamond",6.5e9,"#a5f3fc"],["Master",23e9,"#fb923c"],["Obsidian",80e9,"#8b5cf6"],["Mythic",290e9,"#f472b6"],["Slasher",1e12,"#fde047"]];
+const RATE=[0,.0005,.0007,.0009,.0012,.0016,.0021,.0027,.0034,.0046,.006,.0075,.009];
+const DAILY=[300,2000,6000,18000,55000,160000,500000,1500000,4500000,14000000,42000000,120000000,300000000];
 const MULT=[.4,.7,1,1.6,3,6,12],WGT=[40,28,17,9,4.5,1.4,.1],NORM=.901;
 const lv=w=>{w=+w||0;let i=0;TIERS.forEach((t,k)=>{if(w>=t[1])i=k});return i};
 const prize=(l,i)=>Math.floor(DAILY[l]*MULT[i]/NORM);
@@ -4157,7 +4164,7 @@ window.__sendChat=async text=>{
 
 // ---------- commands (checked again on the server) ----------
 const HELP_ALL=["/tip <user> <amt> – send coins from your own balance"];
-const HELP=["/rain <amt> – add to the rain pot (starts a rain if none is open)","/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel","/mod <user>  /unmod <user>"];
+const HELP=["/rain <amt> – add to the rain that is open right now (or use the Add box in the rain card)","/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel","/mod <user>  /unmod <user>"];
 let onlineNames=[];
 async function runCmd(raw){
   const p=raw.slice(1).trim().split(/\s+/),c=(p.shift()||"").toLowerCase();
@@ -4171,7 +4178,7 @@ async function runCmd(raw){
   if(c==="help"&&!mod){HELP_ALL.forEach(sysLocal);return}
   if(!mod){sysLocal("Only moderators can use other commands. You can use /tip.");return}
   const amtAt2=i=>{const v=parseAmt(p[i]);return Number.isFinite(v)&&v>=0&&v<=1e15?v:NaN};
-  const run=async(fn,args)=>{const r=await sb.rpc(fn,args);if(r.error){sysLocal((r.error.message||"That command failed.").replace(/^.*?:\s*/,""));return null}return r};
+  const run=async(fn,args)=>{const r=await rpcR(fn,args);if(r.error){sysLocal((r.error.message||"That command failed.").replace(/^.*?:\s*/,""));return null}return r};
   try{
     if(c==="help"||c===""){HELP_ALL.concat(HELP).forEach(sysLocal);return}
     if(c==="rain"){const v=amtAt(0);if(!(v>=1)){sysLocal("Usage: /rain <amount>  e.g. /rain 50k");return}await run("mod_rain",{amt:v});return}
@@ -4191,13 +4198,21 @@ async function runCmd(raw){
 
 // ---------- rain (15-minute shared rain; joiners split the pot when it ends) ----------
 let rainWas=null;
+const authBad=e=>e&&/not signed in|jwt|expired|invalid token|not authenticated/i.test(e.message||"");
+async function rpcR(fn,args){let r=await sb.rpc(fn,args);
+  if(r.error&&authBad(r.error)){try{await sb.auth.refreshSession()}catch(_){}r=await sb.rpc(fn,args)}
+  return r}
 async function rainTick(){
-  try{const r=await sb.rpc("rain_tick");if(r.error||!r.data)return;const d=r.data,skew=Date.now()-d.now;
+  try{const r=await rpcR("rain_tick");
+    if(r.error){const m=r.error.message||"";window.__rainUI.set({err:authBad(r.error)?"Your session expired. Refresh the page and log in again.":/could not find|schema cache|does not exist|permission denied/i.test(m)?"Rain needs the newest SQL (run upgrade_rain2.sql in Supabase).":"Rain error: "+m.slice(0,80)});return}
+    if(!r.data)return;const d=r.data,skew=Date.now()-d.now;
     const open=!!d.id;
-    window.__rainUI.set({open,pot:d.pot||0,count:d.count||0,joined:!!d.joined,endsAt:(d.ends_at||0)+skew,total:d.total||120000,nextAt:d.next+skew});
+    window.__rainUI.set({open,pot:d.pot||0,count:d.count||0,joined:!!d.joined,endsAt:(d.ends_at||0)+skew,total:d.total||300000,nextAt:d.next+skew,nextPot:d.nextpot||0});
     if(rainWas&&rainWas.joined&&(!open||d.id!==rainWas.id)){setTimeout(claim,1500);setTimeout(claim,6000)}
-    rainWas=open?{id:d.id,joined:!!d.joined}:null}catch(_){}}
-window.__rainBE={tick:rainTick,join:async()=>{const r=await sb.rpc("rain_join");if(r.error)throw new Error((r.error.message||"Could not join").replace(/^.*?:\s*/,""));await rainTick()}};
+    rainWas=open?{id:d.id,joined:!!d.joined}:null}catch(e){window.__rainUI.set({err:"Can not reach the rain right now. Retrying."})}}
+window.__rainBE={tick:rainTick,
+  join:async()=>{const r=await rpcR("rain_join");if(r.error)throw new Error((r.error.message||"Could not join").replace(/^.*?:\s*/,""));await rainTick()},
+  add:async v=>{const r=await rpcR("mod_rain",{amt:v});if(r.error)throw new Error((r.error.message||"Could not add").replace(/^.*?:\s*/,""));await rainTick()}};
 function startRain(){rainTick();setInterval(()=>{if(!document.hidden)rainTick()},5000);addEventListener("visibilitychange",()=>{if(!document.hidden)rainTick()})}
 
 // ---------- VIP: rakeback and daily case (the server decides amounts; see 58-vipcore.js for the tables) ----------
@@ -4284,32 +4299,42 @@ setInterval(addBtn,1500);
 
 // ui:63-rain.js
 (()=>{
-// Shared rain widget. A backend (public site or artifact) feeds it via window.__rainUI.set(state) and provides window.__rainBE.
-// state = {open, pot, count, joined, endsAt, total, nextAt} with all times in this browser's clock (ms).
+// Shared rain widget. A backend (public site or artifact) feeds it via window.__rainUI.set(state) and provides window.__rainBE = {tick, join, add}.
+// state = {open, pot, count, joined, endsAt, total, nextAt, nextPot} with all times in this browser's clock (ms), or {err:"text"}.
 const $r=id=>document.getElementById(id);
 let S=null,lastOpen=false,busy=false;
 const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 window.__rainUI={set(s){S=s;paint()}};
+function sysMsg(t){try{addMsg("System",t);const l=$r("msgs").lastElementChild;if(l)l.classList.add("sys")}catch(_){}}
+(function mountAdd(){const w=document.querySelector(".rain");if(!w||$r("rain-add"))return;
+  const f=document.createElement("form");f.id="rain-add";f.className="rain-add";f.autocomplete="off";
+  f.innerHTML='<input id="rain-amt" inputmode="decimal" placeholder="Add to the pot, e.g. 5k" aria-label="Amount to add to the rain pot" maxlength="14"><button class="btn line" type="submit">Add</button>';
+  w.appendChild(f);
+  f.onsubmit=async e=>{e.preventDefault();if(!window.__mod||!window.__rainBE||!window.__rainBE.add)return;const i=$r("rain-amt"),v=Math.floor(parseAmt(i.value));
+    if(!(v>=1)){sysMsg("Type an amount to add, like 5k.");return}
+    try{await window.__rainBE.add(v);i.value="";try{sfx.cash()}catch(_){}}catch(x){sysMsg(String(x&&x.message||x||"Could not add to the rain."))}}})();
 function paint(){
   const w=document.querySelector(".rain");if(!w)return;
   const b=w.querySelector("b"),sm=w.querySelector("small"),j=$r("rain-j"),bar=$r("rain-bar"),now=Date.now();
-  if(!S||!window.__acctName){b.textContent="Rain";sm.textContent="Log in to join rains";j.disabled=true;j.textContent="Join";bar.style.width="0%";return}
+  if(S&&S.err){b.textContent="Rain";sm.textContent=S.err;j.disabled=true;j.textContent="Join";bar.style.width="0%";return}
+  if(!S||!window.__acctName){b.textContent="Rain";sm.textContent=window.__acctName?"Loading the rain…":"Log in to join rains";j.disabled=true;j.textContent="Join";bar.style.width="0%";return}
   if(S.open&&now<S.endsAt){
     lastOpen=true;
     b.textContent="Rain · "+fmt(Math.floor(S.pot));
     sm.textContent=S.count+" joined · ends in "+mmss(S.endsAt-now)+(S.count?" · "+fmt(Math.floor(S.pot/S.count))+" each":"");
     j.textContent=S.joined?"Joined ✓":"Join";j.disabled=!!S.joined||busy;
-    bar.style.width=Math.max(0,(S.endsAt-now)/(S.total||120000)*100)+"%"}
+    bar.style.width=Math.max(0,(S.endsAt-now)/(S.total||300000)*100)+"%"}
   else{
     if(lastOpen){lastOpen=false;S.open=false;if(window.__rainBE)setTimeout(()=>window.__rainBE.tick(),700)}
     b.textContent="Rain · every 15 min";
-    sm.textContent=S.nextAt?"Next rain in "+mmss(S.nextAt-now):"Waiting for the next rain";
+    sm.textContent=S.nextAt?"Next rain in "+mmss(S.nextAt-now)+(S.nextPot?" · pot "+fmt(Math.floor(S.nextPot))+" and growing":""):"Waiting for the next rain";
     j.textContent="Join";j.disabled=true;
-    bar.style.width=S.nextAt?Math.min(100,Math.max(0,100-(S.nextAt-now)/9000))+"%":"0%"}}
+    bar.style.width=S.nextAt?Math.min(100,Math.max(0,100-(S.nextAt-now)/9000))+"%":"0%";
+    if(S.nextAt&&now>=S.nextAt&&window.__rainBE&&!S._kick){S._kick=1;setTimeout(()=>window.__rainBE.tick(),600)}}}
 setInterval(paint,500);
 const j=$r("rain-j");
 if(j)j.onclick=async()=>{if(!window.__rainBE||busy)return;busy=true;j.disabled=true;
-  try{await window.__rainBE.join();try{sfx.join()}catch(_){}}catch(e){try{addMsg("System",String(e&&e.message||e||"Could not join the rain."));const l=$r("msgs").lastElementChild;if(l)l.classList.add("sys")}catch(_){}}
+  try{await window.__rainBE.join();try{sfx.join()}catch(_){}}catch(e){sysMsg(String(e&&e.message||e||"Could not join the rain."))}
   busy=false;paint()};
 paint();
 })();
