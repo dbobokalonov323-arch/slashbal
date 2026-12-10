@@ -4353,7 +4353,7 @@ function applyState(s){
   balance=Number.isFinite(+s.balance)?+s.balance:1000;wag=Number.isFinite(+s.wag)?+s.wag:0;
   Object.keys(st).forEach(k=>st[k]=0);Object.assign(st,s.st||{});
   txs.length=0;(s.txs||[]).forEach(t=>txs.push({...t,t:new Date(t.t)}));
-  if(mod&&s.rig)Object.assign(rig,s.rig);
+  if(mod&&s.rig)Object.assign(rig,s.rig);rig.crashSpd=1;
   document.querySelectorAll("#rig [data-k]").forEach(el=>{const k=el.dataset.k;if(el.type==="checkbox")el.checked=!!rig[k];else if(rig[k]!==undefined)el.value=rig[k]});
   try{$("s-r").textContent=st.r;$("s-w").textContent=st.w;$("s-p").textContent=(st.p<0?"−":"")+fmt(Math.abs(st.p));$("s-s").textContent=st.best}catch(_){}
   setBal()}
@@ -4393,8 +4393,10 @@ async function claim(){
 async function enter(user){
   spin("Loading your account…");
   try{
-    const r=await withTimeout(sb.from("profiles").select("*").eq("id",user.id).single(),15000);
-    if(r.error||!r.data)throw "Could not load your profile. Check that schema.sql was run.";
+    let r=await withTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),15000);
+    if(!r.error&&!r.data){try{await sb.rpc("ensure_profile")}catch(_){}r=await withTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),15000)}
+    if(r.error)throw "Could not load your profile: "+(r.error.message||r.error.code||"unknown")+". Run upgrade_profile_fix.sql in Supabase.";
+    if(!r.data)throw "Your account has no profile yet. Run upgrade_profile_fix.sql in Supabase, then log in again.";
     const p=r.data;if(p.banned){await bannedOut(p.ban_reason);return}me={id:user.id,u:p.username};setName(p.username);setMod(p.is_mod);
     let loc=null;try{loc=JSON.parse(localStorage.getItem("gsp:"+me.id)||"null")}catch(_){}
     const s=p.stats&&p.stats.init?{balance:p.balance,wag:p.wag,st:p.stats.st,txs:p.stats.txs,rig:mod&&loc?loc.rig:null}:(keyOf(p.username)==="voxais"?LEG:DEF());
