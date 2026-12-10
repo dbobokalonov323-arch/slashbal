@@ -3932,15 +3932,24 @@ window.__sendChat=async text=>{
   else renderRow(r.data)};
 
 // ---------- commands (checked again on the server) ----------
+const HELP_ALL=["/tip <user> <amt> – send coins from your own balance"];
 const HELP=["/rain <amt> – give everyone that many coins","/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>","/mod <user>  /unmod <user>"];
 let onlineNames=[];
 async function runCmd(raw){
   const p=raw.slice(1).trim().split(/\s+/),c=(p.shift()||"").toLowerCase();
-  if(!mod){sysLocal("Only moderators can use commands.");return}
   const amtAt=i=>{const v=parseAmt(p[i]);return Number.isFinite(v)&&v>=0&&v<=1e15?v:NaN};
+  if(c==="tip"){const v=Math.floor(amtAt(1));if(!p[0]||!(v>=1)){sysLocal("Usage: /tip <user> <amount>  e.g. /tip bob 5k");return}
+    if(v>balance){sysLocal("You do not have enough coins.");return}
+    try{try{save()}catch(_){}await flush();const r=await sb.rpc("tip_user",{target:p[0],amt:v});
+      if(r.error){sysLocal((r.error.message||"Tip failed.").replace(/^.*?:\s*/,""));return}
+      balance=Math.max(0,+r.data||0);setBal();try{save()}catch(_){}try{sfx.cash()}catch(_){}}
+    catch(_){sysLocal("Tip failed. Try again.")}return}
+  if(c==="help"&&!mod){HELP_ALL.forEach(sysLocal);return}
+  if(!mod){sysLocal("Only moderators can use other commands. You can use /tip.");return}
+  const amtAt2=i=>{const v=parseAmt(p[i]);return Number.isFinite(v)&&v>=0&&v<=1e15?v:NaN};
   const run=async(fn,args)=>{const r=await sb.rpc(fn,args);if(r.error){sysLocal((r.error.message||"That command failed.").replace(/^.*?:\s*/,""));return null}return r};
   try{
-    if(c==="help"||c===""){HELP.forEach(sysLocal);return}
+    if(c==="help"||c===""){HELP_ALL.concat(HELP).forEach(sysLocal);return}
     if(c==="rain"){const v=amtAt(0);if(!(v>=1)){sysLocal("Usage: /rain <amount>  e.g. /rain 50k");return}await run("mod_rain",{amt:v});return}
     if(c==="give"||c==="take"||c==="set"){const v=amtAt(1);if(!p[0]||!Number.isFinite(v)||(c!=="set"&&v<1)){sysLocal("Usage: /"+c+" <user> <amount>");return}await run("mod_"+c,{target:p[0],amt:v});return}
     if(c==="bal"||c==="balance"){if(!p[0]){sysLocal("Usage: /bal <user>");return}const r=await run("mod_bal",{target:p[0]});if(r)sysLocal(p[0]+" has "+fmt(+r.data||0)+" coins.");return}
