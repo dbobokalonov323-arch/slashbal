@@ -4393,8 +4393,12 @@ async function claim(){
 async function enter(user){
   spin("Loading your account…");
   try{
-    let r=await withTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),15000);
-    if(!r.error&&!r.data){try{await sb.rpc("ensure_profile")}catch(_){}r=await withTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),15000)}
+    const isNet=e=>/load failed|failed to fetch|network|timeout|timed out|fetch/i.test(String((e&&e.message)||e||""));
+    const getP=async()=>{try{return await withTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),15000)}catch(e){return {error:{message:String((e&&e.message)||e),net:1}}}};
+    let r=await getP();
+    for(let i=0;i<3&&r.error&&(r.error.net||isNet(r.error));i++){spin("Connection hiccup, retrying…");await new Promise(z=>setTimeout(z,1200*(i+1)));r=await getP()}
+    if(r.error&&(r.error.net||isNet(r.error)))throw "Can't reach the server right now ("+(r.error.message||"network error")+"). Check your internet, turn off any content blocker / VPN for this site, make sure the Supabase project isn't paused, then reload.";
+    if(!r.error&&!r.data){try{await sb.rpc("ensure_profile")}catch(_){}r=await getP()}
     if(r.error)throw "Could not load your profile: "+(r.error.message||r.error.code||"unknown")+". Run upgrade_profile_fix.sql in Supabase.";
     if(!r.data)throw "Your account has no profile yet. Run upgrade_profile_fix.sql in Supabase, then log in again.";
     const p=r.data;if(p.banned){await bannedOut(p.ban_reason);return}me={id:user.id,u:p.username};setName(p.username);setMod(p.is_mod);
