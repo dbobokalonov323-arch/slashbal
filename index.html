@@ -365,13 +365,15 @@ input[type=range]{width:100%;accent-color:var(--violet-soft);height:28px}
 .kn-t.pick::after{content:"";position:absolute;left:50%;bottom:55%;width:46%;height:120%;transform:translateX(-50%);z-index:-2;pointer-events:none;border-radius:50% 50% 0 0;background:linear-gradient(to top,rgba(167,139,250,.55),rgba(167,139,250,0));filter:blur(5px);transform-origin:50% 100%;animation:knRay 2.2s ease-in-out infinite}
 .kn-t.pop{animation:knSelect .42s cubic-bezier(.2,1.6,.4,1),knShine 2.8s .42s ease-in-out infinite,knBreath 2.4s .42s ease-in-out infinite}
 .kn-t.hit::before,.kn-t.miss::before{display:none}.kn-t.hit::after,.kn-t.miss::after{display:none}
-.kn-t.hit{background-image:linear-gradient(180deg,#12806a,#0a5a47);animation:knHit .55s cubic-bezier(.2,1.5,.4,1),knHitGlow 1.6s .55s ease-in-out infinite}
+.kn-t.hit{background-image:linear-gradient(180deg,#12806a,#0a5a47);animation:knHit .55s cubic-bezier(.2,1.5,.4,1),knHitGlow 1.6s .55s ease-in-out infinite,knJump 1.5s calc(.55s + var(--kd,0s)) ease-in-out infinite;z-index:2}
 .kn-t.hit.flash::after{display:block;content:"";position:absolute;inset:-2px;border-radius:12px;z-index:-1;border:2px solid #6ee7b7;pointer-events:none;animation:knRing .7s ease-out forwards}
 .kn-t.miss{animation:knMiss .38s ease-out}
 .kn-sp{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;pointer-events:none;z-index:3;opacity:0;animation:knSpark .62s ease-out forwards}
 .kn-sp.v{background:#ddd6fe;box-shadow:0 0 8px 2px #a78bfa}
 .kn-sp.g{background:#a7f3d0;box-shadow:0 0 9px 3px #34d399}
 .kn-sp.r{background:#fda4af;box-shadow:0 0 6px 1px #fb7185;width:5px;height:5px}
+@keyframes knJump{0%,100%{translate:0 0;rotate:0deg;scale:1}12%{translate:0 -6px;rotate:-4deg;scale:1.14}24%{translate:0 0;rotate:3deg;scale:1.03}36%{translate:0 -3px;rotate:-2deg;scale:1.09}48%,100%{translate:0 0;rotate:0deg;scale:1}}
+@keyframes knAlive{0%,100%{translate:0 0;rotate:0deg;scale:1}15%{translate:0 -3px;rotate:-2.5deg;scale:1.08}30%{translate:0 0;rotate:2deg;scale:1.02}45%{translate:0 -2px;rotate:-1.5deg;scale:1.06}60%{translate:0 0;rotate:0deg;scale:1}}
 @keyframes knSpin{to{--kna:360deg}}
 @keyframes knShine{0%,35%{background-position:160% 0,0 0}75%,100%{background-position:-60% 0,0 0}}
 @keyframes knBreath{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #3b1a82,0 0 14px rgba(139,92,246,.35)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 #3b1a82,0 0 26px rgba(167,139,250,.75)}}
@@ -1382,7 +1384,6 @@ main{background-image:radial-gradient(rgba(167,139,250,.07) 1px,transparent 1.2p
 .kn-board{padding:14px;border-radius:var(--r-lg);background:rgba(15,15,35,.38);border:1px solid var(--line-soft);box-shadow:inset 0 2px 10px rgba(0,0,0,.25)}
 .kn-t{background:var(--pn-tile)}
 .kn-t:focus-visible{outline:2px solid #fff;outline-offset:2px;z-index:2}
-.kn-t.pick{animation:pnPick .18s var(--ease)}
 .kn-t.hit{background:linear-gradient(180deg,#14a07f,#0a5a47);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 2px var(--good),0 0 22px rgba(52,211,153,.55)}
 .kn-t.miss{opacity:.9}
 @keyframes pnPick{0%{transform:scale(.88)}60%{transform:scale(1.07)}}
@@ -3259,7 +3260,7 @@ function sync(){for(let i=1;i<=40;i++){const on=picks.has(i);if(on&&!tiles[i].cl
 function fresh(){if(board.dataset.done){delete board.dataset.done;clearDraw();say("k-msg","")}}
 function burst(t,kind,n){if(reduce())return;n=n||8;for(let k=0;k<n;k++){const sp=document.createElement("i");sp.className="kn-sp "+kind;const a=(k/n)*Math.PI*2+Math.random()*.6,d=26+Math.random()*26;
   sp.style.setProperty("--dx",Math.cos(a)*d+"px");sp.style.setProperty("--dy",Math.sin(a)*d+"px");sp.style.setProperty("--s",(.5+Math.random()*.7).toFixed(2));sp.style.animationDelay=(Math.random()*60|0)+"ms";t.appendChild(sp);setTimeout(()=>sp.remove(),800)}}
-function reveal(num,isHit){const t=tiles[num];t.classList.remove("pop");t.classList.add(isHit?"hit":"miss");if(isHit){burst(t,"g",12);t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),700)}else burst(t,"r",5)}
+function reveal(num,isHit){const t=tiles[num];t.classList.remove("pop");t.style.setProperty("--kd",(-Math.random()*.6).toFixed(2)+"s");t.classList.add(isHit?"hit":"miss");if(isHit){burst(t,"g",12);t.classList.add("flash");setTimeout(()=>t.classList.remove("flash"),700)}else burst(t,"r",5)}
 function toggle(i){if(busy)return;fresh();
   if(picks.has(i)){picks.delete(i);sfx.kenoUnpick()}else{if(picks.size>=10){sfx.error();say("k-msg","You can pick up to 10 numbers.","lose");return}picks.add(i);sfx.kenoPick();burst(tiles[i],"v",8)}
   say("k-msg","");sync()}
