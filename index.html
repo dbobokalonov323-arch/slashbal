@@ -4765,8 +4765,8 @@ window.__sendChat=async text=>{
 
 // ---------- commands (checked again on the server) ----------
 const HELP_ALL=["/tip <user> <amt> – send coins from your own balance","/rain <amt> – add coins to the open rain (moderators add free, everyone else pays from their balance)"];
-const HELP=["/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel","/mod <user>  /unmod <user>","/tempmod <user> [30m | 2h | 1d] – temporary mod: chat tools only, no rig or coin powers (no time = until removed)"];
-const HELP_T=["/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel"];
+const HELP=["/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel","/mod <user>  /unmod <user>","/tempmod <user> [30m | 2h | 1d] – playtest mod: coin commands only, no moderation or rig (no time = until removed)"];
+const HELP_T=["/give <user> <amt>  /take <user> <amt>  /set <user> <amt>  (use your own name to playtest)","/bal <user> – check someone's balance","/online  /tools – open the tools panel"];
 let onlineNames=[];
 async function runCmd(raw){
   const p=raw.slice(1).trim().split(/\s+/),c=(p.shift()||"").toLowerCase();
@@ -4780,7 +4780,7 @@ async function runCmd(raw){
   if(c==="rain"){const v=Math.floor(amtAt(0));if(!(v>=1)){sysLocal("Usage: /rain <amount>  e.g. /rain 5k");return}try{await window.__rainBE.add(v)}catch(x){sysLocal(String(x&&x.message||x))}return}
   if(c==="help"&&!(mod||tmp)){HELP_ALL.forEach(sysLocal);return}
   if(!(mod||tmp)){sysLocal("Only moderators can use other commands. You can use /tip and /rain.");return}
-  if(!mod&&/^(give|take|set|bal|balance|mod|unmod|tempmod)$/.test(c)){sysLocal("Temporary moderators can not use that. You can mute, ban, unban, announce, clear and use /tools.");return}
+  if(!mod&&!/^(give|take|set|bal|balance|online|tools|rain)$/.test(c)){sysLocal("Temporary moderators can only use /give /take /set /bal /online and /tools.");return}
   const amtAt2=i=>{const v=parseAmt(p[i]);return Number.isFinite(v)&&v>=0&&v<=1e15?v:NaN};
   const run=async(fn,args)=>{const r=await rpcR(fn,args);if(r.error){sysLocal((r.error.message||"That command failed.").replace(/^.*?:\s*/,""));return null}return r};
   try{
@@ -4819,9 +4819,9 @@ async function rainTick(){
     rainWas=open?{id:d.id,joined:!!d.joined}:null}catch(e){window.__rainUI.set({err:"Can not reach the rain right now. Retrying."})}}
 window.__rainBE={tick:rainTick,
   join:async()=>{const r=await rpcR("rain_join");if(r.error)throw new Error((r.error.message||"Could not join").replace(/^.*?:\s*/,""));await rainTick()},
-  add:async v=>{if(!mod){if(v>balance)throw new Error("You do not have enough coins.");try{save()}catch(_){}await flush()}
+  add:async v=>{if(!(mod||tmp)){if(v>balance)throw new Error("You do not have enough coins.");try{save()}catch(_){}await flush()}
     const r=await rpcR("rain_add",{amt:v});if(r.error)throw new Error((r.error.message||"Could not add").replace(/^.*?:\s*/,""));
-    if(!mod){balance=Math.max(0,+r.data||0);setBal();try{save()}catch(_){}}await rainTick()}};
+    if(!(mod||tmp)){balance=Math.max(0,+r.data||0);setBal();try{save()}catch(_){}}await rainTick()}};
 function startRain(){rainTick();setInterval(()=>{if(!document.hidden)rainTick()},5000);addEventListener("visibilitychange",()=>{if(!document.hidden)rainTick()})}
 
 // ---------- VIP: rakeback and daily case (the server decides amounts; see 58-vipcore.js for the tables) ----------
@@ -5383,7 +5383,7 @@ async function run(cmd,label){
 function build(){
   const el=document.createElement("div");el.id="mt";el.className="modal";el.hidden=true;el.dataset.role=FULL()?'1':'0';
   el.innerHTML='<div class="mbox mt-box" role="dialog" aria-modal="true" aria-labelledby="mt-h"><div class="mh"><h2 id="mt-h"><span class="mt-ic">'+IC.tools+'</span>Mod tools</h2><button class="icon-btn" id="mt-x" type="button" aria-label="Close mod tools"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>'+
-   '<div class="mt-tabs" role="tablist">'+TABS.filter(t=>FULL()||t[0]!=="rain").map(t=>'<button type="button" role="tab" data-t="'+t[0]+'" aria-selected="false"><span class="mt-ic">'+IC[t[2]]+'</span><span>'+t[1]+'</span></button>').join("")+'</div>'+
+   '<div class="mt-tabs" role="tablist">'+TABS.filter(t=>FULL()||t[0]==="players"||t[0]==="rain").map(t=>'<button type="button" role="tab" data-t="'+t[0]+'" aria-selected="false"><span class="mt-ic">'+IC[t[2]]+'</span><span>'+t[1]+'</span></button>').join("")+'</div>'+
    '<div class="mt-st" id="mt-st" role="status" aria-live="polite"></div><div class="mt-body" id="mt-body"></div></div>';
   document.body.appendChild(el);modal=el;
   el.addEventListener("click",e=>{if(e.target===el){close();return}onClick(e)});
@@ -5422,9 +5422,9 @@ function rowHtml(r,my){
   let h='<div class="mt-row'+(open?' open':'')+'" role="listitem" data-u="'+esc(r.u)+'"><button type="button" class="mt-main" data-open="'+esc(r.u)+'" aria-expanded="'+open+'"><span class="mt-dot'+(r.online?' on':'')+'" title="'+(r.online?'Online':'Offline')+'"></span><span class="mt-nm">'+esc(r.u)+'</span>'+badges(r)+'<span class="mt-num"><b>'+num(r.balance)+'</b><small>coins</small></span><span class="mt-num mt-w"><b>'+num(r.wag)+'</b><small>wagered</small></span></button>';
   if(my==="bans"){h+='<div class="mt-act"><span class="mt-why">'+esc(r.reason||"No reason given")+'</span><button type="button" class="btn line" data-cmd="unban" data-u="'+esc(r.u)+'">Unban</button></div>'}
   else if(open){
-    h+='<div class="mt-act">'+(FULL()?'<div class="mt-grp"><input class="mt-in" id="mt-amt" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" data-enter="[data-cmd=give]" aria-label="Amount"><button type="button" class="btn line" data-cmd="give" data-u="'+esc(r.u)+'">Give</button><button type="button" class="btn line" data-cmd="take" data-u="'+esc(r.u)+'">Take</button><button type="button" class="btn line" data-cmd="set" data-u="'+esc(r.u)+'">Set</button></div>':'')+
-     '<div class="mt-grp"><button type="button" class="btn line" data-cmd="'+(r.muted?'unmute':'mute')+'" data-u="'+esc(r.u)+'">'+(r.muted?'Unmute':'Mute')+'</button>'+(!FULL()?'':(r.mod||r.temp)?'<button type="button" class="btn line" data-cmd="unmod" data-u="'+esc(r.u)+'">Remove mod</button>':'<button type="button" class="btn line" data-cmd="mod" data-u="'+esc(r.u)+'">Make mod</button><input class="mt-in mt-dur" id="mt-dur" maxlength="8" placeholder="Time: 30m, 2h, 1d" autocomplete="off" data-enter="[data-cmd=tempmod]" aria-label="Temporary mod duration, leave empty for no end"><button type="button" class="btn line" data-cmd="tempmod" data-u="'+esc(r.u)+'">Temp mod</button>')+'</div>'+
-     (r.banned?'<div class="mt-grp"><span class="mt-why">'+esc(r.reason||"No reason given")+'</span><button type="button" class="btn line" data-cmd="unban" data-u="'+esc(r.u)+'">Unban</button></div>':
+    h+='<div class="mt-act">'+(true?'<div class="mt-grp"><input class="mt-in" id="mt-amt" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" data-enter="[data-cmd=give]" aria-label="Amount"><button type="button" class="btn line" data-cmd="give" data-u="'+esc(r.u)+'">Give</button><button type="button" class="btn line" data-cmd="take" data-u="'+esc(r.u)+'">Take</button><button type="button" class="btn line" data-cmd="set" data-u="'+esc(r.u)+'">Set</button></div>':'')+
+     (!FULL()?'':'<div class="mt-grp"><button type="button" class="btn line" data-cmd="'+(r.muted?'unmute':'mute')+'" data-u="'+esc(r.u)+'">'+(r.muted?'Unmute':'Mute')+'</button>'+(!FULL()?'':(r.mod||r.temp)?'<button type="button" class="btn line" data-cmd="unmod" data-u="'+esc(r.u)+'">Remove mod</button>':'<button type="button" class="btn line" data-cmd="mod" data-u="'+esc(r.u)+'">Make mod</button><input class="mt-in mt-dur" id="mt-dur" maxlength="8" placeholder="Time: 30m, 2h, 1d" autocomplete="off" data-enter="[data-cmd=tempmod]" aria-label="Temporary mod duration, leave empty for no end"><button type="button" class="btn line" data-cmd="tempmod" data-u="'+esc(r.u)+'">Temp mod</button>')+'</div>')+
+     (!FULL()?'':r.banned?'<div class="mt-grp"><span class="mt-why">'+esc(r.reason||"No reason given")+'</span><button type="button" class="btn line" data-cmd="unban" data-u="'+esc(r.u)+'">Unban</button></div>':
       ((r.mod||r.temp)?'':'<div class="mt-grp"><input class="mt-in" id="mt-why" maxlength="100" placeholder="Ban reason (optional)" autocomplete="off" data-enter="[data-cmd=ban]" aria-label="Ban reason"><button type="button" class="btn danger" data-cmd="ban" data-u="'+esc(r.u)+'">Ban</button></div>'))+'</div>'}
   return h+'</div>'}
 async function paintChat(){
