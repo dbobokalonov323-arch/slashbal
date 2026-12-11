@@ -830,12 +830,12 @@ input[type=range]{width:100%;accent-color:var(--violet-soft);height:28px}
 .jp-rules{margin:0;font-size:12.5px;line-height:1.5;color:var(--dim)}
 /* players */
 .jp-players{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;margin:-2px;padding:2px}
-.jp-p{display:grid;grid-template-columns:12px minmax(0,1fr) auto 52px;grid-template-areas:"d n a p" "b b b b";align-items:center;gap:3px 10px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:var(--r-sm);background:var(--bg);animation:jpIn .35s var(--ease)}
-.jp-p .dot{grid-area:d;width:12px;height:12px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.jp-p{display:grid;grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"d n p" "d a a" "b b b";align-items:center;gap:2px 10px;padding:8px 10px;border:1px solid var(--line-soft);border-radius:var(--r-sm);background:var(--bg);animation:jpIn .35s var(--ease)}
+.jp-p .dot{grid-area:d;align-self:center;width:12px;height:12px;border-radius:50%;box-shadow:0 0 8px currentColor}
 .jp-p .nm{grid-area:n;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;font-weight:700;font-size:14px}
 .jp-p .nt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.jp-p .am{grid-area:a;font-variant-numeric:tabular-nums;color:var(--gold);font-size:14px}
-.jp-p .pc{grid-area:p;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.jp-p .am{grid-area:a;font-variant-numeric:tabular-nums;color:var(--gold);font-size:13px;font-weight:600}
+.jp-p .pc{grid-area:p;text-align:right;font-variant-numeric:tabular-nums;color:var(--text,#fff);font-size:14px;font-weight:700}
 .jp-p .pbar{grid-area:b;height:3px;border-radius:9px;background:var(--surface-2);overflow:hidden}
 .jp-p .pbar u{display:block;height:100%;border-radius:9px;transition:width .4s var(--ease)}
 .jp-p em{font-style:normal;flex:none;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:99px}
@@ -2424,7 +2424,7 @@ html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]){display:none}
     <div class="jp-chance" aria-live="off"><div class="jp-ch-h"><span>Your chance</span><b id="jp-chv">0%</b></div><div class="jp-ch-bar"><i id="jp-chb"></i><u id="jp-chn"></u></div><span class="jp-ch-s" id="jp-chs"></span></div>
     <div class="acts"><button class="btn gold" id="jp-go" type="button">Join pot</button></div>
     <div class="msg jp-m" id="jp-msg" role="status" aria-live="polite"></div>
-    <div class="readout"><div class="kv">Your stake<b id="jp-ks">0</b></div><div class="kv">Room left<b id="jp-kr">-</b></div><div class="kv">Pot<b id="jp-kp">0</b></div><div class="kv">Winner takes<b>The whole pot</b></div></div>
+    <div class="readout"><div class="kv">Your stake<b id="jp-ks">0</b></div><div class="kv">You can add<b id="jp-kr">-</b></div><div class="kv">Pot<b id="jp-kp">0</b></div><div class="kv">Winner takes<b>The whole pot</b></div></div>
     <div class="jp-sec"><h3 id="jp-pl">Players</h3><span class="jp-sub" id="jp-plh"></span></div>
     <div class="jp-players" id="jp-players" role="list" aria-labelledby="jp-pl"></div>
     <p class="jp-rules">The 3 minute timer starts with the first bet. Top up any time to raise your chance. If only one player is in when it ends, the bet is refunded.</p>
@@ -4198,7 +4198,7 @@ function buildCards(){el.pots.textContent="";
   for(let t=1;t<=5;t++){const i=TIER[t];
     const b=mk("button","jp-pot");b.type="button";b.style.setProperty("--tc",i.c);b.dataset.t=t;
     const top=mk("span","jp-pt1"),med=mk("span","jp-medal");med.setAttribute("aria-hidden","true");
-    const nm=mk("b",null,i.n),cap=mk("span","jp-cap",capTxt(i.cap)+(i.cap==null?"":" cap"));
+    const nm=mk("b",null,i.n),cap=mk("span","jp-cap",(i.cap==null?"No limit":"Max "+capTxt(i.cap)+" each"));
     const nb=mk("span","jp-pn");nb.append(nm,cap);top.append(med,nb);
     const tot=mk("span","jp-ptot","0"),bar=mk("span","jp-bar"),fill=mk("i");bar.append(fill);
     const bot=mk("span","jp-pbot"),pl=mk("span","jp-ppl","0 players"),ti=mk("span","jp-ptm","-");bot.append(pl,ti);
@@ -4214,7 +4214,7 @@ function paintCards(){const now=Date.now();
     c.b.classList.toggle("on",t===sel);c.b.setAttribute("aria-pressed",t===sel);
     c.b.classList.toggle("jp-lv",n>0);c.b.classList.toggle("nocap",cap==null);
     c.tot.textContent=short(total);
-    c.fill.style.width=(cap==null?(n?100:0):Math.min(100,total/cap*100)).toFixed(1)+"%";
+    c.fill.style.width=(r==null?0:Math.max(0,Math.min(100,r/ROUND_S*100))).toFixed(1)+"%";
     c.pl.textContent=n+(n===1?" player":" players");
     c.ti.textContent=r==null?"Idle":r<=0?"Drawing":clock(r);
     c.ti.classList.toggle("hot",r!=null&&r>0&&r<=20);
@@ -4234,12 +4234,18 @@ function drawSeg(s){const sp=s.a1-s.a0;s.path.setAttribute("d",sector(s.a0,s.a1)
   const deg=sp*360,mid=(s.a0+s.a1)/2*360;
   if(deg<9){s.txt.style.display="none";return}
   s.txt.style.display="";
-  const full=deg>=20;const want=full?s.long:s.short;if(s.txt.textContent!==want)s.txt.textContent=want;
-  s.txt.setAttribute("transform","rotate("+f2(mid-90)+" "+C+" "+C+") translate("+(C+RL)+" "+C+")"+(mid%360>180?" rotate(180)":""));
-  s.txt.setAttribute("font-size",deg<14?11:deg<28?12.5:14)}
+  const two=deg>=22,fs=deg<14?11:deg<28?12.5:deg<90?14:17;
+  if(two){const nf=Math.max(10,Math.min(fs,84/(s.nm.length*.6))),mc=Math.max(3,Math.floor(84/(nf*.6))),nm=s.nm.length>mc?s.nm.slice(0,mc-1).trimEnd()+"…":s.nm;s.l1.setAttribute("font-size",nf.toFixed(1));
+    if(s.l1.textContent!==nm)s.l1.textContent=nm;if(s.l2.textContent!==s.p)s.l2.textContent=s.p;
+    s.l1.setAttribute("dy","-.42em");s.l2.setAttribute("dy","1.2em");s.l2.setAttribute("font-size",(fs*.86).toFixed(1));s.l2.style.opacity=".92"}
+  else{s.l1.removeAttribute("font-size");const w=s.mine?"YOU":s.p;if(s.l1.textContent!==w)s.l1.textContent=w;if(s.l2.textContent!=="")s.l2.textContent="";s.l1.setAttribute("dy",".35em")}
+  let ang=mid;if(deg>=120){const lo=s.a0*360+30,hi=s.a1*360-30;for(const c of [90,450]){if(c>=lo&&c<=hi){ang=c;break}}}
+  s.txt.setAttribute("transform","rotate("+f2(ang-90)+" "+C+" "+C+") translate("+(C+RL)+" "+C+")"+(ang%360>180?" rotate(180)":""));
+  s.txt.setAttribute("font-size",fs)}
 function mkSeg(name,color){const path=mks("path","jps");path.setAttribute("fill",color);
-  const txt=mks("text","jpl");txt.setAttribute("text-anchor","middle");txt.setAttribute("dy",".35em");
-  el.sg.appendChild(path);el.lg.appendChild(txt);return{name,path,txt,a0:0,a1:0,t0:0,t1:0,long:"",short:""}}
+  const txt=mks("text","jpl");txt.setAttribute("text-anchor","middle");
+  const l1=mks("tspan","jpl1"),l2=mks("tspan","jpl2");l1.setAttribute("x","0");l2.setAttribute("x","0");txt.append(l1,l2);
+  el.sg.appendChild(path);el.lg.appendChild(txt);return{name,path,txt,l1,l2,a0:0,a1:0,t0:0,t1:0,nm:"",p:""}}
 function shortName(n,k){return n.length>k?n.slice(0,k-1)+"…":n}
 function setWheel(vm,fade){
   const rebuild=vm.key!==wheelKey;
@@ -4255,8 +4261,8 @@ function setWheel(vm,fade){
     s.path.classList.toggle("jp-me",!!e.mine);
     const win=vm.mode==="result"&&vm.r.winner&&vm.r.winner===e.name&&vm.r.status!=="refunded";
     s.path.classList.toggle("jp-win",!!win);s.txt.classList.toggle("jp-win",!!win);
-    s.share=amt/total;const p=pct(s.share),nm=e.mine?"YOU":shortName(e.name,9);
-    s.long=nm+" "+p;s.short=e.mine?"YOU":p;s.txt.classList.toggle("jp-me",!!e.mine);
+    s.share=amt/total;const p=pct(s.share);
+    s.nm=e.mine?"YOU":e.name;s.p=p;s.txt.classList.toggle("jp-me",!!e.mine);
     if(rebuild){s.a0=s.t0;s.a1=s.t1}});
   segs.forEach((s,k)=>{if(!names.has(k)){s.path.remove();s.txt.remove();segs.delete(k)}});
   segs.forEach(drawSeg);
@@ -4321,7 +4327,7 @@ function paintPlayers(vm){const cols=colors(vm.entries),total=vm.total||1;
   el.plh.textContent=vm.entries.length?vm.entries.length+(vm.mode==="result"?" played":" in")+" · "+fmt(vm.total):"";
   let em=el.players.querySelector(".jp-empty");
   if(!vm.entries.length){if(!em){em=mk("div","jp-empty","Nobody yet. Be the first in this pot.");el.players.appendChild(em)}}else if(em)em.remove()}
-function room(p){const cap=capOf(p);return cap==null?Infinity:Math.max(0,cap-(+p.total||0))}
+function room(p){const cap=capOf(p);return cap==null?Infinity:Math.max(0,cap-(+p.my_amt||0))}
 function lock(){const S=window.__SRV,p=pot(sel),r=remain(p),rm=room(p);let off=true,label="Join pot";
   if(!S){label="Public site only"}
   else if(!me()){label="Log in to play"}
@@ -4329,12 +4335,12 @@ function lock(){const S=window.__SRV,p=pot(sel),r=remain(p),rm=room(p);let off=t
   else if(busy){label="Joining…"}
   else if(spinning===sel){label="Spinning…"}
   else if(r!=null&&r<=0){label="Drawing…"}
-  else if(rm<=0){label="Pot is full"}
+  else if(rm<=0){label="Max reached"}
   else{off=false;label=+p.my_amt>0?"Add to pot":"Join pot"}
   el.go.disabled=off;if(el.go.textContent!==label)el.go.textContent=label;
   const dis=!S||!me()||busy||spinning===sel;chips.forEach(b=>b.disabled=dis);el.bet.disabled=!S||!me()}
 function paintPanel(){const p=pot(sel),cap=capOf(p),my=+p.my_amt||0,total=+p.total||0,rm=room(p),i=TIER[sel];
-  const sig=sel;el.pm.style.setProperty("--tc",i.c);if(el.pn.textContent!==i.n+" pot"){el.pn.textContent=i.n+" pot";el.pc.textContent=cap==null?"No cap, no limit":"Cap "+capTxt(cap)}
+  const sig=sel;el.pm.style.setProperty("--tc",i.c);if(el.pn.textContent!==i.n+" pot"){el.pn.textContent=i.n+" pot";el.pc.textContent=cap==null?"No limit per player":"Max "+capTxt(cap)+" per player"}
   el.ks.textContent=fmt(my);el.kp.textContent=fmt(total);el.kr.textContent=rm===Infinity?"No limit":fmt(rm);
   const v=parseAmt(el.bet.value),add=Number.isFinite(v)&&v>0?Math.min(v,rm===Infinity?v:rm):0;
   const now=total>0?my/total:0,aft=(total+add)>0?(my+add)/(total+add):0;
@@ -4431,7 +4437,7 @@ async function join(){const S=window.__SRV;if(!S||busy||spinning===sel||el.go.di
   if(!me()){say("jp-msg","Log in to play.","lose");return}
   const p=pot(sel),rm=room(p);
   const v=getBet("jp-bet","jp-msg");if(!v)return;
-  if(v>rm){say("jp-msg",rm<=0?"This pot is full.":"Only "+fmt(rm)+" room left in this pot.","lose");return}
+  if(v>rm){say("jp-msg",rm<=0?"You are already at the maximum for this pot.":"You can only add "+fmt(rm)+" more to this pot.","lose");return}
   busy=true;lock();S.hold(v);sfx.bet();const t=sel;
   try{const r=await S.call("jp_join",{p_tier:t,p_amt:v});S.settle(r);
     const pp=pot(t);pp.round_id=r.round_id;pp.total=+r.total;pp.ends_in=r.ends_in;fetchedAt=Date.now();pp.my_amt=+r.my_amt;
