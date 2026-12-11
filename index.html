@@ -3526,15 +3526,15 @@ function start(pre){
  const vp0=nodes[0].firstChild,vw=vp0.clientWidth,c0=vp0.firstChild.children[0],c1=vp0.firstChild.children[1],cw=c0.offsetWidth,pitch=c1.offsetLeft-c0.offsetLeft;
  const t0=performance.now()+30;
  spin={c,v,n,vw,pitch,cw,total:0,left:n,reels:reels,mo,fast,res:pre?pre.res:null};
- nodes.forEach((nd,i)=>{const st=nd.firstChild.firstChild,j=(Math.random()-.5)*pitch*.4,x1=vw/2-(WIN*pitch+cw/2+j),x0=vw/2-(2*pitch+cw/2);
-  const R={nd,st,drop:drops[i],x0,x1,i,dur:mo?(fast?900:4500):0,t0:t0+i*(fast?110:380),idx:-1,done:false,WIN};
+ nodes.forEach((nd,i)=>{const st=nd.firstChild.firstChild,vw=nd.firstChild.clientWidth,k0=st.children[0],k1=st.children[1],cw=k0.offsetWidth,pitch=k1.offsetLeft-k0.offsetLeft,j=(Math.random()-.5)*pitch*.4,x1=vw/2-(WIN*pitch+cw/2+j),x0=vw/2-(2*pitch+cw/2);
+  const R={nd,st,vw,pitch,drop:drops[i],x0,x1,i,dur:mo?(fast?900:4500):0,t0:t0+i*(fast?110:380),idx:-1,done:false,WIN};
   reels.push(R);st.style.transform=`translate3d(${mo?x0:x1}px,0,0)`;
   setTimeout(()=>land(R),mo?(R.t0-performance.now())+R.dur+700:260+i*120)});
  if(mo){raf=requestAnimationFrame(loop)}
 }
 function loop(now){let any=false;const s=spin;if(!s)return;
  for(const R of s.reels){if(R.done)continue;any=true;const t=(now-R.t0)/R.dur;if(t<0)continue;const p=Math.min(1,t),x=R.x0+(R.x1-R.x0)*bez(p);R.st.style.transform=`translate3d(${x.toFixed(1)}px,0,0)`;
-  const idx=Math.floor((s.vw/2-x)/s.pitch);if(idx!==R.idx){if(R.idx>=0&&now-lastTick>(s.fast?28:42)&&p<1){lastTick=now;tickSound(p,R.i===0)}R.idx=idx}
+  const idx=Math.floor((R.vw/2-x)/R.pitch);if(idx!==R.idx){if(R.idx>=0&&now-lastTick>(s.fast?28:42)&&p<1){lastTick=now;tickSound(p,R.i===0)}R.idx=idx}
   if(p>=1)land(R)}
  if(any)raf=requestAnimationFrame(loop)}
 function land(R){if(R.done)return;R.done=true;const s=spin;if(!s)return;
@@ -4902,7 +4902,7 @@ const SRV={
       throw new Error(cleanErr(m))}
     return r.data},
   hold(v){if(!rig.inf){balance=Math.max(0,balance-v)}setBal()},   // show the bet leaving the balance right away (visual only)
-  settle(res){if(!res)return;if(res.bal!=null&&Number.isFinite(+res.bal))balance=+res.bal;if(res.wag!=null&&Number.isFinite(+res.wag))wag=+res.wag;setBal()},
+  settle(res){if(!res)return;if(res.bal!=null&&Number.isFinite(+res.bal))balance=+res.bal;if(res.wag!=null&&Number.isFinite(+res.wag))wag=+res.wag;setBal();if(+res.payout>=250000||+res.win)try{Promise.resolve(window.__SRV.call("announce_pending",{})).catch(()=>{})}catch(_){}},
   async resync(){try{const d=await SRV.call("me_bal");if(d){balance=+d.bal;wag=+d.wag;setBal()}}catch(_){}},
   err(e){return String((e&&e.message)||e||"Something went wrong.")}
 };
