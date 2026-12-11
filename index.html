@@ -5127,9 +5127,9 @@ function startPresence(){
 // ---------- moderator tools data (the panel itself is ui/66-modtools.js) ----------
 window.__runCmd=runCmd;
 window.__modBE={
-  async players(){const [a,b]=await Promise.all([sb.from("profiles").select("id,username,balance,wag,is_mod,mod_until,banned,ban_reason,inbox").order("wag",{ascending:false}).limit(300),sb.from("mutes").select("user_id")]);
+  async players(){const [a,b]=await Promise.all([sb.from("profiles").select("id,username,balance,wag,is_mod,is_owner,mod_until,banned,ban_reason,inbox").order("wag",{ascending:false}).limit(300),sb.from("mutes").select("user_id")]);
     if(a.error)throw a.error;const mu=new Set((b.data||[]).map(x=>x.user_id)),on=new Set(onlineNames.map(keyOf));
-    return (a.data||[]).map(r=>({u:r.username,balance:(+r.balance||0)+(+r.inbox||0),wag:+r.wag||0,mod:!!r.is_mod&&!r.mod_until,temp:!!r.is_mod&&!!r.mod_until,until:r.mod_until?(Date.parse(r.mod_until)||0):0,muted:mu.has(r.id),banned:!!r.banned,reason:r.ban_reason||"",online:on.has(keyOf(r.username))}))},
+    return (a.data||[]).map(r=>({u:r.username,balance:(+r.balance||0)+(+r.inbox||0),wag:+r.wag||0,owner:!!r.is_owner,mod:!!r.is_mod&&!r.mod_until&&!r.is_owner,temp:!!r.is_mod&&!!r.mod_until,until:r.mod_until?(Date.parse(r.mod_until)||0):0,muted:mu.has(r.id),banned:!!r.banned,reason:r.ban_reason||"",online:on.has(keyOf(r.username))}))},
   async chat(){const r=await sb.from("chat").select("*").order("id",{ascending:false}).limit(80);if(r.error)throw r.error;
     return (r.data||[]).map(x=>({id:x.id,u:x.kind==="sys"?"System":x.username,t:x.text,ts:x.created_at?Date.parse(x.created_at):0,mod:!!x.is_mod,sys:x.kind==="sys"}))},
   async delMsg(id){const r=await sb.rpc("mod_delmsg",{mid:+id});if(r.error)throw r.error},
@@ -5751,11 +5751,12 @@ async function paintPlayers(keepFocus){
   const head=my==="players"?'<div class="mt-search"><span class="mt-ic">'+IC.search+'</span><input id="mt-q" type="search" placeholder="Search '+rows.length+' players" autocomplete="off" spellcheck="false" aria-label="Search players" value="'+esc(q)+'"></div>':'<div class="mt-sub">'+list.length+' banned</div>';
   b.innerHTML=head+'<div class="mt-list" role="list">'+(sorted.length?sorted.map(r=>rowHtml(r,my)).join(""):'<div class="mt-empty">'+(my==="bans"?"Nobody is banned.":"No players match.")+'</div>')+'</div>';
   if(keepFocus){const n=$m("mt-q");if(n){n.focus()}}}
-function badges(r){return (r.mod?'<i class="mt-bd mod">MOD</i>':'')+(r.temp?'<i class="mt-bd mod">TEMP MOD'+(r.until?' · '+left(r.until):'')+'</i>':'')+(r.banned?'<i class="mt-bd ban">BANNED</i>':'')+(r.muted?'<i class="mt-bd mute">MUTED</i>':'')}
+function badges(r){return (r.owner?'<i class="mt-bd mod">OWNER</i>':'')+(r.mod?'<i class="mt-bd mod">MOD</i>':'')+(r.temp?'<i class="mt-bd mod">TEMP MOD'+(r.until?' · '+left(r.until):'')+'</i>':'')+(r.banned?'<i class="mt-bd ban">BANNED</i>':'')+(r.muted?'<i class="mt-bd mute">MUTED</i>':'')}
 function rowHtml(r,my){
   const open=openU===r.u&&my==="players";
   let h='<div class="mt-row'+(open?' open':'')+'" role="listitem" data-u="'+esc(r.u)+'"><button type="button" class="mt-main" data-open="'+esc(r.u)+'" aria-expanded="'+open+'"><span class="mt-dot'+(r.online?' on':'')+'" title="'+(r.online?'Online':'Offline')+'"></span><span class="mt-nm">'+esc(r.u)+'</span>'+badges(r)+'<span class="mt-num"><b>'+num(r.balance)+'</b><small>coins</small></span><span class="mt-num mt-w"><b>'+num(r.wag)+'</b><small>wagered</small></span></button>';
   if(my==="bans"){h+='<div class="mt-act"><span class="mt-why">'+esc(r.reason||"No reason given")+'</span><button type="button" class="btn line" data-cmd="unban" data-u="'+esc(r.u)+'">Unban</button></div>'}
+  else if(open&&r.owner){h+='<div class="mt-act"><span class="mt-why">The owner can not be touched.</span></div>'}
   else if(open){
     h+='<div class="mt-act">'+(true?'<div class="mt-grp"><input class="mt-in" id="mt-amt" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" data-enter="[data-cmd=give]" aria-label="Amount"><button type="button" class="btn line" data-cmd="give" data-u="'+esc(r.u)+'">Give</button><button type="button" class="btn line" data-cmd="take" data-u="'+esc(r.u)+'">Take</button><button type="button" class="btn line" data-cmd="set" data-u="'+esc(r.u)+'">Set</button></div>':'')+
      (!FULL()?'':'<div class="mt-grp"><button type="button" class="btn line" data-cmd="'+(r.muted?'unmute':'mute')+'" data-u="'+esc(r.u)+'">'+(r.muted?'Unmute':'Mute')+'</button>'+(!FULL()?'':(r.mod||r.temp)?'<button type="button" class="btn line" data-cmd="unmod" data-u="'+esc(r.u)+'">Remove mod</button>':'<button type="button" class="btn line" data-cmd="mod" data-u="'+esc(r.u)+'">Make mod</button><input class="mt-in mt-dur" id="mt-dur" maxlength="8" placeholder="Time: 30m, 2h, 1d" autocomplete="off" data-enter="[data-cmd=tempmod]" aria-label="Temporary mod duration, leave empty for no end"><button type="button" class="btn line" data-cmd="tempmod" data-u="'+esc(r.u)+'">Temp mod</button>')+'</div>')+
