@@ -2081,7 +2081,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
 .ow-rw label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .ow-rw .mt-in{width:100%}
 @media(max-width:560px){.ow-rw{grid-template-columns:repeat(2,minmax(0,1fr))}}
-html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]){display:none}
+html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]),html:not([data-owner="1"]) .sw:has([data-k="jackpotWin"]){display:none}
 
 </style>
 
@@ -2512,6 +2512,7 @@ html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]){display:none}
     <label class="sw"><span>Crossing: never hit</span><input type="checkbox" role="switch" data-k="crossing" checked><i class="knob"></i></label>
     <label class="sw"><span>Rock Paper Scissors: win vs the bot</span><input type="checkbox" role="switch" data-k="rps" checked><i class="knob"></i></label>
     <label class="sw"><span>RPS vs real players (owner only): you always win</span><input type="checkbox" role="switch" data-k="rpsPvp" checked><i class="knob"></i></label>
+    <label class="sw"><span>Jackpot (owner only): you always win the pot</span><input type="checkbox" role="switch" data-k="jackpotWin" checked><i class="knob"></i></label>
   </div></div>
   <div class="rg"><h3>Tuning</h3><div class="rg-card">
     <div class="sl"><div><label for="rg-cm">Crash minimum multiplier</label><b id="o-crashMin">10×</b></div><input id="rg-cm" type="range" data-k="crashMin" min="2" max="200" value="10"></div>
@@ -2541,7 +2542,7 @@ const IC=Object.fromEntries(['gem','bomb','check','copy'].map(n=>[n,`<svg class=
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);
 const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);for(const[v,s]of[[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"]])if(a>=v)return (Math.round(n/v*100)/100)+s;return n.toLocaleString("en-US")},rnd=n=>Math.floor(Math.random()*n);
 let balance=1000;const st={r:0,w:0,p:0,streak:0,best:0};
-const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,rps:true,rpsPvp:false,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
+const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,rps:true,rpsPvp:false,jackpotWin:false,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
 const hit=g=>window.__mod&&rig.on&&rig[g]&&Math.random()*100<rig.luck;
 function setBal(){$("bal").textContent=fmt(balance);profile()}
 function debit(a){if(window.__SRV){window.__lm=(window.__lm||0)+1;return}wag+=a;balance-=a;setBal()}
@@ -5647,7 +5648,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#se
 // ---------- SERVER LAYER (fragment: build.py injects this into the accounts closure, just before boot()) ----------
 // Games never decide money outcomes on the public site. They call SRV.call("<sql function>", args), animate what the server says,
 // and sync the balance from the response. See mods/FAIR_CONTRACT.md.
-const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","rps","rpsPvp","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
+const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","rps","rpsPvp","jackpotWin","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
 let rigSent="",rigBusy=null;
 async function pushRig(){
   if(!mod||!sb||!loaded)return;
