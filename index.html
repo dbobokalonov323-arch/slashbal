@@ -1791,7 +1791,7 @@ html[data-ui="pixel"] input:not([type=checkbox]):not([type=range]),html[data-ui=
 /* ui:66-modtools.css */
 /* ---- Mod tools panel ---- */
 #mt-open{display:none}
-html[data-mod="1"] #mt-open{display:inline-flex}
+html[data-staff="1"] #mt-open{display:inline-flex}
 #mt-open .mt-ic{width:18px;height:18px;display:inline-grid;place-items:center;color:var(--gold)}
 #mt-open .mt-ic svg{width:18px;height:18px}
 .mt-box{width:min(780px,100%)!important;padding-bottom:18px}
@@ -1854,6 +1854,8 @@ html[data-mod="1"] #mt-open{display:inline-flex}
 .mt-rr small{margin-left:auto;color:var(--dim)}
 #msgs .m.sys[data-k=lock]{--ec:#f87171;--ek:rgba(248,113,113,.14);--eb:rgba(248,113,113,.32)}
 @media(max-width:520px){.mt-box{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}.mt-num.mt-w{display:none}.mt-tabs button{padding:9px 11px}}
+
+.mt-dur{flex:0 1 150px!important}
 
 </style>
 
@@ -4591,8 +4593,9 @@ window.__VIP={TIERS,RATE,DAILY,MULT,WGT,lv,prize,roll,cap,rbCalc,short};
 "use strict";
 // ---------- SlashBal accounts on Supabase: auth, per-account saves, moderators, live chat, commands ----------
 const CFG=window.SB_CONFIG||{};
-let sb=null,me=null,mod=false,loaded=false,fakeOn=false,fails=0;
+let sb=null,me=null,mod=false,tmp=false,tmpAt=0,tmpTm=0,loaded=false,fakeOn=false,fails=0;
 Object.defineProperty(window,"__mod",{get:()=>mod,configurable:false});
+Object.defineProperty(window,"__staff",{get:()=>mod||tmp,configurable:false});
 try{fakeOn=localStorage.getItem("fakeChat")==="1"}catch(_){}
 window.__fake=()=>false;
 const $$a=id=>document.getElementById(id);
@@ -4643,7 +4646,12 @@ async function doRegister(name,pw){
   return r.data.user}
 
 // ---------- state ----------
-function setMod(m){mod=!!m;document.documentElement.dataset.mod=mod?"1":"0";enforce();if(window.__acctRefresh)window.__acctRefresh()}
+function setMod(m,t,until){mod=!!m;tmp=!!t&&!mod;tmpAt=tmp&&until?until:0;const d=document.documentElement.dataset;d.mod=mod?"1":"0";d.staff=(mod||tmp)?"1":"0";clearTimeout(tmpTm);if(tmp&&tmpAt)tmpTm=setTimeout(()=>refreshRole(),Math.max(800,Math.min(2147000000,tmpAt-Date.now()+1200)));enforce();if(window.__acctRefresh)window.__acctRefresh()}
+// asks the server who we are: full moderator (rig + coin tools), temporary moderator (chat tools only), or player. Returns false if the server can not say (older SQL)
+async function refreshRole(quiet){try{const r=await sb.rpc("mod_status");if(r.error||!r.data)return false;const d=r.data,was=mod||tmp;
+  if(!!d.mod!==mod||!!d.temp!==tmp||(d.until||0)!==tmpAt){setMod(d.mod,d.temp,d.until);if(!quiet){const now=mod||tmp;if(was&&!now)sysLocal("Your temporary moderator time has ended.");else if(!was&&now)sysLocal(tmp?"You are now a temporary moderator. Type /help for commands.":"You are now a moderator. Type /help for commands.")}}
+  return true}catch(_){return false}}
+const leftTxt=t=>{const s=Math.max(0,Math.floor((t-Date.now())/1000));return s<60?s+"s":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m":Math.floor(s/86400)+"d"};
 function enforce(){if(mod)return;try{rig.on=false;rig.inf=false;rig.peek=false;rig.crashAt=0;rig.crashSpd=1}catch(_){}const r=$$a("rig");if(r)r.classList.remove("open")}
 setInterval(enforce,1500);
 const DEF=()=>({balance:1000,wag:0,st:{r:0,w:0,p:0,streak:0,best:0},txs:[]});
@@ -4702,7 +4710,7 @@ async function enter(user){
     if(!r.error&&!r.data){try{await sb.rpc("ensure_profile")}catch(_){}r=await getP()}
     if(r.error)throw "Could not load your profile: "+(r.error.message||r.error.code||"unknown")+". Run upgrade_profile_fix.sql in Supabase.";
     if(!r.data)throw "Your account has no profile yet. Run upgrade_profile_fix.sql in Supabase, then log in again.";
-    const p=r.data;if(p.banned){await bannedOut(p.ban_reason);return}me={id:user.id,u:p.username};setName(p.username);setMod(p.is_mod);
+    const p=r.data;if(p.banned){await bannedOut(p.ban_reason);return}me={id:user.id,u:p.username};setName(p.username);if(!(await refreshRole(1)))setMod(p.is_mod);
     let loc=null;try{loc=JSON.parse(localStorage.getItem("gsp:"+me.id)||"null")}catch(_){}
     const s=p.stats&&p.stats.init?{balance:p.balance,wag:p.wag,st:p.stats.st,txs:p.stats.txs,rig:mod&&loc?loc.rig:null}:Object.assign(DEF(),{balance:p.balance,wag:p.wag});
     applyState(s);loaded=true;try{save()}catch(_){}try{profile()}catch(_){}
@@ -4710,11 +4718,11 @@ async function enter(user){
     startChat();startPresence();startProfileWatch();startRain();
     ov.hidden=true;ov.innerHTML="";
     if(window.__acctRefresh)window.__acctRefresh();
-    sysLocal("Welcome, "+p.username+(mod?". You are a moderator. Type /help for commands.":"."));
+    sysLocal("Welcome, "+p.username+(mod?". You are a moderator. Type /help for commands.":tmp?". You are a temporary moderator"+(tmpAt?" for "+leftTxt(tmpAt):"")+". Type /help for commands.":"."));
   }catch(x){fail(typeof x==="string"?x:"Could not load your account data.",true)}}
 function startProfileWatch(){
-  try{sb.channel("prof-"+me.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"profiles",filter:"id=eq."+me.id},pl=>{const n=pl.new||{};if(n.banned)bannedOut(n.ban_reason);if(n.is_mod!==undefined&&!!n.is_mod!==mod)setMod(n.is_mod);if(+n.inbox||(n.set_to!==null&&n.set_to!==undefined))claim()}).subscribe()}catch(_){}
-  setInterval(async()=>{if(document.hidden)return;try{const r=await sb.from("profiles").select("is_mod,inbox,set_to,banned,ban_reason").eq("id",me.id).single();if(!r.data)return;if(r.data.banned){bannedOut(r.data.ban_reason);return}if(!!r.data.is_mod!==mod)setMod(r.data.is_mod);if(+r.data.inbox||r.data.set_to!==null)claim()}catch(_){}},20000)}
+  try{sb.channel("prof-"+me.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"profiles",filter:"id=eq."+me.id},pl=>{const n=pl.new||{};if(n.banned)bannedOut(n.ban_reason);if(n.is_mod!==undefined||n.mod_until!==undefined)refreshRole();if(+n.inbox||(n.set_to!==null&&n.set_to!==undefined))claim()}).subscribe()}catch(_){}
+  setInterval(async()=>{if(document.hidden)return;try{const r=await sb.from("profiles").select("is_mod,inbox,set_to,banned,ban_reason").eq("id",me.id).single();if(!r.data)return;if(r.data.banned){bannedOut(r.data.ban_reason);return}if(!(await refreshRole())&&!!r.data.is_mod!==mod)setMod(r.data.is_mod);if(+r.data.inbox||r.data.set_to!==null)claim()}catch(_){}},20000)}
 let bannedShown=false;
 async function bannedOut(why){
   if(bannedShown)return;bannedShown=true;loaded=false;pendingBlob=null;clearTimeout(flushT);
@@ -4757,7 +4765,8 @@ window.__sendChat=async text=>{
 
 // ---------- commands (checked again on the server) ----------
 const HELP_ALL=["/tip <user> <amt> – send coins from your own balance","/rain <amt> – add coins to the open rain (moderators add free, everyone else pays from their balance)"];
-const HELP=["/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel","/mod <user>  /unmod <user>"];
+const HELP=["/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel","/mod <user>  /unmod <user>","/tempmod <user> [30m | 2h | 1d] – temporary mod: chat tools only, no rig or coin powers (no time = until removed)"];
+const HELP_T=["/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel"];
 let onlineNames=[];
 async function runCmd(raw){
   const p=raw.slice(1).trim().split(/\s+/),c=(p.shift()||"").toLowerCase();
@@ -4769,12 +4778,13 @@ async function runCmd(raw){
       balance=Math.max(0,+r.data||0);setBal();try{save()}catch(_){}try{sfx.cash()}catch(_){}}
     catch(_){sysLocal("Tip failed. Try again.")}return}
   if(c==="rain"){const v=Math.floor(amtAt(0));if(!(v>=1)){sysLocal("Usage: /rain <amount>  e.g. /rain 5k");return}try{await window.__rainBE.add(v)}catch(x){sysLocal(String(x&&x.message||x))}return}
-  if(c==="help"&&!mod){HELP_ALL.forEach(sysLocal);return}
-  if(!mod){sysLocal("Only moderators can use other commands. You can use /tip and /rain.");return}
+  if(c==="help"&&!(mod||tmp)){HELP_ALL.forEach(sysLocal);return}
+  if(!(mod||tmp)){sysLocal("Only moderators can use other commands. You can use /tip and /rain.");return}
+  if(!mod&&/^(give|take|set|bal|balance|mod|unmod|tempmod)$/.test(c)){sysLocal("Temporary moderators can not use that. You can mute, ban, unban, announce, clear and use /tools.");return}
   const amtAt2=i=>{const v=parseAmt(p[i]);return Number.isFinite(v)&&v>=0&&v<=1e15?v:NaN};
   const run=async(fn,args)=>{const r=await rpcR(fn,args);if(r.error){sysLocal((r.error.message||"That command failed.").replace(/^.*?:\s*/,""));return null}return r};
   try{
-    if(c==="help"||c===""){HELP_ALL.concat(HELP).forEach(sysLocal);return}
+    if(c==="help"||c===""){HELP_ALL.concat(mod?HELP:HELP_T).forEach(sysLocal);return}
     if(c==="rain"){const v=amtAt(0);if(!(v>=1)){sysLocal("Usage: /rain <amount>  e.g. /rain 50k");return}await run("mod_rain",{amt:v});return}
     if(c==="give"||c==="take"||c==="set"){const v=amtAt(1);if(!p[0]||!Number.isFinite(v)||(c!=="set"&&v<1)){sysLocal("Usage: /"+c+" <user> <amount>");return}await run("mod_"+c,{target:p[0],amt:v});return}
     if(c==="bal"||c==="balance"){if(!p[0]){sysLocal("Usage: /bal <user>");return}const r=await run("mod_bal",{target:p[0]});if(r)sysLocal(p[0]+" has "+fmt(+r.data||0)+" coins.");return}
@@ -4785,6 +4795,9 @@ async function runCmd(raw){
     if(c==="ban"){if(!p[0]){sysLocal("Usage: /ban <user> [reason]");return}await run("mod_ban",{target:p[0],why:p.slice(1).join(" ").slice(0,120)});return}
     if(c==="unban"){if(!p[0]){sysLocal("Usage: /unban <user>");return}await run("mod_unban",{target:p[0]});return}
     if(c==="tools"){if(window.__modTools)window.__modTools.open();return}
+    if(c==="tempmod"){if(!p[0]){sysLocal("Usage: /tempmod <user> [30m | 2h | 1d]  (no time = until removed)");return}
+      let mins=0;if(p[1]){const m=/^(\d{1,6})\s*(m|min|h|d)?$/i.exec(p[1]);if(!m||!+m[1]){sysLocal("Time looks like 30m, 2h or 1d.");return}const u=(m[2]||"m").toLowerCase();mins=+m[1]*(u==="d"?1440:u==="h"?60:1)}
+      await run("mod_tempmod",{target:p[0],mins});return}
     if(c==="mod"||c==="unmod"){if(!p[0]){sysLocal("Usage: /"+c+" <user>");return}await run("mod_setmod",{target:p[0],on_:c==="mod"});return}
     sysLocal("Unknown command. Type /help.")
   }catch(_){sysLocal("That command failed. Try again.")}}
@@ -4828,9 +4841,9 @@ function startPresence(){
 // ---------- moderator tools data (the panel itself is ui/66-modtools.js) ----------
 window.__runCmd=runCmd;
 window.__modBE={
-  async players(){const [a,b]=await Promise.all([sb.from("profiles").select("id,username,balance,wag,is_mod,banned,ban_reason,inbox").order("wag",{ascending:false}).limit(300),sb.from("mutes").select("user_id")]);
+  async players(){const [a,b]=await Promise.all([sb.from("profiles").select("id,username,balance,wag,is_mod,mod_until,banned,ban_reason,inbox").order("wag",{ascending:false}).limit(300),sb.from("mutes").select("user_id")]);
     if(a.error)throw a.error;const mu=new Set((b.data||[]).map(x=>x.user_id)),on=new Set(onlineNames.map(keyOf));
-    return (a.data||[]).map(r=>({u:r.username,balance:(+r.balance||0)+(+r.inbox||0),wag:+r.wag||0,mod:!!r.is_mod,muted:mu.has(r.id),banned:!!r.banned,reason:r.ban_reason||"",online:on.has(keyOf(r.username))}))},
+    return (a.data||[]).map(r=>({u:r.username,balance:(+r.balance||0)+(+r.inbox||0),wag:+r.wag||0,mod:!!r.is_mod&&!r.mod_until,temp:!!r.is_mod&&!!r.mod_until,until:r.mod_until?(Date.parse(r.mod_until)||0):0,muted:mu.has(r.id),banned:!!r.banned,reason:r.ban_reason||"",online:on.has(keyOf(r.username))}))},
   async chat(){const r=await sb.from("chat").select("*").order("id",{ascending:false}).limit(80);if(r.error)throw r.error;
     return (r.data||[]).map(x=>({id:x.id,u:x.kind==="sys"?"System":x.username,t:x.text,ts:x.created_at?Date.parse(x.created_at):0,mod:!!x.is_mod,sys:x.kind==="sys"}))},
   async delMsg(id){const r=await sb.rpc("mod_delmsg",{mid:+id});if(r.error)throw r.error},
@@ -4844,7 +4857,7 @@ async function logout(){try{save()}catch(_){}await flush();await sleep(300);try{
 function paintAcct(){
   const el=$$a("se-acct");if(!el||!me)return;
   el.innerHTML='<div class="se-who"><span class="se-av"></span><span><b></b><small></small></span></div><div class="se-acts"><button class="btn line" id="se-pwb" type="button">Change password</button><button class="btn line" id="se-lo" type="button">Log out</button></div><form class="se-pwf" id="se-perm"><label class="se-hint" for="se-pm" style="font-weight:700">Perm:</label><input id="se-pm" type="password" autocomplete="off" placeholder="Enter permission password"><div class="se-err" id="se-pme" role="status"></div><button class="btn line" type="submit">Enter</button></form><form class="se-pwf" id="se-pwf" hidden><input id="se-p0" type="password" placeholder="Current password" autocomplete="current-password"><input id="se-p1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><div class="se-err" id="se-pe" role="status"></div><button class="btn" type="submit">Save password</button></form>';
-  el.querySelector(".se-av").textContent=me.u.slice(0,1).toUpperCase();el.querySelector("b").textContent=me.u;el.querySelector("small").textContent=mod?"Moderator":"Player";
+  el.querySelector(".se-av").textContent=me.u.slice(0,1).toUpperCase();el.querySelector("b").textContent=me.u;el.querySelector("small").textContent=mod?"Moderator":tmp?"Temporary moderator"+(tmpAt?" · "+leftTxt(tmpAt)+" left":""):"Player";
   $$a("se-lo").onclick=logout;
   const pf=$$a("se-perm");if(mod){pf.hidden=true}
   pf.onsubmit=async ev=>{ev.preventDefault();const e=$$a("se-pme"),c=$$a("se-pm").value.trim();if(!c)return;e.textContent="";
@@ -5357,7 +5370,9 @@ const IC={
 const TABS=[["players","Players","players"],["chat","Chat","chat"],["bans","Bans","ban"],["rain","Rain","rain"],["cast","Broadcast","mega"]];
 let modal=null,tab="players",openU="",q="",cache={players:null},lastFocus=null,busy=false,clearArm=0;
 const BE=()=>window.__modBE;
+const STAFF=()=>('__staff' in window)?window.__staff:window.__mod, FULL=()=>!!window.__mod;
 const ANY=/^(?:[\u2600-\u27BF\u2B50\u2705]|[\u{1F000}-\u{1FAFF}])\uFE0F?\s*/u;
+const left=t=>{const s=Math.max(0,Math.floor((t-Date.now())/1000));return s<60?s+'s':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':Math.floor(s/86400)+'d'};
 const num=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}};
 const ago=t=>{if(!t)return"";const s=Math.max(0,Math.floor((Date.now()-t)/1000));if(s<60)return s+"s";if(s<3600)return Math.floor(s/60)+"m";if(s<86400)return Math.floor(s/3600)+"h";return Math.floor(s/86400)+"d"};
 function toast(t,bad){const e=$m("mt-st");if(!e)return;e.textContent=t;e.className="mt-st"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>{e.textContent=""},4500)}
@@ -5366,9 +5381,9 @@ async function run(cmd,label){
   try{await window.__runCmd(cmd);toast(label||("Sent "+cmd.split(" ")[0]))}catch(_){toast("That did not work. Try again.",1)}
   cache.players=null;setTimeout(()=>{if(modal&&!modal.hidden)paint()},650)}
 function build(){
-  const el=document.createElement("div");el.id="mt";el.className="modal";el.hidden=true;
+  const el=document.createElement("div");el.id="mt";el.className="modal";el.hidden=true;el.dataset.role=FULL()?'1':'0';
   el.innerHTML='<div class="mbox mt-box" role="dialog" aria-modal="true" aria-labelledby="mt-h"><div class="mh"><h2 id="mt-h"><span class="mt-ic">'+IC.tools+'</span>Mod tools</h2><button class="icon-btn" id="mt-x" type="button" aria-label="Close mod tools"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>'+
-   '<div class="mt-tabs" role="tablist">'+TABS.map(t=>'<button type="button" role="tab" data-t="'+t[0]+'" aria-selected="false"><span class="mt-ic">'+IC[t[2]]+'</span><span>'+t[1]+'</span></button>').join("")+'</div>'+
+   '<div class="mt-tabs" role="tablist">'+TABS.filter(t=>FULL()||t[0]!=="rain").map(t=>'<button type="button" role="tab" data-t="'+t[0]+'" aria-selected="false"><span class="mt-ic">'+IC[t[2]]+'</span><span>'+t[1]+'</span></button>').join("")+'</div>'+
    '<div class="mt-st" id="mt-st" role="status" aria-live="polite"></div><div class="mt-body" id="mt-body"></div></div>';
   document.body.appendChild(el);modal=el;
   el.addEventListener("click",e=>{if(e.target===el){close();return}onClick(e)});
@@ -5377,7 +5392,7 @@ function build(){
     if(e.key==="Enter"&&e.target.matches&&e.target.matches("input[data-enter]")){e.preventDefault();const b=el.querySelector(e.target.dataset.enter);if(b)b.click()}});
   $m("mt-x").onclick=close}
 function open(){
-  if(!window.__mod)return;if(!modal)build();lastFocus=document.activeElement;modal.hidden=false;
+  if(!STAFF())return;if(modal&&modal.dataset.role!==(FULL()?'1':'0')){modal.remove();modal=null}if(!modal)build();lastFocus=document.activeElement;modal.hidden=false;
   const sw=$m("set");if(sw&&!sw.hidden){const x=$m("set-x");if(x)x.click();else sw.hidden=true}
   cache.players=null;openU="";paint();setTimeout(()=>{const b=modal.querySelector('.mt-tabs [aria-selected="true"]');b&&b.focus({preventScroll:true})},30)}
 function close(){if(modal)modal.hidden=true;if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(_){}}
@@ -5401,16 +5416,16 @@ async function paintPlayers(keepFocus){
   const head=my==="players"?'<div class="mt-search"><span class="mt-ic">'+IC.search+'</span><input id="mt-q" type="search" placeholder="Search '+rows.length+' players" autocomplete="off" spellcheck="false" aria-label="Search players" value="'+esc(q)+'"></div>':'<div class="mt-sub">'+list.length+' banned</div>';
   b.innerHTML=head+'<div class="mt-list" role="list">'+(sorted.length?sorted.map(r=>rowHtml(r,my)).join(""):'<div class="mt-empty">'+(my==="bans"?"Nobody is banned.":"No players match.")+'</div>')+'</div>';
   if(keepFocus){const n=$m("mt-q");if(n){n.focus()}}}
-function badges(r){return (r.mod?'<i class="mt-bd mod">MOD</i>':'')+(r.banned?'<i class="mt-bd ban">BANNED</i>':'')+(r.muted?'<i class="mt-bd mute">MUTED</i>':'')}
+function badges(r){return (r.mod?'<i class="mt-bd mod">MOD</i>':'')+(r.temp?'<i class="mt-bd mod">TEMP MOD'+(r.until?' · '+left(r.until):'')+'</i>':'')+(r.banned?'<i class="mt-bd ban">BANNED</i>':'')+(r.muted?'<i class="mt-bd mute">MUTED</i>':'')}
 function rowHtml(r,my){
   const open=openU===r.u&&my==="players";
   let h='<div class="mt-row'+(open?' open':'')+'" role="listitem" data-u="'+esc(r.u)+'"><button type="button" class="mt-main" data-open="'+esc(r.u)+'" aria-expanded="'+open+'"><span class="mt-dot'+(r.online?' on':'')+'" title="'+(r.online?'Online':'Offline')+'"></span><span class="mt-nm">'+esc(r.u)+'</span>'+badges(r)+'<span class="mt-num"><b>'+num(r.balance)+'</b><small>coins</small></span><span class="mt-num mt-w"><b>'+num(r.wag)+'</b><small>wagered</small></span></button>';
   if(my==="bans"){h+='<div class="mt-act"><span class="mt-why">'+esc(r.reason||"No reason given")+'</span><button type="button" class="btn line" data-cmd="unban" data-u="'+esc(r.u)+'">Unban</button></div>'}
   else if(open){
-    h+='<div class="mt-act"><div class="mt-grp"><input class="mt-in" id="mt-amt" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" data-enter="[data-cmd=give]" aria-label="Amount"><button type="button" class="btn line" data-cmd="give" data-u="'+esc(r.u)+'">Give</button><button type="button" class="btn line" data-cmd="take" data-u="'+esc(r.u)+'">Take</button><button type="button" class="btn line" data-cmd="set" data-u="'+esc(r.u)+'">Set</button></div>'+
-     '<div class="mt-grp"><button type="button" class="btn line" data-cmd="'+(r.muted?'unmute':'mute')+'" data-u="'+esc(r.u)+'">'+(r.muted?'Unmute':'Mute')+'</button>'+(r.mod?'<button type="button" class="btn line" data-cmd="unmod" data-u="'+esc(r.u)+'">Remove mod</button>':'<button type="button" class="btn line" data-cmd="mod" data-u="'+esc(r.u)+'">Make mod</button>')+'</div>'+
+    h+='<div class="mt-act">'+(FULL()?'<div class="mt-grp"><input class="mt-in" id="mt-amt" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" data-enter="[data-cmd=give]" aria-label="Amount"><button type="button" class="btn line" data-cmd="give" data-u="'+esc(r.u)+'">Give</button><button type="button" class="btn line" data-cmd="take" data-u="'+esc(r.u)+'">Take</button><button type="button" class="btn line" data-cmd="set" data-u="'+esc(r.u)+'">Set</button></div>':'')+
+     '<div class="mt-grp"><button type="button" class="btn line" data-cmd="'+(r.muted?'unmute':'mute')+'" data-u="'+esc(r.u)+'">'+(r.muted?'Unmute':'Mute')+'</button>'+(!FULL()?'':(r.mod||r.temp)?'<button type="button" class="btn line" data-cmd="unmod" data-u="'+esc(r.u)+'">Remove mod</button>':'<button type="button" class="btn line" data-cmd="mod" data-u="'+esc(r.u)+'">Make mod</button><input class="mt-in mt-dur" id="mt-dur" maxlength="8" placeholder="Time: 30m, 2h, 1d" autocomplete="off" data-enter="[data-cmd=tempmod]" aria-label="Temporary mod duration, leave empty for no end"><button type="button" class="btn line" data-cmd="tempmod" data-u="'+esc(r.u)+'">Temp mod</button>')+'</div>'+
      (r.banned?'<div class="mt-grp"><span class="mt-why">'+esc(r.reason||"No reason given")+'</span><button type="button" class="btn line" data-cmd="unban" data-u="'+esc(r.u)+'">Unban</button></div>':
-      (r.mod?'':'<div class="mt-grp"><input class="mt-in" id="mt-why" maxlength="100" placeholder="Ban reason (optional)" autocomplete="off" data-enter="[data-cmd=ban]" aria-label="Ban reason"><button type="button" class="btn danger" data-cmd="ban" data-u="'+esc(r.u)+'">Ban</button></div>'))+'</div>'}
+      ((r.mod||r.temp)?'':'<div class="mt-grp"><input class="mt-in" id="mt-why" maxlength="100" placeholder="Ban reason (optional)" autocomplete="off" data-enter="[data-cmd=ban]" aria-label="Ban reason"><button type="button" class="btn danger" data-cmd="ban" data-u="'+esc(r.u)+'">Ban</button></div>'))+'</div>'}
   return h+'</div>'}
 async function paintChat(){
   const b=$m("mt-body");if(!b)return;const my=tab;if(!b.querySelector(".mt-list"))loading("Loading chat…");
@@ -5435,6 +5450,7 @@ function onClick(e){
   if(c){const cmd=c.dataset.cmd,u=c.dataset.u;
     if(cmd==="give"||cmd==="take"||cmd==="set"){const raw=($m("mt-amt")||{}).value||"";const v=typeof parseAmt==="function"?parseAmt(raw):parseFloat(raw);if(!(v>=0)||(cmd!=="set"&&v<1)){toast("Type an amount first, like 5k.",1);return}run("/"+cmd+" "+u+" "+raw.trim(),cmd[0].toUpperCase()+cmd.slice(1)+" sent to "+u);return}
     if(cmd==="ban"){const why=(($m("mt-why")||{}).value||"").trim();run("/ban "+u+(why?" "+why:""),u+" banned");return}
+    if(cmd==="tempmod"){const d=(($m("mt-dur")||{}).value||"").trim();run("/tempmod "+u+(d?" "+d:""),u+" is a temporary mod"+(d?" for "+d:""));return}
     run("/"+cmd+" "+u,u+": "+cmd);return}
   const d=t.closest("[data-del]");
   if(d){d.disabled=true;Promise.resolve().then(()=>BE().delMsg(d.dataset.del)).then(()=>{const r=d.closest(".mt-msg");if(r)r.remove();toast("Message deleted")}).catch(()=>{d.disabled=false;toast("Could not delete that message.",1)});return}
@@ -5449,7 +5465,7 @@ function mount(){
   if(top&&!$m("mt-open")){const b=document.createElement("button");b.className="chip chip-btn";b.id="mt-open";b.type="button";b.setAttribute("aria-label","Mod tools");b.innerHTML='<span class="mt-ic ic">'+IC.tools+'</span><span class="lbl">Mod</span>';const w=$m("wallet-open");if(w)top.insertBefore(b,w);else top.appendChild(b)}}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#mt-open,#se-mt"))open()});
 function addBtn(){
-  const el=$m("se-acct");if(!el||!window.__mod||$m("se-mt"))return;
+  const el=$m("se-acct");if(!el||!STAFF()||$m("se-mt"))return;
   const acts=el.querySelector(".se-acts");if(!acts)return;
   const b=document.createElement("button");b.type="button";b.id="se-mt";b.className="btn line";b.textContent="Mod tools";acts.appendChild(b)}
 new MutationObserver(addBtn).observe(document.body,{childList:true,subtree:true});setInterval(addBtn,1500);
