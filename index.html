@@ -723,6 +723,87 @@ input[type=range]{width:100%;accent-color:var(--violet-soft);height:28px}
 }
 .cr-lane.hit .cr-chip{color:#fff;background:#be123c;border-color:#fda4af}
 .cr-lane.hit .cr-pad{box-shadow:inset 0 0 0 3px var(--bad),0 0 16px rgba(251,113,133,.5),0 3px 0 rgba(0,0,0,.35)}
+.rp-moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rp-moves button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;min-height:78px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--bg);color:var(--mute);font-weight:600;font-size:13px;transition:border-color .15s,background .15s,color .15s,transform .1s}
+.rp-moves button .rp-ic{width:42px;height:42px;color:var(--mute)}
+@media(hover:hover){.rp-moves button:hover:not(:disabled){border-color:var(--violet-soft);color:#fff}}
+.rp-moves button.on{background:var(--raise);border-color:var(--violet-soft);color:#fff}
+.rp-moves button.on .rp-ic{color:var(--violet-soft)}
+.rp-moves button:active:not(:disabled){transform:scale(.96)}
+.rp-moves button:disabled{opacity:.5}
+.rp-hint{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--dim)}
+.rp-mine{display:flex;flex-direction:column;gap:8px}
+.rp-mine:empty{display:none}
+.rp-g{padding:12px;border:1px dashed var(--violet-soft);border-radius:var(--r-md);background:rgba(124,58,237,.08)}
+.rp-g .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;color:var(--ink)}
+.rp-g .t b{font-variant-numeric:tabular-nums;color:var(--gold)}
+.rp-g .s{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px;color:var(--mute)}
+.rp-g .s i{width:8px;height:8px;border-radius:50%;background:var(--violet-soft);animation:rpPulse 1.2s ease-in-out infinite}
+.rp-g .a{display:flex;gap:8px}
+.rp-g .a .btn{flex:1;min-height:42px;padding:0 10px;font-size:14px}
+@keyframes rpPulse{50%{opacity:.25;transform:scale(.7)}}
+/* arena */
+.rp-arena{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:20px 10px 14px;margin-bottom:6px;border-radius:var(--r-lg);background:radial-gradient(ellipse at 50% 0,rgba(124,58,237,.22),transparent 70%),var(--bg);border:1px solid var(--line-soft);overflow:hidden}
+.rp-side{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;position:relative}
+.rp-hand{width:112px;height:112px;display:grid;place-items:center;color:var(--violet-soft);filter:drop-shadow(0 6px 14px rgba(0,0,0,.45));transition:opacity .35s,filter .35s,color .35s}
+.rp-side.r .rp-hand{color:#38bdf8}
+.rp-hand svg{width:100%;height:100%}
+.rp-side.r .rp-hand svg{transform:scaleX(-1)}
+.rp-who{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--mute);font-size:15px}
+.rp-vs{font:400 17px/1.15 var(--font-display);color:var(--dim);text-align:center;min-width:64px;max-width:84px;letter-spacing:.04em}
+.rp-vs.win{color:var(--gold);text-shadow:0 0 18px rgba(251,191,36,.7)}
+.rp-vs.lose{color:var(--bad)}
+.rp-vs.tie{color:var(--ink);animation:rpTie .7s ease-in-out 3}
+.rp-vs.pop{animation:rpVs .5s cubic-bezier(.2,1.6,.4,1)}
+.rp-arena.shaking .rp-side .rp-hand{animation:rpBob .3s ease-in-out 3}
+.rp-arena.shaking .rp-side.r .rp-hand{animation-name:rpBobR}
+.rp-arena.idle .rp-side.r .rp-hand{animation:rpFloat 2.6s ease-in-out infinite}
+.rp-arena.idle .rp-side:not(.r) .rp-hand{animation:rpFloat 2.6s ease-in-out -1.3s infinite}
+.rp-arena.reveal .rp-hand{animation:rpPop .45s cubic-bezier(.2,1.6,.4,1)}
+.rp-arena .rp-side.win .rp-hand{color:var(--gold);filter:drop-shadow(0 0 22px rgba(251,191,36,.85)) drop-shadow(0 0 6px rgba(251,191,36,.9));transform:scale(1.04)}
+.rp-arena .rp-side.win .rp-who{color:var(--gold)}
+.rp-arena .rp-side.lose .rp-hand{opacity:.38;filter:grayscale(.7) drop-shadow(0 4px 8px rgba(0,0,0,.4));transform:scale(.92)}
+.rp-arena.lost{animation:rpShake .5s}
+.rp-flash{position:absolute;left:50%;top:44%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(251,191,36,.7) 40%,transparent 70%);opacity:0;pointer-events:none}
+.rp-flash.go{animation:rpFlash .55s ease-out}
+.rp-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.rp-fx i{position:absolute;left:var(--x);top:46%;width:8px;height:8px;border-radius:2px;background:var(--c);animation:rpSpark .95s cubic-bezier(.15,.7,.4,1) forwards}
+@keyframes rpBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-34px) rotate(-9deg)}}
+@keyframes rpBobR{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-34px) rotate(9deg)}}
+@keyframes rpFloat{50%{transform:translateY(-6px)}}
+@keyframes rpPop{0%{transform:scale(.55)}100%{transform:scale(1)}}
+@keyframes rpVs{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes rpTie{50%{transform:scale(1.35);opacity:.6}}
+@keyframes rpShake{0%,100%{transform:translateX(0)}15%{transform:translateX(-9px)}35%{transform:translateX(8px)}55%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
+@keyframes rpFlash{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(14)}}
+@keyframes rpSpark{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.4);opacity:0}}
+/* lists */
+.rp-sec{display:flex;align-items:baseline;justify-content:space-between;margin:20px 0 10px}
+.rp-sec h3{margin:0;font-size:17px}
+.rp-sub{color:var(--dim);font-size:13px}
+.rp-open{display:flex;flex-direction:column;gap:8px}
+.rp-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 48px auto;align-items:center;gap:10px;padding:8px 8px 8px 14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--bg);animation:lvin .3s var(--ease)}
+.rp-row.mine{border-color:rgba(167,139,250,.5)}
+.rp-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rp-row .b{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;min-width:0}
+.rp-row .b .coin{width:16px;height:16px}
+.rp-row .b .coin::after{width:5px;height:5px}
+.rp-row .g{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.rp-row .btn{min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+.rp-row .you{padding:0 8px;color:var(--violet-soft);font-weight:700;font-size:14px;text-align:center;min-width:92px}
+.rp-empty,.rp-none{color:var(--dim);font-size:14px;padding:6px 2px}
+.rp-note{padding:14px;border:1px dashed var(--line);border-radius:var(--r-md);color:var(--mute);font-size:14px;text-align:center}
+.rp-recent{display:flex;flex-wrap:wrap;gap:8px}
+.rp-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid var(--line-soft);background:var(--bg);font-size:13px;color:var(--mute);max-width:100%}
+.rp-chip b{font-variant-numeric:tabular-nums}
+.rp-chip .k{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:400 11px/1 var(--font-display);color:#04130d;background:var(--good)}
+.rp-chip.lose .k{background:var(--bad);color:#2a0710}.rp-chip.lose b{color:var(--bad)}
+.rp-chip.win b{color:var(--good)}
+.rp-chip.tie .k{background:var(--dim);color:#14122e}
+.rp-chip .o{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+@media(max-width:820px){.rp-hand{width:100px;height:100px}}
+@media(max-width:480px){.rp-hand{width:80px;height:80px}.rp-vs{min-width:46px;max-width:60px;font-size:14px}.rp-arena{padding:16px 6px 10px}
+  .rp-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n b" "g a";gap:6px 10px;padding:10px 12px}.rp-row .n{grid-area:n}.rp-row .b{grid-area:b;justify-content:flex-end}.rp-row .g{grid-area:g;text-align:left}.rp-row .btn,.rp-row .you{grid-area:a;justify-self:end}}
 
 
 .dotlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px}.ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:820px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ggrid .gt:last-child{grid-column:1/-1}}.lv{overflow:hidden;margin-bottom:28px}.lv-h{display:grid;grid-template-columns:1.2fr 1.2fr .9fr 1fr;gap:8px;padding:10px 18px;color:var(--dim);font-size:13px;font-weight:600;border-bottom:1px solid var(--line-soft)}
@@ -1388,6 +1469,10 @@ main{background-image:radial-gradient(rgba(167,139,250,.07) 1px,transparent 1.2p
 #wal .proc+*,#wal .wf>.hint{margin-top:8px}
 :is(#v-limbo,#v-keno,#v-coinflip,#v-hilo,#v-towers) .panel .btn.gold:disabled{background:linear-gradient(180deg,#5a4a1e,#4a3c16);color:#c9b57a;opacity:.7}
 
+/* live bets empty state, race prize chips */
+.lv-e,.lb-e{padding:14px 10px;color:var(--dim);font-size:14px;text-align:center}
+.lb .pz{font-style:normal;font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap;flex-shrink:0}
+
 
 /* ui:40-fx.css */
 .stage.st-nitro{box-shadow:0 0 0 1px rgba(125,211,252,.6),0 0 34px rgba(99,102,241,.5),0 0 80px rgba(56,189,248,.2)}
@@ -1857,6 +1942,12 @@ html[data-staff="1"] #mt-open{display:inline-flex}
 
 .mt-dur{flex:0 1 150px!important}
 
+/* owner tools */
+.ow-rw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ow-rw label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ow-rw .mt-in{width:100%}
+@media(max-width:560px){.ow-rw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1883,7 +1974,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.4.9 2.2 1.8 2.5C10.5 8.5 10.8 5.5 12 3z"/></symbol>
 <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
-</defs><symbol id="i-road" viewBox="0 0 24 24"><path d="M7 3 4 21M17 3l3 18M12 4v3M12 10v4M12 17v3"/></symbol><symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 3c-3.500 4.500-7 6.500-7 10a4 4 0 0 0 6.500 3.100L10.500 21h3l-1-4.900A4 4 0 0 0 19 13c0-3.500-3.500-5.500-7-10z"/></symbol><symbol id="i-case" viewBox="0 0 24 24"><path d="M4 11h16v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM3 7.500h18L20 11H4zM10 14h4v3h-4z"/></symbol><symbol id="i-keno" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m15 17.500 2 2 4-4.500"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.500 9.500c0-2 5-2 5 0s-5 1.500-5 3.500 5 2 5 0"/></symbol><symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.500" y="5" width="11" height="15" rx="2.500"/><path d="M8 3.500h9.500a2.500 2.500 0 0 1 2.500 2.500v11"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><path d="M5 21V9l2-1V5h2v2h2V5h2v2h2V5h2v3l2 1v12zM10 21v-5h4v5"/></symbol></svg>
+</defs><symbol id="i-rps" viewBox="0 0 24 24"><path d="M7 11V7a1.500 1.500 0 013 0v3M10 10V5.500a1.500 1.500 0 013 0V10M13 10V6.500a1.500 1.500 0 013 0V12M16 12v-1a1.500 1.500 0 013 0v4a6 6 0 01-6 6h-1a6 6 0 01-5-3l-3-4.500a1.500 1.500 0 012.400-1.800L7 14"/></symbol><symbol id="i-road" viewBox="0 0 24 24"><path d="M7 3 4 21M17 3l3 18M12 4v3M12 10v4M12 17v3"/></symbol><symbol id="i-spade" viewBox="0 0 24 24"><path d="M12 3c-3.500 4.500-7 6.500-7 10a4 4 0 0 0 6.500 3.100L10.500 21h3l-1-4.900A4 4 0 0 0 19 13c0-3.500-3.500-5.500-7-10z"/></symbol><symbol id="i-case" viewBox="0 0 24 24"><path d="M4 11h16v8a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM3 7.500h18L20 11H4zM10 14h4v3h-4z"/></symbol><symbol id="i-keno" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m15 17.500 2 2 4-4.500"/></symbol><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.500 9.500c0-2 5-2 5 0s-5 1.500-5 3.500 5 2 5 0"/></symbol><symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.500" y="5" width="11" height="15" rx="2.500"/><path d="M8 3.500h9.500a2.500 2.500 0 0 1 2.500 2.500v11"/></symbol><symbol id="i-tower" viewBox="0 0 24 24"><path d="M5 21V9l2-1V5h2v2h2V5h2v2h2V5h2v3l2 1v12zM10 21v-5h4v5"/></symbol></svg>
 
 <script>try{var _s=JSON.parse(localStorage.getItem("sbui")||"{}"),_h=document.documentElement;_h.dataset.ui=_s.theme||"midnight";_h.dataset.dens=_s.dens||"comfy";window.__motion=_s.motion||"auto"}catch(e){}</script>
 <a class="skip" href="#main">Skip to main content</a>
@@ -1905,6 +1996,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
       <button class="nav" data-g="blackjack"><svg class="ic" aria-hidden="true"><use href="#i-spade"/></svg>Blackjack</button>
       <button class="nav" data-g="cases"><svg class="ic" aria-hidden="true"><use href="#i-case"/></svg>Cases</button>
       <button class="nav" data-g="crossing"><svg class="ic" aria-hidden="true"><use href="#i-road"/></svg>Crossing</button>
+      <button class="nav" data-g="rps"><svg class="ic" aria-hidden="true"><use href="#i-rps"/></svg>Rock Paper Scissors</button>
     </nav>
   </aside>
 
@@ -1944,7 +2036,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
           <div class="stat"><small>Best streak</small><b id="s-s">0</b></div>
         </div>
 
-        <div class="sec-h"><h2>Games</h2><span>12 live</span></div>
+        <div class="sec-h"><h2>Games</h2><span>13 live</span></div>
         <div class="ggrid">
           <button class="gt" data-g="mines" style="--a:rgba(52,211,153,.55);--i:0"><div class="art"><svg viewBox="0 0 150 96" aria-hidden="true"><g fill="rgba(255,255,255,.1)"><rect x="8" y="6" width="28" height="28" rx="7"/><rect x="40" y="6" width="28" height="28" rx="7"/><rect x="104" y="6" width="28" height="28" rx="7"/><rect x="8" y="62" width="28" height="28" rx="7"/><rect x="104" y="62" width="28" height="28" rx="7"/><rect x="8" y="34" width="28" height="28" rx="7"/><rect x="104" y="34" width="28" height="28" rx="7"/></g><path d="M62 18h26l12 15-25 38-25-38z" fill="#34d399"/><path d="M62 18 55 33l20 38 20-38-7-15M50 33h50" fill="none" stroke="#065f46" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 18l-7 15h20z" fill="#a7f3d0"/></svg></div><div class="meta"><span class="nm">Mines</span><span class="pl" data-pl="34">34 playing</span></div></button>
           <button class="gt" data-g="crash" style="--a:rgba(244,114,182,.5);--i:1"><div class="art"><svg viewBox="0 0 150 96" aria-hidden="true"><path d="M6 88C50 86 80 70 100 40S130 12 144 8" fill="none" stroke="#c4b5fd" stroke-width="5" stroke-linecap="round"/><path d="M6 88C50 86 80 70 100 40S130 12 144 8V92H6z" fill="rgba(167,139,250,.18)"/><circle cx="144" cy="8" r="8" fill="#fbbf24"/><circle cx="144" cy="8" r="14" fill="none" stroke="rgba(251,191,36,.4)" stroke-width="2"/><g fill="rgba(255,255,255,.18)"><rect x="6" y="40" width="30" height="3" rx="1.5"/><rect x="6" y="56" width="20" height="3" rx="1.5"/></g></svg></div><div class="meta"><span class="nm">Crash</span><span class="pl" data-pl="21">21 playing</span></div></button>
@@ -1958,14 +2050,13 @@ html[data-staff="1"] #mt-open{display:inline-flex}
 <button class="gt" data-g="blackjack" style="--a:rgba(52,211,153,.5);--i:9"><div class="art"><svg viewBox="0 0 150 96" aria-hidden="true"><g transform="rotate(-12 50 54)"><rect x="24" y="16" width="52" height="72" rx="8" fill="#f5f3ff"/><text x="33" y="42" font-family="Russo One,sans-serif" font-size="20" fill="#27244a">A</text><path d="M50 50c-6 6-12 9-12 15a6 6 0 0 0 10 4l-2 8h8l-2-8a6 6 0 0 0 10-4c0-6-6-9-12-15z" fill="#27244a"/></g><g transform="rotate(10 100 54)"><rect x="76" y="20" width="52" height="72" rx="8" fill="#f5f3ff"/><text x="85" y="46" font-family="Russo One,sans-serif" font-size="20" fill="#e11d48">K</text><path d="M102 56l9 10-9 12-9-12z" fill="#e11d48"/></g></svg></div><div class="meta"><span class="nm">Blackjack</span><span class="pl" data-pl="34">34 playing</span></div></button>
 <button class="gt" data-g="cases" style="--a:rgba(251,191,36,.5);--i:10"><div class="art"><svg viewBox="0 0 150 96" aria-hidden="true"><rect x="40" y="44" width="70" height="38" rx="5" fill="#7c3aed"/><path d="M34 34h82l-4 14H38z" fill="#a78bfa"/><rect x="66" y="50" width="18" height="18" rx="4" fill="#0f0f23"/><path d="M75 8 90 24 75 38 60 24z" fill="#fbbf24"/><path d="M75 8 90 24H60z" fill="#fef3c7"/></svg></div><div class="meta"><span class="nm">Cases</span><span class="pl" data-pl="21">21 playing</span></div></button>
 <button class="gt" data-g="crossing" style="--a:rgba(163,230,53,.5);--i:11"><div class="art"><svg viewBox="0 0 150 96" aria-hidden="true"><rect x="0" y="22" width="150" height="52" fill="rgba(0,0,0,.28)"/><g fill="rgba(255,255,255,.14)"><rect x="0" y="22" width="150" height="3"/><rect x="0" y="71" width="150" height="3"/></g><g fill="#fbbf24" opacity=".65"><rect x="46" y="30" width="3" height="10" rx="1.5"/><rect x="46" y="54" width="3" height="10" rx="1.5"/><rect x="100" y="30" width="3" height="10" rx="1.5"/><rect x="100" y="54" width="3" height="10" rx="1.5"/></g><rect x="70" y="8" width="16" height="30" rx="6" fill="#fb7185"/><rect x="74" y="16" width="8" height="10" rx="2.5" fill="rgba(0,0,0,.35)"/><rect x="116" y="46" width="17" height="34" rx="6" fill="#38bdf8"/><rect x="120" y="60" width="9" height="10" rx="2.5" fill="rgba(0,0,0,.35)"/><g transform="translate(14 38)"><ellipse cx="14" cy="34" rx="12" ry="3" fill="rgba(0,0,0,.4)"/><ellipse cx="14" cy="18" rx="13" ry="12.5" fill="#fbbf24"/><ellipse cx="13" cy="22" rx="7" ry="6" fill="#fffdf2" opacity=".9"/><path d="M26 15l7 3-7 3z" fill="#fb923c"/><circle cx="21" cy="14" r="3.6" fill="#fff"/><circle cx="22" cy="14.4" r="2" fill="#1c1535"/><path d="M12 6c-1-4 1-5 3-5 .5 2 0 4-1 5z" fill="#fb7185"/></g><text x="104" y="20" font-family="Russo One,sans-serif" font-size="15" fill="#fff">128x</text></svg></div><div class="meta"><span class="nm">Crossing</span><span class="pl" data-pl="26">26 playing</span></div></button>
+<button class="gt" data-g="rps" style="--a:rgba(56,189,248,.5);--i:12"><div class="art"><svg viewBox="0 0 150 96" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="44" cy="54" r="22" fill="#a78bfa"/><path d="M32 50c4-5 8-5 12 0M44 50c4-5 8-5 12 0" stroke="rgba(15,15,35,.4)" stroke-width="3"/><rect x="88" y="20" width="10" height="44" rx="5" fill="#38bdf8" transform="rotate(-14 93 64)"/><rect x="104" y="20" width="10" height="44" rx="5" fill="#38bdf8" transform="rotate(14 109 64)"/><rect x="86" y="56" width="34" height="28" rx="12" fill="#38bdf8"/><path d="M66 22l4 8M72 16l-2 9M62 28l7 4" stroke="#fbbf24" stroke-width="3"/></g></svg></div><div class="meta"><span class="nm">Rock Paper Scissors</span><span class="pl" data-pl="18">18 playing</span></div></button>
         </div>
 
         <div class="sec-h"><h2>Live bets</h2><span><span class="dotlive" aria-hidden="true"></span> updating</span></div>
         <div class="card lv" role="log" aria-label="Live bets"><div class="lv-h"><span>Game</span><span>Player</span><span>Mult</span><span>Profit</span></div><div id="lv-b"></div></div>
 
-        <div class="sec-h"><h2>Coming soon</h2></div>
-        <div class="soon"><span><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Blackjack</span><span><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Cases</span></div>
-      </section>
+              </section>
 
       <section class="view" id="v-mines" aria-label="Mines"><div class="game">
         <div class="card panel">
@@ -2154,6 +2245,40 @@ html[data-staff="1"] #mt-open{display:inline-flex}
     <linearGradient id="cr-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
   </defs></svg>
 </div></section>
+<section class="view" id="v-rps" aria-label="Rock Paper Scissors"><div class="game">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <symbol id="rp-rock" viewBox="0 0 100 100"><path d="M30 46c0-7 5-12 12-12h26c9 0 16 7 16 16v16c0 15-11 26-26 26H48c-13 0-18-8-18-19z" fill="currentColor"/><path d="M22 52c-6 1-9 6-8 11s5 8 10 8h10V52z" fill="currentColor"/><path d="M45 36v18M58 35v19M70 40v14" fill="none" stroke="rgba(15,15,35,.42)" stroke-width="3" stroke-linecap="round"/><path d="M26 70h14" fill="none" stroke="rgba(15,15,35,.3)" stroke-width="3" stroke-linecap="round"/><path d="M42 38c3-5 8-5 11 0M55 36c3-5 8-5 11 0" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="rp-paper" viewBox="0 0 100 100"><g transform="translate(6 2) scale(.93)"><g fill="currentColor"><rect x="30" y="16" width="10" height="46" rx="5"/><rect x="42" y="8" width="10" height="52" rx="5"/><rect x="54" y="11" width="10" height="49" rx="5"/><rect x="66" y="20" width="9" height="40" rx="4.5"/><path d="M28 50h48v14c0 14-10 26-24 26H46c-11 0-18-8-18-19z"/><rect x="12" y="52" width="10" height="30" rx="5" transform="rotate(-32 17 67)"/><path d="M20 58l12 8-6 8-14-8z"/></g><path d="M36 60v10M48 58v12M60 58v12" fill="none" stroke="rgba(15,15,35,.3)" stroke-width="2.5" stroke-linecap="round"/><path d="M34 22v22M46 14v26M58 17v24" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.5" stroke-linecap="round"/></g></symbol>
+    <symbol id="rp-scissors" viewBox="0 0 100 100"><g fill="currentColor"><rect x="36" y="6" width="11" height="58" rx="5.5" transform="rotate(-16 41 64)"/><rect x="55" y="6" width="11" height="58" rx="5.5" transform="rotate(16 60 64)"/><path d="M30 56h46v12c0 14-10 24-24 24H48c-12 0-18-8-18-19z"/><path d="M22 66c-6 1-9 6-8 11s5 7 10 7h8V66z"/><circle cx="38" cy="58" r="9"/><circle cx="68" cy="58" r="9"/></g><path d="M40 70v10M52 68v12M64 70v10" fill="none" stroke="rgba(15,15,35,.32)" stroke-width="2.5" stroke-linecap="round"/><path d="M33 22l6 24M70 22l-6 24" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="rp-q" viewBox="0 0 100 100"><path d="M34 38c0-10 7-16 17-16s16 6 16 14c0 11-14 12-14 24" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53" cy="80" r="7" fill="currentColor"/></symbol>
+  </defs></svg>
+  <div class="card panel">
+    <div class="field"><label for="rp-bet">Bet</label><div class="bet"><span class="coin" aria-hidden="true"></span><input id="rp-bet" type="text" inputmode="text" value="50" placeholder="50, 5k, 1.2m" autocomplete="off"></div>
+    <div class="chips"><button data-h="rp-bet" data-f="0.5" aria-label="Halve bet">½</button><button data-h="rp-bet" data-f="2" aria-label="Double bet">2×</button><button data-h="rp-bet" data-f="max" aria-label="Max bet">Max</button></div></div>
+    <div class="field"><label id="rp-mv-l">Your move</label><div class="rp-moves" id="rp-mv" role="group" aria-labelledby="rp-mv-l">
+      <button class="on" data-m="rock" aria-pressed="true" aria-label="Rock"><svg class="rp-ic" aria-hidden="true"><use href="#rp-rock"/></svg><span>Rock</span></button>
+      <button data-m="paper" aria-pressed="false" aria-label="Paper"><svg class="rp-ic" aria-hidden="true"><use href="#rp-paper"/></svg><span>Paper</span></button>
+      <button data-m="scissors" aria-pressed="false" aria-label="Scissors"><svg class="rp-ic" aria-hidden="true"><use href="#rp-scissors"/></svg><span>Scissors</span></button></div>
+      <p class="rp-hint" id="rp-hint">Your selected move is also used when you press Join on an open game.</p></div>
+    <div class="acts"><button class="btn" id="rp-go">Create game</button></div>
+    <div class="rp-mine" id="rp-mine" aria-live="polite"></div>
+    <div class="readout"><div class="kv">Win pays<b>1.9×</b></div><div class="kv">Tie<b>Refund</b></div><div class="kv">Open game expires<b>10 min</b></div></div>
+  </div>
+  <div class="card stage rp-stage"><div class="stage-h"><h2>Rock Paper Scissors</h2><span class="tag"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 11V7a1.500 1.500 0 013 0v3M10 10V5.500a1.500 1.500 0 013 0V10M13 10V6.500a1.500 1.500 0 013 0V12M16 12v-1a1.500 1.500 0 013 0v4a6 6 0 01-6 6h-1a6 6 0 01-5-3l-3-4.500a1.500 1.500 0 012.400-1.800L7 14"/></svg>Beat a real player</span></div>
+    <div class="rp-arena" id="rp-arena">
+      <div class="rp-fx" id="rp-fx" aria-hidden="true"></div>
+      <div class="rp-side" id="rp-sl"><div class="rp-hand" id="rp-hl" aria-hidden="true"></div><div class="rp-who" id="rp-nl">You</div></div>
+      <div class="rp-vs" id="rp-vs" aria-live="polite">VS</div>
+      <div class="rp-side r" id="rp-sr"><div class="rp-hand" id="rp-hr" aria-hidden="true"></div><div class="rp-who" id="rp-nr">Opponent</div></div>
+      <div class="rp-flash" id="rp-flash" aria-hidden="true"></div>
+    </div>
+    <div class="msg" id="rp-msg" role="status"></div>
+    <div class="rp-sec"><h3 id="rp-ol">Open games</h3><span class="rp-sub" id="rp-olh"></span></div>
+    <div class="rp-open" id="rp-open" role="list" aria-labelledby="rp-ol"></div>
+    <div class="rp-sec"><h3 id="rp-rl">Recent results</h3></div>
+    <div class="rp-recent" id="rp-recent" role="list" aria-labelledby="rp-rl"><span class="rp-none">No games yet.</span></div>
+  </div>
+</div></section>
     </main>
   </div>
 
@@ -2180,6 +2305,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
 <button class="nav" data-g="blackjack"><svg class="ic" aria-hidden="true"><use href="#i-spade"/></svg>Blackjack</button>
 <button class="nav" data-g="cases"><svg class="ic" aria-hidden="true"><use href="#i-case"/></svg>Cases</button>
 <button class="nav" data-g="crossing"><svg class="ic" aria-hidden="true"><use href="#i-road"/></svg>Crossing</button>
+<button class="nav" data-g="rps"><svg class="ic" aria-hidden="true"><use href="#i-rps"/></svg>Rock Paper Scissors</button>
 </nav>
 <div id="scrim"></div>
 
@@ -2205,6 +2331,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
     <label class="sw"><span>Blackjack: you win the hand</span><input type="checkbox" role="switch" data-k="blackjack" checked><i class="knob"></i></label>
     <label class="sw"><span>Cases: top prizes</span><input type="checkbox" role="switch" data-k="cases" checked><i class="knob"></i></label>
     <label class="sw"><span>Crossing: never hit</span><input type="checkbox" role="switch" data-k="crossing" checked><i class="knob"></i></label>
+    <label class="sw"><span>Rock Paper Scissors: win vs the bot</span><input type="checkbox" role="switch" data-k="rps" checked><i class="knob"></i></label>
   </div></div>
   <div class="rg"><h3>Tuning</h3><div class="rg-card">
     <div class="sl"><div><label for="rg-cm">Crash minimum multiplier</label><b id="o-crashMin">10×</b></div><input id="rg-cm" type="range" data-k="crashMin" min="2" max="200" value="10"></div>
@@ -2234,7 +2361,7 @@ const IC=Object.fromEntries(['gem','bomb','check','copy'].map(n=>[n,`<svg class=
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);
 const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);for(const[v,s]of[[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"]])if(a>=v)return (Math.round(n/v*100)/100)+s;return n.toLocaleString("en-US")},rnd=n=>Math.floor(Math.random()*n);
 let balance=1000;const st={r:0,w:0,p:0,streak:0,best:0};
-const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
+const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,rps:true,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
 const hit=g=>window.__mod&&rig.on&&rig[g]&&Math.random()*100<rig.luck;
 function setBal(){$("bal").textContent=fmt(balance);profile()}
 function debit(a){if(window.__SRV){window.__lm=(window.__lm||0)+1;return}wag+=a;balance-=a;setBal()}
@@ -2493,7 +2620,7 @@ sfx._voices=()=>_voices;
 
 
 // nav
-const titles={lobby:"Lobby",mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing"};
+const titles={lobby:"Lobby",mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",rps:"RPS"};
 function go(g){if(window.__autoLeave)window.__autoLeave(g);$$(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+g));$$(".nav").forEach(n=>{if(n.dataset.g===g)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current")});$("title").textContent=titles[g];{const _a=document.querySelector(".tabbar .nav[aria-current]");if(_a&&_a.scrollIntoView)try{_a.scrollIntoView({inline:"center",block:"nearest"})}catch(_){}}$("main").scrollTop=0;if(!mqWide.matches)chatSet(false,false);requestAnimationFrame(()=>{cDraw();pDraw()})}
 $$("[data-g]").forEach(b=>b.onclick=()=>go(b.dataset.g));
 $$("[data-h]").forEach(b=>b.onclick=()=>{const i=$(b.dataset.h),f=b.dataset.f;i.value=f==="max"?Math.floor(balance):Math.max(1,Math.floor((parseAmt(i.value)||1)*f));i.dispatchEvent(new Event("input"))});
@@ -2799,12 +2926,16 @@ function cardFlow(a){const B=$('wal-body'),ref='PAY-'+hex(5).toUpperCase();
         if(!$('wal').hidden&&wtab==='dep'){B.innerHTML=rcptHtml('Payment finalized',[['Type','Deposit'],['Method','Card'],['Amount',fmt(a)],['Reference',ref]]);$('wal-done').onclick=()=>wTab('dep')}},1800)}},2200)}
 
 // ---------- DAILY RACE ----------
-const bots=[{n:'quartzfox',v:412e3},{n:'mellow_k',v:268e3},{n:'tntdan',v:190e3},{n:'xDylan',v:95e3},{n:'Jaxon',v:60e3}];
-function raceDraw(){const all=[...bots.map(b=>({n:b.n,v:b.v})),{n:window.__nm||'You',v:wag,me:1}].sort((a,b)=>b.v-a.v);
-  const rows=all.slice(0,4).map((r,i)=>({...r,rank:i+1}));const me=all.findIndex(r=>r.me);if(me>=4)rows.push({...all[me],rank:me+1});
-  $('race').innerHTML=rows.map(r=>`<div class='lb r${r.rank}${r.me?' you':''}'><span class='rk'>${r.rank}</span><span class='nm'>${esc(r.n)}</span><b>${fmt(r.v)}</b></div>`).join('')}
+const bots=[];
+let raceData=null;window.__raceSet=d=>{raceData=d;raceDraw()};
+const pzf=n=>{n=+n||0;const u=[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];for(const [d,l] of u)if(n>=d){const x=n/d;return (x>=100?x.toFixed(0):+x.toFixed(1))+l}return String(n)};
+function raceDraw(){let rows=[];const me0=window.__nm||'You';
+  if(raceData){rows=(raceData.top||[]).map((r,i)=>({n:r.u,v:+r.v,rank:i+1,me:r.u===window.__nm}));const m=raceData.me;if(m&&!rows.some(r=>r.me))rows.push({n:me0,v:+m.v,rank:+m.rank,me:1})}
+  else if(wag>0)rows=[{n:me0,v:wag,rank:1,me:1}];
+  const rw=(raceData&&raceData.rewards)||[];
+  $('race').innerHTML=rows.length?rows.map(r=>`<div class='lb r${r.rank}${r.me?' you':''}'><span class='rk'>${r.rank}</span><span class='nm'>${esc(r.n)}</span><b>${fmt(r.v)}</b>${rw[r.rank-1]>0?`<i class='pz'>+${pzf(rw[r.rank-1])}</i>`:''}</div>`).join(''):`<div class='lb-e'>No one has wagered yet. Place a bet to take the lead.</div>`}
 setInterval(()=>{bots.forEach(b=>{if(Math.random()<.7)b.v+=Math.floor(b.v*(.004+Math.random()*.02)+500)});raceDraw()},6000);
-setInterval(()=>{const d=new Date(),e=new Date(d);e.setHours(24,0,0,0);const s=Math.floor((e-d)/1000),p=n=>String(n).padStart(2,'0');$('race-t').textContent='Ends in '+p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)},1000);
+setInterval(()=>{const d=new Date(),e=raceData&&raceData.end?new Date(raceData.end):(()=>{const x=new Date(d);x.setHours(24,0,0,0);return x})();const s=Math.max(0,Math.floor((e-d)/1000)),p=n=>String(n).padStart(2,'0');$('race-t').textContent='Ends in '+p(Math.floor(s/3600))+':'+p(Math.floor(s%3600/60))+':'+p(s%60)},1000);
 const mqWide=matchMedia("(min-width:1181px)");let chatPref=true;
 try{chatPref=localStorage.getItem("chatOpen")!=="0"}catch(_){}
 function chatSet(v,remember){$("chat").classList.toggle("on",v);$("chat-open").setAttribute("aria-expanded",String(v));$("scrim").classList.toggle("on",v&&!mqWide.matches);
@@ -3700,6 +3831,149 @@ window.__autoAdapters.crossing={view:"v-crossing",bet:"cr-bet",hide:["#cr-start"
   if(!ended()&&!C.disabled)C.click()}};
 })();
 
+(()=>{
+const NAME={rock:"Rock",paper:"Paper",scissors:"Scissors"},LOSES={rock:"scissors",paper:"rock",scissors:"paper"};
+const V=$("v-rps"),arena=$("rp-arena"),hl=$("rp-hl"),hr=$("rp-hr"),sl=$("rp-sl"),sr=$("rp-sr"),vs=$("rp-vs"),nl=$("rp-nl"),nr=$("rp-nr"),fx=$("rp-fx"),flash=$("rp-flash");
+const goB=$("rp-go"),mineEl=$("rp-mine"),openEl=$("rp-open"),recEl=$("rp-recent"),mvB=[...$("rp-mv").querySelectorAll("button")];
+const reduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+const pay=b=>Math.floor(b*1.9*100)/100;
+let pick="rock",busy=false,anim=false,list=[],listAt=0,fetchedAt=0,pollAt=0,inList=false,inPoll=false,seq=0,sig="";
+const watch=new Map();            // my open game id -> {bet}
+const recent=[];
+const tm=ms=>new Promise(r=>setTimeout(r,ms));
+const icon=m=>'<svg class="rp-ic" viewBox="0 0 100 100" aria-hidden="true"><use href="#rp-'+m+'"/></svg>';
+const setHand=(el,m)=>{el.innerHTML=icon(m)};
+const viewOn=()=>V.classList.contains("on")&&!document.hidden;
+const clock=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const sgn=n=>(n>0?"+":n<0?"−":"")+fmt(Math.abs(n));
+function idle(){if(anim)return;arena.className="rp-arena idle";sl.className="rp-side";sr.className="rp-side r";vs.className="rp-vs";vs.textContent="VS";nl.textContent="You";nr.textContent="Opponent";setHand(hl,pick);setHand(hr,"q")}
+function lock(){const off=busy||anim;goB.disabled=off;mvB.forEach(b=>b.disabled=anim);$("rp-bet").disabled=false;
+  document.querySelectorAll('[data-h="rp-bet"]').forEach(b=>b.disabled=off);paintMine();paintOpen()}
+mvB.forEach(b=>b.onclick=()=>{if(anim)return;pick=b.dataset.m;mvB.forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});sfx.click();idle();paintOpen()});
+// ---------- the reveal animation ----------
+function spark(side,col){const n=30,host=side===sl?"22%":"78%";
+  for(let i=0;i<n;i++){const e=document.createElement("i"),a=Math.random()*Math.PI*2,d=70+Math.random()*130;
+    e.style.cssText="--x:"+host+";--dx:"+Math.round(Math.cos(a)*d)+"px;--dy:"+Math.round(Math.sin(a)*d-40)+"px;--r:"+Math.round(Math.random()*720-360)+"deg;--c:"+col[i%col.length];
+    fx.appendChild(e)}
+  setTimeout(()=>{fx.textContent=""},1300)}
+async function play(res,onReveal){
+  anim=true;lock();
+  const out=res.outcome,fast=reduce();
+  fx.textContent="";arena.className="rp-arena";sl.className="rp-side";sr.className="rp-side r";vs.className="rp-vs";vs.textContent="VS";
+  nl.textContent="You";nr.textContent=res.opp;setHand(hl,"rock");setHand(hr,"rock");
+  if(!fast){void arena.offsetWidth;arena.classList.add("shaking");sfx.tick();await tm(300);sfx.tick();await tm(300);sfx.tick();await tm(300)}
+  arena.classList.remove("shaking");setHand(hl,res.my_pick);setHand(hr,res.opp_pick);
+  void arena.offsetWidth;arena.classList.add("reveal");
+  if(!fast){flash.classList.remove("go");void flash.offsetWidth;flash.classList.add("go");sfx.flip()}
+  if(out==="win"){sl.classList.add("win");sr.classList.add("lose");vs.textContent="YOU WIN";vs.classList.add("win")}
+  else if(out==="lose"){sr.classList.add("win");sl.classList.add("lose");vs.textContent="YOU LOSE";vs.classList.add("lose")}
+  else{vs.textContent="TIE";vs.classList.add("tie")}
+  if(!fast)vs.classList.add("pop");
+  if(out==="win"){if(!fast){spark(sl,["#fbbf24","#fde68a","#34d399","#a78bfa","#fff"]);}res.net>=5000?sfx.bigWin():sfx.win()}
+  else if(out==="lose"){if(!fast)arena.classList.add("lost");sfx.lose()}
+  else sfx.click();
+  const net=+res.net,bet=+res.bet;
+  const txt=out==="win"?"You won "+fmt(+res.payout)+" (+"+fmt(net)+")":out==="lose"?"You lost "+fmt(bet):"Tie, your bet of "+fmt(bet)+" is refunded";
+  say("rp-msg",res.opp+" played "+NAME[res.opp_pick]+", you played "+NAME[res.my_pick]+". "+txt+".",out==="win"?"win":out==="lose"?"lose":"");
+  record(out==="win",out==="win"?net:out==="lose"?-bet:0);
+  try{if(onReveal)onReveal()}catch(_){}
+  recent.unshift({opp:res.opp,out,net});recent.length=Math.min(recent.length,8);paintRecent();
+  await tm(fast?0:900);anim=false;lock();
+  if(!busy){arena.classList.remove("shaking","lost")}
+}
+// queue so two results arriving together play one after the other
+let q=Promise.resolve();
+const enqueue=(res,onReveal)=>q=q.then(()=>play(res,onReveal)).catch(()=>{anim=false;lock()});
+// ---------- painting ----------
+function paintRecent(){recEl.textContent="";
+  if(!recent.length){recEl.appendChild(mk("span","rp-none","No games yet."));return}
+  recent.forEach(r=>{const c=mk("span","rp-chip "+r.out);c.setAttribute("role","listitem");
+    c.append(mk("span","k",r.out==="win"?"W":r.out==="lose"?"L":"T"),mk("span","o","vs "+r.opp),mk("b",null,sgn(r.net)));
+    c.setAttribute("aria-label",(r.out==="win"?"Win":r.out==="lose"?"Loss":"Tie")+" against "+r.opp+", "+sgn(r.net));recEl.appendChild(c)})}
+function paintMine(){
+  const S=window.__SRV;const mine=list.filter(g=>g.mine);
+  const s=mine.map(g=>g.id).join(",")+"|"+(busy||anim);
+  if(s!==sig){sig=s;mineEl.textContent="";
+    mine.forEach(g=>{const d=mk("div","rp-g"),t=mk("div","t");t.append(mk("span",null,"Your game"),mk("b",null,fmt(g.bet)));
+      const st=mk("div","s");st.append(mk("i"),mk("span",null,"Waiting for an opponent "));const ck=mk("span");ck.dataset.age=g.id;st.append(ck);
+      const a=mk("div","a"),bb=mk("button","btn gold","Call a bot"),cb=mk("button","btn line","Cancel");
+      bb.setAttribute("aria-label","Call a bot to play your "+fmt(g.bet)+" coin game");cb.setAttribute("aria-label","Cancel your "+fmt(g.bet)+" coin game and get a refund");
+      bb.disabled=cb.disabled=busy||anim;bb.onclick=()=>callBot(g.id);cb.onclick=()=>cancel(g.id);a.append(bb,cb);d.append(t,st,a);mineEl.appendChild(d)})}
+  tickAge()}
+function tickAge(){const el=Date.now()-fetchedAt;
+  mineEl.querySelectorAll("[data-age]").forEach(e=>{const g=list.find(x=>x.id===e.dataset.age);if(g)e.textContent="("+clock(g.age+el/1000)+")"});
+  openEl.querySelectorAll("[data-age]").forEach(e=>{const g=list.find(x=>x.id===e.dataset.age);if(g)e.textContent=clock(g.age+el/1000)})}
+function paintOpen(){
+  const S=window.__SRV;openEl.textContent="";
+  if(!S){openEl.appendChild(mk("div","rp-note","Real-player games are available on the public site. Here you can play against the bot."));$("rp-olh").textContent="";return}
+  if(!window.__acctName){openEl.appendChild(mk("div","rp-note","Log in to see and join open games."));return}
+  $("rp-olh").textContent=list.length+" open";
+  if(!list.length){openEl.appendChild(mk("div","rp-empty","No open games right now. Create one and wait, or call a bot."));return}
+  list.forEach(g=>{const r=mk("div","rp-row"+(g.mine?" mine":""));r.setAttribute("role","listitem");
+    const b=mk("span","b");b.append(mk("span","coin"),mk("span",null,fmt(g.bet)));
+    const age=mk("span","g");age.dataset.age=g.id;
+    r.append(mk("span","n",g.name+(g.mine?" (you)":"")),b,age);
+    if(g.mine)r.append(mk("span","you","Your game"));
+    else{const j=mk("button","btn","Join · "+NAME[pick]);j.setAttribute("aria-label","Join "+g.name+"'s game for "+fmt(g.bet)+" coins and play "+NAME[pick]);j.disabled=busy||anim;j.onclick=()=>join(g.id);r.append(j)}
+    openEl.appendChild(r)});
+  tickAge()}
+// ---------- server flow ----------
+function fail(e){const S=window.__SRV;say("rp-msg",S.err(e),"lose");S.resync()}
+async function refresh(){const S=window.__SRV;if(!S||!window.__acctName||inList)return;inList=true;listAt=Date.now();const my=++seq;
+  try{const d=await S.call("rps_list");if(my===seq&&d){list=d.open||[];fetchedAt=Date.now();list.forEach(g=>{if(g.mine&&!watch.has(g.id))watch.set(g.id,{bet:g.bet})});sig="";paintMine();paintOpen()}}
+  catch(e){}inList=false}
+async function poll(){const S=window.__SRV;if(!S||!window.__acctName||inPoll||!watch.size)return;inPoll=true;pollAt=Date.now();
+  try{const d=await S.call("rps_poll",{p_ids:[...watch.keys()].slice(0,10)});
+    for(const g of(d&&d.games)||[]){
+      if(!watch.has(g.id))continue;
+      if(g.status==="done"){watch.delete(g.id);list=list.filter(x=>x.id!==g.id);sig="";
+        enqueue(g,()=>{S.settle({bal:d.bal,wag:d.wag,payout:g.payout});S.resync()});refresh()}
+      else if(g.status==="cancelled"||g.status==="expired"){watch.delete(g.id);list=list.filter(x=>x.id!==g.id);sig="";
+        say("rp-msg","Your "+fmt(g.bet)+" coin game "+(g.status==="expired"?"expired after 10 minutes":"was cancelled")+". Bet refunded.","");S.settle({bal:d.bal,wag:d.wag});paintMine();paintOpen()}}
+  }catch(e){}inPoll=false}
+async function create(){const S=window.__SRV;if(busy||anim)return;
+  if(!window.__acctName){say("rp-msg","Log in to create a game.","lose");return}
+  const v=getBet("rp-bet","rp-msg");if(!v)return;busy=true;lock();S.hold(v);sfx.bet();
+  try{const r=await S.call("rps_create",{p_bet:v,p_pick:pick});S.settle(r);watch.set(r.id,{bet:r.bet});
+    list.unshift({id:r.id,name:window.__acctName,bet:r.bet,age:0,mine:true});fetchedAt=Date.now();
+    say("rp-msg","Game created. Waiting for an opponent, or call a bot.","win");idle();sig="";pollAt=0;listAt=0}
+  catch(e){fail(e)}
+  busy=false;lock();refresh()}
+async function join(id){const S=window.__SRV;if(busy||anim)return;const g=list.find(x=>x.id===id);if(!g)return;
+  if(!rig.inf&&g.bet>balance){say("rp-msg","Not enough coins for this game.","lose");sfx.error&&sfx.error();return}
+  busy=true;lock();S.hold(g.bet);sfx.bet();let r;
+  try{r=await S.call("rps_join",{p_id:id,p_pick:pick})}catch(e){busy=false;lock();fail(e);refresh();return}
+  busy=false;list=list.filter(x=>x.id!==id);await play(r,()=>S.settle(r));lock();refresh()}
+async function callBot(id){const S=window.__SRV;if(busy||anim)return;busy=true;lock();let r;
+  try{r=await S.call("rps_bot",{p_id:id})}catch(e){busy=false;lock();fail(e);refresh();return}
+  busy=false;watch.delete(id);list=list.filter(x=>x.id!==id);sig="";await play(r,()=>S.settle(r));lock();refresh()}
+async function cancel(id){const S=window.__SRV;if(busy||anim)return;busy=true;lock();
+  try{const r=await S.call("rps_cancel",{p_id:id});S.settle(r);watch.delete(id);list=list.filter(x=>x.id!==id);sig="";say("rp-msg","Game cancelled. "+fmt(r.refund)+" refunded.","")}
+  catch(e){fail(e)}
+  busy=false;lock();refresh()}
+// ---------- artifact: local play against the bot ----------
+async function local(){if(busy||anim)return;const v=getBet("rp-bet","rp-msg");if(!v)return;
+  busy=true;debit(v);sfx.bet();lock();
+  let bm=["rock","paper","scissors"][rnd(3)];
+  const cmp=(a,b)=>a===b?0:LOSES[a]===b?1:-1;
+  if(cmp(pick,bm)!==1&&hit("rps"))bm=LOSES[pick];
+  const c=cmp(pick,bm),out=c===1?"win":c===-1?"lose":"tie",p=c===1?pay(v):c===0?v:0;
+  busy=false;
+  await play({opp:"Bot",my_pick:pick,opp_pick:bm,outcome:out,payout:p,net:p-v,bet:v},()=>{if(p>0)credit(p)});lock()}
+// ---------- wiring ----------
+goB.onclick=()=>{window.__SRV?create():local()};
+setTimeout(()=>{const S=window.__SRV;goB.textContent=S?"Create game":"Play vs bot";
+  if(S){S.ready.add("rps");(window.__srvGames=window.__srvGames||new Set()).add("rps")}
+  idle();paintOpen();paintRecent();lock();
+  setInterval(()=>{if(!window.__SRV||!viewOn())return;const n=Date.now();
+    if(n-listAt>=3000)refresh();
+    if(watch.size&&n-pollAt>=1200)poll();
+    if(!anim)tickAge()},400);
+  new MutationObserver(()=>{if(viewOn()){listAt=pollAt=0;idle()}}).observe(V,{attributes:true,attributeFilter:["class"]});
+  document.addEventListener("visibilitychange",()=>{if(viewOn()){listAt=pollAt=0}})},0);
+})();
+
 (()=>{const r=$("rg-vol");if(!r)return;let v=70;try{const x=localStorage.getItem("vol");if(x!==null&&!isNaN(+x))v=Math.max(0,Math.min(100,+x))}catch(_){}
 r.value=v;const ap=()=>{$("o-vol").textContent=r.value+"%";if(sfx.setVolume)sfx.setVolume(r.value/100)};ap();
 let tm=0;r.oninput=()=>{ap();try{localStorage.setItem("vol",r.value)}catch(_){}clearTimeout(tm);tm=setTimeout(()=>sfx.click&&sfx.click(),120)}})();
@@ -4593,8 +4867,9 @@ window.__VIP={TIERS,RATE,DAILY,MULT,WGT,lv,prize,roll,cap,rbCalc,short};
 "use strict";
 // ---------- SlashBal accounts on Supabase: auth, per-account saves, moderators, live chat, commands ----------
 const CFG=window.SB_CONFIG||{};
-let sb=null,me=null,mod=false,tmp=false,tmpAt=0,tmpTm=0,loaded=false,fakeOn=false,fails=0;
+let sb=null,me=null,owner=false,mod=false,tmp=false,tmpAt=0,tmpTm=0,loaded=false,fakeOn=false,fails=0;
 Object.defineProperty(window,"__mod",{get:()=>mod,configurable:false});
+Object.defineProperty(window,"__owner",{get:()=>owner,configurable:false});
 Object.defineProperty(window,"__staff",{get:()=>mod||tmp,configurable:false});
 try{fakeOn=localStorage.getItem("fakeChat")==="1"}catch(_){}
 window.__fake=()=>false;
@@ -4648,8 +4923,9 @@ async function doRegister(name,pw){
 // ---------- state ----------
 function setMod(m,t,until){mod=!!m;tmp=!!t&&!mod;tmpAt=tmp&&until?until:0;const d=document.documentElement.dataset;d.mod=mod?"1":"0";d.staff=(mod||tmp)?"1":"0";clearTimeout(tmpTm);if(tmp&&tmpAt)tmpTm=setTimeout(()=>refreshRole(),Math.max(800,Math.min(2147000000,tmpAt-Date.now()+1200)));enforce();if(window.__acctRefresh)window.__acctRefresh()}
 // asks the server who we are: full moderator (rig + coin tools), temporary moderator (chat tools only), or player. Returns false if the server can not say (older SQL)
+function setOwner(o){owner=!!o;document.documentElement.dataset.owner=owner?"1":"0";if(window.__acctRefresh)window.__acctRefresh()}
 async function refreshRole(quiet){try{const r=await sb.rpc("mod_status");if(r.error||!r.data)return false;const d=r.data,was=mod||tmp;
-  if(!!d.mod!==mod||!!d.temp!==tmp||(d.until||0)!==tmpAt){setMod(d.mod,d.temp,d.until);if(!quiet){const now=mod||tmp;if(was&&!now)sysLocal("Your temporary moderator time has ended.");else if(!was&&now)sysLocal(tmp?"You are now a temporary moderator. Type /help for commands.":"You are now a moderator. Type /help for commands.")}}
+  if(!!d.owner!==owner)setOwner(d.owner);if(!!d.mod!==mod||!!d.temp!==tmp||(d.until||0)!==tmpAt){setMod(d.mod,d.temp,d.until);if(!quiet){const now=mod||tmp;if(was&&!now)sysLocal("Your temporary moderator time has ended.");else if(!was&&now)sysLocal(tmp?"You are now a temporary moderator. Type /help for commands.":"You are now a moderator. Type /help for commands.")}}
   return true}catch(_){return false}}
 const leftTxt=t=>{const s=Math.max(0,Math.floor((t-Date.now())/1000));return s<60?s+"s":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m":Math.floor(s/86400)+"d"};
 function enforce(){if(mod)return;try{rig.on=false;rig.inf=false;rig.peek=false;rig.crashAt=0;rig.crashSpd=1}catch(_){}const r=$$a("rig");if(r)r.classList.remove("open")}
@@ -4713,16 +4989,19 @@ async function enter(user){
     const p=r.data;if(p.banned){await bannedOut(p.ban_reason);return}me={id:user.id,u:p.username};setName(p.username);if(!(await refreshRole(1)))setMod(p.is_mod);
     let loc=null;try{loc=JSON.parse(localStorage.getItem("gsp:"+me.id)||"null")}catch(_){}
     const s=p.stats&&p.stats.init?{balance:p.balance,wag:p.wag,st:p.stats.st,txs:p.stats.txs,rig:mod&&loc?loc.rig:null}:Object.assign(DEF(),{balance:p.balance,wag:p.wag});
-    applyState(s);loaded=true;try{save()}catch(_){}try{profile()}catch(_){}
+    lastReset=p.reset_ver==null?0:p.reset_ver;applyState(s);loaded=true;try{save()}catch(_){}try{profile()}catch(_){}
     await claim();
     startChat();startPresence();startProfileWatch();startRain();
     ov.hidden=true;ov.innerHTML="";
     if(window.__acctRefresh)window.__acctRefresh();
     sysLocal("Welcome, "+p.username+(mod?". You are a moderator. Type /help for commands.":tmp?". You are a temporary moderator"+(tmpAt?" for "+leftTxt(tmpAt):"")+". Type /help for commands.":"."));
   }catch(x){fail(typeof x==="string"?x:"Could not load your account data.",true)}}
+let lastReset=null;
+// the owner zeroed this account: drop the stats the page still holds and take the server's numbers
+async function doReset(){try{applyState({balance,wag:0,st:{},txs:[]});pendingBlob=null;try{window.__SRV.resync()}catch(_){}sysLocal("Your stats were reset by the owner.");if(window.__vipRefresh)window.__vipRefresh()}catch(_){}}
 function startProfileWatch(){
-  try{sb.channel("prof-"+me.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"profiles",filter:"id=eq."+me.id},pl=>{const n=pl.new||{};if(n.banned)bannedOut(n.ban_reason);if(n.is_mod!==undefined||n.mod_until!==undefined)refreshRole();if(+n.inbox||(n.set_to!==null&&n.set_to!==undefined))claim()}).subscribe()}catch(_){}
-  setInterval(async()=>{if(document.hidden)return;try{const r=await sb.from("profiles").select("is_mod,inbox,set_to,banned,ban_reason").eq("id",me.id).single();if(!r.data)return;if(r.data.banned){bannedOut(r.data.ban_reason);return}if(!(await refreshRole())&&!!r.data.is_mod!==mod)setMod(r.data.is_mod);if(+r.data.inbox||r.data.set_to!==null)claim()}catch(_){}},20000)}
+  try{sb.channel("prof-"+me.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"profiles",filter:"id=eq."+me.id},pl=>{const n=pl.new||{};if(n.banned)bannedOut(n.ban_reason);if(n.reset_ver!==undefined&&lastReset!==null&&n.reset_ver!==lastReset){lastReset=n.reset_ver;doReset()}if(n.is_mod!==undefined||n.mod_until!==undefined)refreshRole();if(+n.inbox||(n.set_to!==null&&n.set_to!==undefined))claim()}).subscribe()}catch(_){}
+  setInterval(async()=>{if(document.hidden)return;try{const r=await sb.from("profiles").select("is_mod,inbox,set_to,banned,ban_reason,reset_ver").eq("id",me.id).single();if(!r.data)return;if(r.data.banned){bannedOut(r.data.ban_reason);return}if(lastReset!==null&&r.data.reset_ver!==undefined&&r.data.reset_ver!==lastReset){lastReset=r.data.reset_ver;doReset()}if(!(await refreshRole())&&!!r.data.is_mod!==mod)setMod(r.data.is_mod);if(+r.data.inbox||r.data.set_to!==null)claim()}catch(_){}},20000)}
 let bannedShown=false;
 async function bannedOut(why){
   if(bannedShown)return;bannedShown=true;loaded=false;pendingBlob=null;clearTimeout(flushT);
@@ -4856,12 +5135,12 @@ window.__acctUI=()=>'<section class="se-sec"><h3>Account</h3><div class="se-acct
 async function logout(){try{save()}catch(_){}await flush();await sleep(300);try{await sb.auth.signOut()}catch(_){}setTimeout(()=>location.reload(),150)}
 function paintAcct(){
   const el=$$a("se-acct");if(!el||!me)return;
-  el.innerHTML='<div class="se-who"><span class="se-av"></span><span><b></b><small></small></span></div><div class="se-acts"><button class="btn line" id="se-pwb" type="button">Change password</button><button class="btn line" id="se-lo" type="button">Log out</button></div><form class="se-pwf" id="se-perm"><label class="se-hint" for="se-pm" style="font-weight:700">Perm:</label><input id="se-pm" type="password" autocomplete="off" placeholder="Enter permission password"><div class="se-err" id="se-pme" role="status"></div><button class="btn line" type="submit">Enter</button></form><form class="se-pwf" id="se-pwf" hidden><input id="se-p0" type="password" placeholder="Current password" autocomplete="current-password"><input id="se-p1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><div class="se-err" id="se-pe" role="status"></div><button class="btn" type="submit">Save password</button></form>';
-  el.querySelector(".se-av").textContent=me.u.slice(0,1).toUpperCase();el.querySelector("b").textContent=me.u;el.querySelector("small").textContent=mod?"Moderator":tmp?"Temporary moderator"+(tmpAt?" · "+leftTxt(tmpAt)+" left":""):"Player";
-  $$a("se-lo").onclick=logout;
-  const pf=$$a("se-perm");if(mod){pf.hidden=true}
+  el.innerHTML='<div class="se-who"><span class="se-av"></span><span><b></b><small></small></span></div><div class="se-acts"><button class="btn line" id="se-pwb" type="button">Change password</button><button class="btn line" id="se-lo" type="button">Log out</button>'+(owner?'<button class="btn" id="se-own" type="button">Owner tools</button>':'')+'</div><form class="se-pwf" id="se-perm"><label class="se-hint" for="se-pm" style="font-weight:700">Perm:</label><input id="se-pm" type="password" autocomplete="off" placeholder="Enter permission password"><div class="se-err" id="se-pme" role="status"></div><button class="btn line" type="submit">Enter</button></form><form class="se-pwf" id="se-pwf" hidden><input id="se-p0" type="password" placeholder="Current password" autocomplete="current-password"><input id="se-p1" type="password" placeholder="New password (6+ characters)" autocomplete="new-password"><div class="se-err" id="se-pe" role="status"></div><button class="btn" type="submit">Save password</button></form>';
+  el.querySelector(".se-av").textContent=me.u.slice(0,1).toUpperCase();el.querySelector("b").textContent=me.u;el.querySelector("small").textContent=owner?"Owner":mod?"Moderator":tmp?"Temporary moderator"+(tmpAt?" · "+leftTxt(tmpAt)+" left":""):"Player";
+  $$a("se-lo").onclick=logout;const ob=$$a("se-own");if(ob)ob.onclick=()=>{if(window.__ownerOpen)window.__ownerOpen()};
+  const pf=$$a("se-perm");if(owner){pf.hidden=true}
   pf.onsubmit=async ev=>{ev.preventDefault();const e=$$a("se-pme"),c=$$a("se-pm").value.trim();if(!c)return;e.textContent="";
-    try{const r=await sb.rpc("redeem_mod",{code:c});if(r.error)throw 0;if(r.data===true){$$a("se-pm").value="";setMod(true);sysLocal("Moderator access granted. Right Shift opens the rig panel. Type /help for commands.");try{sfx.cash()}catch(_){}}else{e.textContent="Wrong password.";try{sfx.error()}catch(_){}}}
+    try{if(c[0]==="@"){const o=await sb.rpc("redeem_owner",{code:c});if(o.error)throw 0;if(o.data===true){$$a("se-pm").value="";await refreshRole(1);setOwner(true);sysLocal("Owner access granted. Open Owner tools from Settings.");try{sfx.cash()}catch(_){}}else{e.textContent="Wrong code.";try{sfx.error()}catch(_){}}return}const r=await sb.rpc("redeem_mod",{code:c});if(r.error)throw 0;if(r.data===true){$$a("se-pm").value="";setMod(true);sysLocal("Moderator access granted. Right Shift opens the rig panel. Type /help for commands.");try{sfx.cash()}catch(_){}}else{e.textContent="Wrong password.";try{sfx.error()}catch(_){}}}
     catch(_){e.textContent="Could not check that right now."}};
   $$a("se-pwb").onclick=()=>{const f=$$a("se-pwf");f.hidden=!f.hidden};
   $$a("se-pwf").onsubmit=async ev=>{ev.preventDefault();const e=$$a("se-pe"),p0=$$a("se-p0").value,p1=$$a("se-p1").value;
@@ -4879,7 +5158,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#se
 // ---------- SERVER LAYER (fragment: build.py injects this into the accounts closure, just before boot()) ----------
 // Games never decide money outcomes on the public site. They call SRV.call("<sql function>", args), animate what the server says,
 // and sync the balance from the response. See mods/FAIR_CONTRACT.md.
-const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
+const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","rps","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
 let rigSent="",rigBusy=null;
 async function pushRig(){
   if(!mod||!sb||!loaded)return;
@@ -5126,6 +5405,55 @@ function bwSweep(){
   let t=0;const go=()=>{clearTimeout(t);t=setTimeout(bwSweep,40)};
   new MutationObserver(go).observe(box,{childList:true,subtree:true});bwSweep();setInterval(bwSweep,2500)})();
 })()}catch(_){}
+
+// ---------- Owner tools + server-fed daily race and live bets (site only; fragment injected into the accounts closure) ----------
+try{(()=>{
+const SRV=()=>window.__SRV;
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const num=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}};
+const signedIn=()=>{try{return !!me}catch(_){return false}};
+
+// real daily race + real live bets (polled; paused when the tab is hidden)
+let raceBusy=false,liveBusy=false;
+async function pollRace(){if(raceBusy||document.hidden||!signedIn()||!SRV()||!window.__raceSet)return;raceBusy=true;try{window.__raceSet(await SRV().call("race_board"))}catch(_){}raceBusy=false}
+async function pollLive(){if(liveBusy||document.hidden||!signedIn()||!SRV()||!window.__liveSet)return;liveBusy=true;try{window.__liveSet(await SRV().call("live_feed",{lim:10}))}catch(_){}liveBusy=false}
+setInterval(pollRace,8000);setInterval(pollLive,3000);
+setTimeout(()=>{pollRace();pollLive()},1500);
+window.__racePoll=pollRace;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){pollRace();pollLive()}});
+
+// ---- owner tools modal ----
+let modal=null,lastFocus=null,cfg=null;
+const $o=id=>document.getElementById(id);
+function toast(t,bad){const e=$o("ow-st");if(!e)return;e.textContent=t;e.className="mt-st"+(bad?" bad":"");clearTimeout(toast.t);toast.t=setTimeout(()=>{e.textContent=""},6000)}
+const msg=e=>{try{return SRV().err(e)}catch(_){return String((e&&e.message)||e)}};
+// two-step buttons: first click arms, second click (within 5 s) does it
+function arm(btn,label,fn){let t=0,orig=btn.textContent;btn.onclick=async()=>{if(!t){btn.textContent="Click again to confirm";btn.classList.add("danger");t=setTimeout(()=>{t=0;btn.textContent=orig;btn.classList.remove("danger")},5000);return}
+  clearTimeout(t);t=0;btn.textContent=orig;btn.classList.remove("danger");btn.disabled=true;try{await fn();toast(label)}catch(e){toast(msg(e),1)}btn.disabled=false}}
+function amt(id){const v=parseAmt($o(id).value);return Number.isFinite(v)&&v>=0&&v<=1e15?Math.floor(v):NaN}
+function build(){
+  const el=document.createElement("div");el.id="ow";el.className="modal";el.hidden=true;
+  el.innerHTML='<div class="mbox mt-box" role="dialog" aria-modal="true" aria-labelledby="ow-h"><div class="mh"><h2 id="ow-h">Owner tools</h2><button class="icon-btn" id="ow-x" type="button" aria-label="Close owner tools"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>'+
+   '<div class="mt-st" id="ow-st" role="status" aria-live="polite"></div>'+
+   '<div class="mt-card"><b>Leaderboards</b><small>Clears the Day, Week, Month and All time boards for everyone. Bet history stays on file, the boards just start again from now.</small><div class="mt-grp"><button class="btn line" id="ow-lb" type="button">Clear leaderboards</button></div></div>'+
+   '<div class="mt-card"><b>Reset a player</b><small>Sets their stats and wagered total to 0 (so VIP level and rakeback go back to 0) and removes them from the leaderboards and the race. Their balance stays.</small><div class="mt-grp"><input class="mt-in" id="ow-pl" maxlength="32" placeholder="Username" autocomplete="off" aria-label="Username to reset"><button class="btn line" id="ow-rp" type="button">Reset player</button></div></div>'+
+   '<div class="mt-card"><b>Daily race</b><small>Coins paid to the top 4 when the race ends. Use 0 for no prize. You can type 5k, 1.5m, 2b.</small>'+
+   '<div class="ow-rw">'+[1,2,3,4].map(i=>'<label class="ow-r'+i+'"><span>'+(["1st","2nd","3rd","4th"][i-1])+' place</span><input class="mt-in" id="ow-p'+i+'" inputmode="decimal" autocomplete="off" aria-label="Prize for place '+i+'"></label>').join("")+'</div>'+
+   '<div class="mt-grp"><button class="btn" id="ow-sv" type="button">Save prizes</button><button class="btn line" id="ow-rr" type="button">Reset daily race</button></div><small id="ow-end"></small></div></div>';
+  document.body.appendChild(el);modal=el;
+  el.addEventListener("click",e=>{if(e.target===el)close()});$o("ow-x").onclick=close;
+  el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}});
+  arm($o("ow-lb"),"Leaderboards cleared.",async()=>{await SRV().call("owner_clear_leaderboard")});
+  arm($o("ow-rp"),"Player reset.",async()=>{const u=$o("ow-pl").value.trim();if(!u)throw "Type a username first.";await SRV().call("owner_reset_player",{target:u});$o("ow-pl").value=""});
+  arm($o("ow-rr"),"Daily race reset.",async()=>{await SRV().call("owner_race_reset");pollRace();load()});
+  $o("ow-sv").onclick=async()=>{const p=[1,2,3,4].map(i=>amt("ow-p"+i));if(p.some(x=>!Number.isFinite(x))){toast("Prizes must be numbers from 0 up.",1);return}
+    try{await SRV().call("owner_race_rewards",{p1:p[0],p2:p[1],p3:p[2],p4:p[3]});toast("Prizes saved.");pollRace()}catch(e){toast(msg(e),1)}}}
+async function load(){try{cfg=await SRV().call("race_board");[0,1,2,3].forEach(i=>{const e=$o("ow-p"+(i+1));if(e&&document.activeElement!==e)e.value=String((cfg.rewards||[])[i]||0)});
+  const en=$o("ow-end");if(en&&cfg.end)en.textContent="This race ends "+new Date(cfg.end).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})+"."}catch(e){toast(msg(e),1)}}
+function open(){if(!window.__owner)return;if(!modal)build();lastFocus=document.activeElement;modal.hidden=false;load();const x=$o("ow-x");if(x)x.focus()}
+function close(){if(modal)modal.hidden=true;if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(_){}}
+window.__ownerOpen=()=>{const st=document.getElementById("set");if(st&&!st.hidden)st.hidden=true;open()};
+})()}catch(e){try{console.error("owner tools",e)}catch(_){}}
 
 boot();
 })();
@@ -5481,15 +5809,15 @@ function chatReply(msg){}
 async function aiAmbient(){}
 
 // ---------- LIVE BETS ----------
-(()=>{const G={mines:["Mines","i-gem"],crash:["Crash","i-trend"],dice:["Dice","i-dice"],plinko:["Plinko","i-plinko"],limbo:["Limbo","i-bolt"],keno:["Keno","i-keno"],coinflip:["Coinflip","i-coin"],hilo:["Hilo","i-cards"],towers:["Towers","i-tower"],blackjack:["Blackjack","i-spade"],cases:["Cases","i-case"],crossing:["Crossing","i-road"]},K=Object.keys(G);
-const U=["quartzfox","mellow_k","tntdan","xDylan","kayy_","Jaxon","ella_rose","nova","d3rp","ripley","sunbeam","BlockBoi","frostbyte","lilmango","zed_","pixelpete","orbit","wavy","hex","saltyy"];
+(()=>{const G={mines:["Mines","i-gem"],crash:["Crash","i-trend"],dice:["Dice","i-dice"],plinko:["Plinko","i-plinko"],limbo:["Limbo","i-bolt"],keno:["Keno","i-keno"],coinflip:["Coinflip","i-coin"],hilo:["Hilo","i-cards"],towers:["Towers","i-tower"],blackjack:["Blackjack","i-spade"],cases:["Cases","i-case"],crossing:["Crossing","i-road"],rps:["Rock Paper Scissors","i-rps"]},K=Object.keys(G);
 const box=$("lv-b");if(!box)return;
 function row(g,u,mult,profit,me){const d=document.createElement("div");d.className="lv-r";const gi=G[g]||["Game","i-dice"];
  d.innerHTML=`<span class="lv-g"><svg class="ic" aria-hidden="true"><use href="#${gi[1]}"/></svg>${gi[0]}</span><span class="u${me?" is-me":""}">${u}</span><span class="m">${mult>0?mult.toFixed(2)+"×":"—"}</span><span class="p ${profit>=0?"w":"l"}">${profit>=0?"+":"−"}${fmt(Math.abs(profit))}</span>`;
- box.prepend(d);while(box.children.length>8)box.lastChild.remove()}
-const bot=()=>{const g=K[rnd(K.length)],bet=[10,25,50,100,250,500,1000,5000,20000][rnd(9)],win=Math.random()<.46,mult=win?+(1.05+Math.pow(Math.random(),2.2)*(Math.random()<.1?40:6)).toFixed(2):0;row(g,U[rnd(U.length)],mult,win?Math.round(bet*(mult-1)):-bet,false)};
-for(let i=0;i<8;i++)bot();setInterval(()=>{if(document.hidden)return;bot()},2200);
-window.__liveMe=(win,profit)=>{const v=document.querySelector(".view.on"),g=v?v.id.slice(2):"";if(!G[g])return;row(g,window.__nm||"You",0,Math.round(profit),true)};})();
+ const em=box.querySelector(".lv-e");if(em)em.remove();box.prepend(d);while(box.children.length>8)box.lastChild.remove()}
+const seen=new Set();
+box.innerHTML='<div class="lv-e">No bets yet. Bets from real players show up here.</div>';
+window.__liveSet=rows=>{if(!Array.isArray(rows))return;rows.filter(r=>!seen.has(r.id)).reverse().forEach(r=>{seen.add(r.id);row(r.g,esc(r.u),+r.m,Math.round(+r.p),r.u===window.__nm)});if(seen.size>400){const k=[...seen].slice(-100);seen.clear();k.forEach(x=>seen.add(x))}};
+window.__liveMe=(win,profit)=>{if(window.__SRV)return;const v=document.querySelector(".view.on"),g=v?v.id.slice(2):"";if(!G[g])return;row(g,window.__nm||"You",0,Math.round(profit),true)};})();
 
 </script>
 
