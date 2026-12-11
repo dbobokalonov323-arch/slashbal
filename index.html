@@ -2237,9 +2237,9 @@ let balance=1000;const st={r:0,w:0,p:0,streak:0,best:0};
 const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
 const hit=g=>window.__mod&&rig.on&&rig[g]&&Math.random()*100<rig.luck;
 function setBal(){$("bal").textContent=fmt(balance);profile()}
-function debit(a){wag+=a;balance-=a;setBal()}
-function credit(a){balance+=a;setBal()}
-function record(win,profit){if(window.__liveMe)window.__liveMe(win,profit);if(window.__autoRec)window.__autoRec(win,profit);if(rig.inf&&profit<0){balance-=profit;setBal()}st.r++;st.p+=profit;if(win){st.w++;st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
+function debit(a){if(window.__SRV){window.__lm=(window.__lm||0)+1;return}wag+=a;balance-=a;setBal()}
+function credit(a){if(window.__SRV){window.__lm=(window.__lm||0)+1;return}balance+=a;setBal()}
+function record(win,profit){if(window.__liveMe)window.__liveMe(win,profit);if(window.__autoRec)window.__autoRec(win,profit);if(rig.inf&&profit<0&&!window.__SRV){balance-=profit;setBal()}st.r++;st.p+=profit;if(win){st.w++;st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
   $("s-r").textContent=st.r;$("s-w").textContent=st.w;$("s-p").textContent=(st.p<0?"−":"")+fmt(Math.abs(st.p));$("s-s").textContent=st.best;profile();react(win,profit)}
 function getBet(id,msg){const v=parseAmt($(id).value);if(!(v>=1)||(!rig.inf&&v>balance)){sfx.error();$(msg).className="msg lose";$(msg).textContent="Enter a bet like 50, 5k or 1.2m, up to your balance.";return 0}return v}
 function say(id,t,c){$(id).textContent=t;$(id).className="msg "+(c||"")}
@@ -2505,15 +2505,39 @@ let mActive=false,mines=new Set(),seen=new Set(),mBet=0,mC=3;
 const mult=(k,m)=>{let r=.95;for(let i=0;i<k;i++)r*=(25-i)/(25-m-i);return r};
 function buildBoard(){const b=$("board");b.innerHTML="";for(let i=0;i<25;i++){const c=document.createElement("button");c.className="cell";c.dataset.i=i;c.setAttribute("aria-label","Tile "+(i+1));c.disabled=true;c.onclick=()=>mPick(i,c);b.appendChild(c)}}
 function mStats(){const m=mult(seen.size,mC);$("m-tag-t").textContent=mActive?`${seen.size} of ${25-mC} gems found`:`${mC} mine${mC>1?"s":""} hidden`;$("m-mult").textContent=m.toFixed(2)+"×";$("m-next").textContent=mActive&&seen.size<25-mC?mult(seen.size+1,mC).toFixed(2)+"×":"—";$("m-pay").textContent=mActive?fmt(mBet*m):"0"}
-function peekUpdate(){$$(".cell").forEach(c=>c.classList.toggle("peek",rig.peek&&mActive&&mines.has(+c.dataset.i)&&!seen.has(+c.dataset.i)))}
-function mStart(){const v=getBet("m-bet","m-msg");if(!v)return;mBet=v;mC=+mSel.value;debit(v);sfx.minesStart();mines=new Set();while(mines.size<mC)mines.add(rnd(25));seen=new Set();mActive=true;buildBoard();$$(".cell").forEach(c=>c.disabled=false);$("m-start").disabled=true;$("m-cash").disabled=true;say("m-msg","Pick a tile.");mStats();peekUpdate()}
-function mEnd(){mActive=false;$$(".cell").forEach(c=>{const i=+c.dataset.i;c.disabled=true;c.classList.remove("peek");if(!seen.has(i)&&!c.classList.contains("mine")){c.innerHTML=mines.has(i)?IC.bomb:IC.gem;c.classList.add(mines.has(i)?"mine":"gem","dim")}});$("m-start").disabled=false;$("m-cash").disabled=true;mStats()}
-function mPick(i,c){if(!mActive)return;
+function peekUpdate(){if(window.__SRV&&rig.peek&&mActive&&mRid&&!mBusy&&!mPeekAsked){mPeekAsked=true;SRV_peek();}$$(".cell").forEach(c=>c.classList.toggle("peek",rig.peek&&mActive&&mines.has(+c.dataset.i)&&!seen.has(+c.dataset.i)))}
+function mStartL(){const v=getBet("m-bet","m-msg");if(!v)return;mBet=v;mC=+mSel.value;debit(v);sfx.minesStart();mines=new Set();while(mines.size<mC)mines.add(rnd(25));seen=new Set();mActive=true;buildBoard();$$(".cell").forEach(c=>c.disabled=false);$("m-start").disabled=true;$("m-cash").disabled=true;say("m-msg","Pick a tile.");mStats();peekUpdate()}
+function mEnd(){mActive=false;mBusy=false;mRid=null;$$(".cell").forEach(c=>{const i=+c.dataset.i;c.disabled=true;c.classList.remove("peek");if(!seen.has(i)&&!c.classList.contains("mine")){c.innerHTML=mines.has(i)?IC.bomb:IC.gem;c.classList.add(mines.has(i)?"mine":"gem","dim")}});$("m-start").disabled=false;$("m-cash").disabled=true;mStats()}
+function mPickL(i,c){if(!mActive)return;
   if(mines.has(i)&&hit("mines")){mines.delete(i);let j;do{j=rnd(25)}while(mines.has(j)||j===i||seen.has(j));mines.add(j)}
   if(mines.has(i)){c.innerHTML=IC.bomb;c.classList.add("mine");sfx.boom();record(false,-mBet);say("m-msg","Boom. You lost "+fmt(mBet)+".","lose");mEnd();return}
   c.innerHTML=IC.gem;c.classList.add("gem");c.disabled=true;seen.add(i);sfx.gem(seen.size);$("m-cash").disabled=false;
   if(seen.size===25-mC){mCash();return}say("m-msg","Safe. Keep going or cash out.");mStats();peekUpdate()}
-function mCash(){if(!mActive||!seen.size)return;const w=mBet*mult(seen.size,mC);credit(w);sfx.minesCashout();record(true,w-mBet);say("m-msg","Cashed out "+fmt(w)+" at "+mult(seen.size,mC).toFixed(2)+"×.","win");mEnd()}
+function mCashL(){if(!mActive||!seen.size)return;const w=mBet*mult(seen.size,mC);credit(w);sfx.minesCashout();record(true,w-mBet);say("m-msg","Cashed out "+fmt(w)+" at "+mult(seen.size,mC).toFixed(2)+"×.","win");mEnd()}
+
+let mRid=null,mBusy=false,mPeekAsked=false;
+async function SRV_peek(){try{const r=await window.__SRV.call("mines_peek",{p_round:mRid});if(r&&r.mines){mines=new Set(r.mines);}}catch(_){}mPeekAsked=false;peekUpdate()}
+function mCellsOn(){$$(".cell").forEach(c=>{const i=+c.dataset.i;c.disabled=!mActive||mBusy||seen.has(i)||c.classList.contains("mine")||c.classList.contains("gem")})}
+async function mStartS(){if(mBusy||mActive)return;const v=getBet("m-bet","m-msg");if(!v)return;const S=window.__SRV;mBusy=true;mBet=v;mC=+mSel.value;
+  $("m-start").disabled=true;S.hold(v);sfx.minesStart();
+  try{const r=await S.call("mines_start",{p_bet:v,p_mines:mC});S.settle(r);mRid=r.round_id;mBet=+r.bet||v;mines=new Set(r.mines||[]);seen=new Set();mActive=true;mPeekAsked=false;buildBoard();mBusy=false;mCellsOn();
+    $("m-start").disabled=true;$("m-cash").disabled=true;say("m-msg","Pick a tile.");mStats();peekUpdate()}
+  catch(e){mBusy=false;say("m-msg",S.err(e),"lose");S.resync();$("m-start").disabled=false}}
+function mWinS(r){const S=window.__SRV;S.settle(r);sfx.minesCashout();record(true,r.payout-mBet);say("m-msg","Cashed out "+fmt(r.payout)+" at "+(+r.mult).toFixed(2)+"×.","win");if(r.mines)mines=new Set(r.mines);mEnd()}
+async function mPickS(i,c){if(!mActive||mBusy||seen.has(i))return;const S=window.__SRV;mBusy=true;mCellsOn();$("m-cash").disabled=true;
+  try{const r=await S.call("mines_pick",{p_round:mRid,p_tile:i});mBusy=false;if(r.mines)mines=new Set(r.mines);
+    if(!r.safe){c.innerHTML=IC.bomb;c.classList.add("mine");sfx.boom();S.settle(r);record(false,-mBet);say("m-msg","Boom. You lost "+fmt(mBet)+".","lose");mEnd();return}
+    c.innerHTML=IC.gem;c.classList.add("gem");seen.add(i);sfx.gem(seen.size);
+    if(r.over){mWinS(r);return}
+    mCellsOn();$("m-cash").disabled=false;say("m-msg","Safe. Keep going or cash out.");mStats();peekUpdate()}
+  catch(e){mBusy=false;say("m-msg",S.err(e),"lose");S.resync();mCellsOn();$("m-cash").disabled=!seen.size}}
+async function mCashS(){if(!mActive||mBusy||!seen.size)return;const S=window.__SRV;mBusy=true;mCellsOn();$("m-cash").disabled=true;
+  try{const r=await S.call("mines_cash",{p_round:mRid});mBusy=false;mWinS(r)}
+  catch(e){mBusy=false;say("m-msg",S.err(e),"lose");S.resync();mCellsOn();$("m-cash").disabled=false}}
+function mStart(){return window.__SRV?mStartS():mStartL()}
+function mPick(i,c){return window.__SRV?mPickS(i,c):mPickL(i,c)}
+function mCash(){return window.__SRV?mCashS():mCashL()}
+(window.__srvGames=window.__srvGames||new Set()).add("mines");if(window.__SRV)window.__SRV.ready.add("mines");
 $("m-start").onclick=mStart;$("m-cash").onclick=mCash;mSel.onchange=()=>{if(!mActive){mC=+mSel.value;seen=new Set();mStats()}};buildBoard();
 
 // ---------- CRASH ----------
@@ -2537,14 +2561,49 @@ function cDraw(){const f=fit(cv,340/640),W=f.w,H=f.h;if(W<60)return;cx.setTransf
 function cLoop(){if(!cRun)return;const t=(performance.now()-cT0)/1000;cM=Math.min(cm(t),cCP);if(!cCrashed)sfx.crashTick(cM);
   if(!cDone&&cAuto>1&&cM>=cAuto){cM=cAuto;cOut()}
   $("c-pay").textContent=cDone?"0":fmt(cBet*cM);
-  if(cM>=cCP){cRun=false;cCrashed=true;if(!cDone){cDone=true;sfx.crashCrash();record(false,-cBet);say("c-msg","Crashed at "+cCP.toFixed(2)+"×. You lost "+fmt(cBet)+".","lose")}else{sfx.crashCrash();say("c-msg","Crashed at "+cCP.toFixed(2)+"×.","lose")}
+  if(cM>=cCP){cRun=false;cCrashed=true;if(!cDone){cDone=true;if(window.__SRV&&cSrv.fin)SRV_settle(cSrv.fin);sfx.crashCrash();record(false,-cBet);say("c-msg","Crashed at "+cCP.toFixed(2)+"×. You lost "+fmt(cBet)+".","lose")}else{sfx.crashCrash();say("c-msg","Crashed at "+cCP.toFixed(2)+"×.","lose")}
     $("c-start").disabled=false;$("c-cash").disabled=true;cDraw();return}
   cDraw();requestAnimationFrame(cLoop)}
-function cOut(){if(cDone)return;cDone=true;const w=cBet*cM;credit(w);sfx.crashCash();record(true,w-cBet);$("c-cash").disabled=true;say("c-msg","Cashed out "+fmt(w)+" at "+cM.toFixed(2)+"×.","win")}
-function cStart(){const v=getBet("c-bet","c-msg");if(!v||cRun)return;cBet=v;cAuto=+$("c-auto").value;debit(v);sfx.crashStart();
+function cOut(){if(window.__SRV)return cOutSrv();if(cDone)return;cDone=true;const w=cBet*cM;credit(w);sfx.crashCash();record(true,w-cBet);$("c-cash").disabled=true;say("c-msg","Cashed out "+fmt(w)+" at "+cM.toFixed(2)+"×.","win")}
+function cStart(){if(window.__SRV)return cStartSrv();const v=getBet("c-bet","c-msg");if(!v||cRun)return;cBet=v;cAuto=+$("c-auto").value;debit(v);sfx.crashStart();
   let cp=Math.max(1,Math.min(1000,Math.floor(95/(1-Math.random()))/100));
   if(hit("crash"))cp=Math.max(cp,rig.crashMin,cAuto>1?cAuto*1.25:0);
   if(rig.on&&rig.crashAt>1){cp=Math.min(2.5e5,Math.max(1.01,rig.crashAt));if(rig.crashOnce)crashAtSet(0)}cRate=.12*Math.max(1,Math.min(100,+rig.crashSpd||1));cCP=cp;cM=1;cCrashed=false;cDone=false;cRun=true;cT0=performance.now();$("c-start").disabled=true;$("c-cash").disabled=false;say("c-msg","Going up…");requestAnimationFrame(cLoop)}
+
+// ---- server path ----
+const SRV_settle=r=>{try{window.__SRV.settle(r)}catch(_){}};
+let cSrv={id:null,fin:null,busy:false,poll:0,pbusy:false};
+function cSrvErr(e,btn){say("c-msg",window.__SRV.err(e),"lose");window.__SRV.resync();if(btn)$("c-start").disabled=false}
+async function cStartSrv(){
+  if(cSrv.busy||cRun)return;const v=getBet("c-bet","c-msg");if(!v)return;
+  cSrv.busy=true;$("c-start").disabled=true;cAuto=+$("c-auto").value;cBet=v;window.__SRV.hold(v);sfx.crashStart();
+  let res;try{res=await window.__SRV.call("crash_start",{p_bet:v,p_auto:cAuto>1?cAuto:0})}catch(e){cSrv.busy=false;cSrvErr(e,true);return}
+  cSrv={id:res.round_id||null,fin:res.done?res:null,busy:false,poll:0,pbusy:false};
+  cBet=+res.bet||v;cRate=+res.rate||.12;if(res.crash_at_cleared)crashAtSet(0);
+  if(!res.done)window.__SRV.settle(res);
+  if(!res.done)cAuto=0;
+  cCP=res.cp!=null?+res.cp:1e12;cM=1;cCrashed=false;cDone=false;cRun=true;cT0=performance.now();
+  $("c-cash").disabled=false;say("c-msg","Going up…");requestAnimationFrame(cLoop);
+  const me=cSrv;if(!me.fin)me.poll=setInterval(()=>cPollSrv(me),130)}
+async function cPollSrv(me){
+  if(me!==cSrv||me.fin||me.closed){clearInterval(me.poll);return}
+  if(me.pbusy||!cRun&&cCP>1e11)return;
+  if(cCP<1e11&&cM<cCP-1e-9)return;                       // moderators who were told the crash point only ask the server once the climb gets there
+  me.pbusy=true;
+  try{const r=await window.__SRV.call("crash_poll",{p_round:me.id});if(me!==cSrv)return;if(r.cp!=null)cCP=Math.min(cCP,+r.cp);
+    if(r.done){me.fin=r;cCP=+r.cp;clearInterval(me.poll);if(!cRun)window.__SRV.settle(r)}}catch(_){}
+  me.pbusy=false}
+async function cOutSrv(){
+  if(cDone||cSrv.busy||!cRun)return;
+  if(cSrv.fin){                                          // auto round: the server already settled it, show it when the target is reached
+    if(cSrv.fin.win){cDone=true;window.__SRV.settle(cSrv.fin);sfx.crashCash();record(true,cSrv.fin.payout-cBet);$("c-cash").disabled=true;say("c-msg","Cashed out "+fmt(cSrv.fin.payout)+" at "+cSrv.fin.mult.toFixed(2)+"×.","win")}
+    return}
+  cSrv.busy=true;$("c-cash").disabled=true;
+  let r;try{r=await window.__SRV.call("crash_cash",{p_round:cSrv.id})}catch(e){cSrv.busy=false;if(cRun)$("c-cash").disabled=false;say("c-msg",window.__SRV.err(e),"lose");return}
+  cSrv.busy=false;cSrv.closed=true;
+  if(r.win){cDone=true;window.__SRV.settle(r);sfx.crashCash();record(true,r.payout-cBet);say("c-msg","Cashed out "+fmt(r.payout)+" at "+r.mult.toFixed(2)+"×.","win");cCP=Math.max(+r.cp,r.mult)}
+  else{cSrv.fin=r;cCP=+r.cp}                             // it had already crashed: the crash branch of the loop settles and says so
+}
 $("c-start").onclick=cStart;$("c-cash").onclick=cOut;cDraw();
 
 // ---------- DICE ----------
@@ -2553,11 +2612,19 @@ function dUpd(){const t=+$("d-t").value,ch=dMode==="under"?t:100-t,mu=95/ch;$("d
   const z=$("d-zone");z.style.left=dMode==="under"?"0":t+"%";z.style.width=ch+"%"}
 $$("#d-mode button").forEach(b=>b.onclick=()=>{dMode=b.dataset.m;$$("#d-mode button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",String(x===b))});dUpd()});
 $("d-t").oninput=dUpd;$("d-bet").oninput=dUpd;
-function dRoll(){const v=getBet("d-bet","d-msg");if(!v)return;const t=+$("d-t").value,ch=dMode==="under"?t:100-t,mu=95/ch;debit(v);sfx.diceRoll();
+function dRoll(){if(window.__SRV)return dRollSrv();const v=getBet("d-bet","d-msg");if(!v)return;const t=+$("d-t").value,ch=dMode==="under"?t:100-t,mu=95/ch;debit(v);sfx.diceRoll();
   let res=Math.random()*100;if(hit("dice"))res=dMode==="under"?Math.random()*t*.999:t+.01+Math.random()*(100-t-.02);
   const win=dMode==="under"?res<t:res>t;let n=0;$("d-roll").disabled=true;
   const iv=setInterval(()=>{$("d-res").textContent=(Math.random()*100).toFixed(2);sfx.tick();if(++n>9){clearInterval(iv);$("d-res").textContent=res.toFixed(2);$("d-mark").style.left=res+"%";$("d-mark").dataset.v=res.toFixed(2);$("d-roll").disabled=false;
     if(win){credit(v*mu);sfx.diceWin();record(true,v*mu-v);say("d-msg","You won "+fmt(v*mu)+".","win")}else{sfx.diceLose();record(false,-v);say("d-msg","You lost "+fmt(v)+".","lose")}}},50)}
+async function dRollSrv(){const S=window.__SRV,btn=$("d-roll");if(btn.disabled)return;const v=getBet("d-bet","d-msg");if(!v)return;
+  btn.disabled=true;sfx.diceRoll();S.hold(v);let r;
+  try{r=await S.call("play_dice",{p_bet:v,p_target:+$("d-t").value,p_mode:dMode})}
+  catch(e){say("d-msg",S.err(e),"lose");S.resync();btn.disabled=false;return}
+  const res=+r.roll,win=!!r.win,bv=+r.bet||v;let n=0;
+  const iv=setInterval(()=>{$("d-res").textContent=(Math.random()*100).toFixed(2);sfx.tick();if(++n>9){clearInterval(iv);$("d-res").textContent=res.toFixed(2);$("d-mark").style.left=res+"%";$("d-mark").dataset.v=res.toFixed(2);btn.disabled=false;S.settle(r);
+    if(win){sfx.diceWin();record(true,r.payout-bv);say("d-msg","You won "+fmt(r.payout)+".","win")}else{sfx.diceLose();record(false,-bv);say("d-msg","You lost "+fmt(bv)+".","lose")}}},50)}
+setTimeout(()=>{window.__SRV&&window.__SRV.ready.add("dice")},0);
 $("d-roll").onclick=dRoll;dUpd();
 
 // ---------- PLINKO ----------
@@ -2575,9 +2642,16 @@ function pDraw(){const f=fit(pc,420/520),s=f.w/520;px.setTransform(1,0,0,1,0,0);
   balls.forEach(b=>{const s=Math.min(ROWS-1,Math.floor(b.t)),f=b.t-s,k0=b.kr[s],k1=b.kr[s+1];const x=posX(s,k0)+(posX(s+1,k1)-posX(s,k0))*f,y=posY(s)+DY*f-Math.sin(Math.PI*f)*9;
     px.shadowColor="rgba(251,191,36,.8)";px.shadowBlur=12;px.fillStyle="#fbbf24";px.beginPath();px.arc(x,y-7,7,0,7);px.fill();px.shadowBlur=0})}
 function pTick(){balls.forEach(b=>{const o=Math.floor(b.t);b.t+=.12;if(Math.floor(b.t)>o&&b.t<ROWS)sfx.plinkoHit(b.kr[Math.floor(b.t)]);
-  if(b.t>=ROWS){b.done=true;const slot=b.kr[ROWS],m=PM[slot],w=b.bet*m;credit(w);$("p-last").textContent=m+"×";record(m>=1,w-b.bet);sfx.plinkoLand(m);say("p-msg",(m>=1?"Won ":"Returned ")+fmt(w)+" at "+m+"×.",m>=1?"win":"lose")}});
+  if(b.t>=ROWS){b.done=true;const slot=b.kr[ROWS],m=PM[slot],w=b.bet*m;if(window.__SRV){if(!balls.some(x=>!x.done)&&!pInfl&&pLastRes)window.__SRV.settle(pLastRes);else credit(w)}else credit(w);$("p-last").textContent=m+"×";record(m>=1,w-b.bet);sfx.plinkoLand(m);say("p-msg",(m>=1?"Won ":"Returned ")+fmt(w)+" at "+m+"×.",m>=1?"win":"lose")}});
   balls=balls.filter(b=>!b.done);pDraw();if(balls.length)requestAnimationFrame(pTick);else pLoop=false}
-function pDrop(){const v=getBet("p-bet","p-msg");if(!v)return;debit(v);sfx.plinkoDrop();
+let pInfl=0,pLastRes=null;
+function pDropSrv(v0){const S=window.__SRV,v=Math.floor(v0*100)/100;if(!(v>=1)){sfx.error();say("p-msg","Enter a bet like 50, 5k or 1.2m, up to your balance.","lose");return}
+  S.hold(v);sfx.plinkoDrop();pInfl++;
+  S.call("play_plinko",{p_bet:v}).then(res=>{pInfl--;pLastRes=res;const kr=[0];res.path.forEach(s=>kr.push(kr[kr.length-1]+s));
+    balls.push({kr,t:0,bet:v});if(!pLoop){pLoop=true;requestAnimationFrame(pTick)}})
+  .catch(e=>{pInfl--;say("p-msg",S.err(e),"lose");S.resync()})}
+(window.__SRV?window.__SRV.ready.add("plinko"):(window.__srvQ=window.__srvQ||[]).push("plinko"));
+function pDrop(){const v=getBet("p-bet","p-msg");if(!v)return;if(window.__SRV)return pDropSrv(v);debit(v);sfx.plinkoDrop();
   let slot=0;for(let i=0;i<ROWS;i++)slot+=Math.random()<.5?1:0;
   if(hit("plinko")){const wins=PM.map((m,i)=>m>1?i:-1).filter(i=>i>=0);slot=rig.plinkoBest?(Math.random()<.5?0:ROWS):wins[rnd(wins.length)]}
   const steps=[...Array(ROWS).fill(0).map((_,i)=>i<slot?1:0)].sort(()=>Math.random()-.5),kr=[0];steps.forEach(s=>kr.push(kr[kr.length-1]+s));
@@ -2787,15 +2861,19 @@ bet.addEventListener("input",money);
 [tIn,cIn,bet].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){i.blur();go_.click()}}));
 function lock(b){busy=b;go_.disabled=b;[tIn,cIn,bet].forEach(i=>i.disabled=b);document.querySelectorAll('[data-h="l-bet"]').forEach(x=>x.disabled=b)}
 function addChip(r,win){const c=document.createElement("span");c.className="lm-chip "+(win?"w":"l");c.setAttribute("role","listitem");c.textContent=(r>=1e5?Math.round(r).toLocaleString("en-US"):fm(r))+"×";hist.prepend(c);while(hist.children.length>14)hist.lastChild.remove()}
-function roll(){
+async function roll(){
   if(busy)return;
   const v=getBet("l-bet","l-msg");if(!v)return;
   const t=parseNum(tIn.value);if(!(t>=MINM)||t>MAXM){applyTarget(isFinite(t)?t:target)}
   const tg=target,mu=tg;
-  debit(v);lock(true);sfx.bet&&0;
-  const U=1-Math.random();let res=Math.min(MAXM,Math.max(1,Math.floor(.95/U*100)/100));
-  if(res<tg&&hit("limbo"))res=Math.min(MAXM,Math.max(tg,Math.round(tg*(1+Math.random()*.6)*100)/100));
-  const win=res>=tg;
+  const S=window.__SRV;let res,win,sr=null;
+  if(S){lock(true);S.hold(v);
+    try{sr=await S.call("play_limbo",{p_bet:v,p_target:tg})}catch(e){say("l-msg",S.err(e),"lose");S.resync();lock(false);return}
+    res=+sr.result;win=!!sr.win}
+  else{debit(v);lock(true);sfx.bet&&0;
+    const U=1-Math.random();res=Math.min(MAXM,Math.max(1,Math.floor(.95/U*100)/100));
+    if(res<tg&&hit("limbo"))res=Math.min(MAXM,Math.max(tg,Math.round(tg*(1+Math.random()*.6)*100)/100));
+    win=res>=tg}
   scr.dataset.s="run";gauge.dataset.s="";say("l-msg","");
   const dur=reduce()?0:Math.min(3800,850+Math.log10(res)*800);
   let lastU=0;const t0=performance.now(),ticks=[.12,.3,.5,.7,.88],fired=[];
@@ -2807,12 +2885,14 @@ function roll(){
     finish()}
   function finish(){
     scr.dataset.s=win?"win":"lose";gauge.dataset.s=win?"win":"lose";addChip(res,win);
-    if(win){const pay=v*mu;credit(pay);sfx.limboWin();record(true,pay-v);say("l-msg","You won "+fmt(pay)+" at "+fm(res)+"× (target "+fm(tg)+"×).","win")}
+    if(sr)S.settle(sr);
+    if(win){const pay=sr?sr.payout:v*mu;if(!sr)credit(pay);sfx.limboWin();record(true,pay-v);say("l-msg","You won "+fmt(pay)+" at "+fm(res)+"× (target "+fm(tg)+"×).","win")}
     else{sfx.limboLose();record(false,-v);say("l-msg","Result "+fm(res)+"× missed your "+fm(tg)+"× target. You lost "+fmt(v)+".","lose")}
     lock(false)}
   cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
 go_.onclick=roll;
 applyTarget(2);setNum(1);
+setTimeout(()=>{window.__SRV&&window.__SRV.ready.add("limbo")},0);
 })();
 
 (()=>{
@@ -2846,7 +2926,8 @@ const all=()=>Array.from({length:40},(_,i)=>i+1);
 function run(){
   if(busy)return;
   if(!picks.size){sfx.error();say("k-msg","Pick at least one number first.","lose");return}
-  const v=getBet("k-bet","k-msg");if(!v)return;
+  let v=getBet("k-bet","k-msg");if(!v)return;
+  if(window.__SRV){v=Math.floor(v*100)/100;if(!(v>=1)){sfx.error();say("k-msg","Enter a bet like 50, 5k or 1.2m, up to your balance.","lose");return}return runSrv(v)}
   clearDraw();delete board.dataset.done;debit(v);sfx.click();lock(true);say("k-msg","Drawing...");
   const tb=table().slice(),n=picks.size;
   let draw;
@@ -2864,6 +2945,23 @@ function run(){
     $("k-pay").textContent=fmt(pay);board.dataset.done="1";
     say("k-msg",m>0?(win?"You hit "+h+" and won "+fmt(pay)+" ("+fxl(m)+"×).":"You hit "+h+" and got back "+fmt(pay)+" ("+fxl(m)+"×)."):"You hit "+h+". No payout, you lost "+fmt(v)+".",win?"win":"lose");
     timers=[];lock(false)}}
+// public site: the server draws the numbers and pays; the page just reveals them
+async function runSrv(v){const S=window.__SRV;
+  clearDraw();delete board.dataset.done;S.hold(v);sfx.click();lock(true);say("k-msg","Drawing...");
+  const tb=table().slice(),sel=[...picks];let res;
+  try{res=await S.call("play_keno",{p_bet:v,p_picks:sel,p_risk:risk})}catch(e){say("k-msg",S.err(e),"lose");S.resync();lock(false);return}
+  const fast=reduce();let h=0;
+  res.draw.forEach((num,idx)=>{timers.push(setTimeout(()=>{const isHit=picks.has(num);if(isHit)h++;hits=h;
+    tiles[num].classList.add(isHit?"hit":"miss");sfx.kenoDraw(isHit,h);
+    $("k-nh").textContent=h;mark(h);if(tb[h])$("k-pay").textContent=fmt(v*tb[h]);
+    if(idx===9)finish(h)},fast?idx*20:260+idx*230))});
+  function finish(h){
+    const m=+res.mult||0,pay=+res.payout||0;S.settle(res);
+    sfx.kenoFinish(h);const win=pay>=v;record(win,pay-v);
+    $("k-pay").textContent=fmt(pay);board.dataset.done="1";
+    say("k-msg",m>0?(win?"You hit "+h+" and won "+fmt(pay)+" ("+fxl(m)+"×).":"You hit "+h+" and got back "+fmt(pay)+" ("+fxl(m)+"×)."):"You hit "+h+". No payout, you lost "+fmt(v)+".",win?"win":"lose");
+    timers=[];lock(false)}}
+(window.__SRV?window.__SRV.ready.add("keno"):(window.__srvQ=window.__srvQ||[]).push("keno"));
 play.onclick=run;
 sync();
 })();
@@ -2895,28 +2993,41 @@ function spin(face,done){
   if(!reduce()){hop.classList.remove("up");sh.classList.remove("up");void hop.offsetWidth;hop.classList.add("up");sh.classList.add("up")}
   coin.style.transform="rotateX("+angle+"deg)";
   setTimeout(()=>{hop.classList.remove("up");sh.classList.remove("up");done()},dur+60)}
-function flip(){
-  if(busy)return;
-  if(!inRound){const v=getBet("f-bet","f-msg");if(!v)return;stake=v;debit(v);inRound=true;streak=0}
+async function flip(){
+  if(busy)return;const S=window.__SRV;let fresh=false;
+  if(!inRound){const v=getBet("f-bet","f-msg");if(!v)return;stake=v;if(S)S.hold(v);else debit(v);inRound=true;streak=0;fresh=true}
   busy=true;ui();nameEl.className="fc-face-name";nameEl.textContent="Flipping...";say("f-msg","");sfx.flip();
-  const pick=side;let face=Math.random()<.5?"h":"t";
-  if(face!==pick&&hit("coinflip"))face=pick;
+  const pick=side;let face,sr=null;
+  if(S){try{sr=await S.call("coinflip_flip",{p_bet:stake,p_side:pick})}
+    catch(e){busy=false;if(fresh){inRound=false;streak=0}say("f-msg",S.err(e),"lose");S.resync();ui();return}
+    face=sr.face;stake=+sr.stake;streak=+sr.prev;inRound=true}
+  else{face=Math.random()<.5?"h":"t";if(face!==pick&&hit("coinflip"))face=pick}
   spin(face,()=>{
     const win=face===pick;sfx.flipLand(win);
     nameEl.textContent=face==="h"?"Heads":"Tails";nameEl.classList.add(win?"win":"lose");
     busy=false;
+    if(sr)S.settle(sr);
     if(!win){record(false,-stake);say("f-msg","It landed "+nameEl.textContent.toLowerCase()+". You lost "+fmt(stake)+".","lose");inRound=false;streak=0;ui();return}
     streak++;
-    if(streak>=MAXF){say("f-msg","Max streak reached.","win");cash(true);return}
+    if(streak>=MAXF){say("f-msg","Max streak reached.","win");if(sr){finishCash(true,+sr.payout)}else cash(true);return}
     say("f-msg",nameEl.textContent+"! Cash out "+fmt(stake*m(streak))+" or flip again for "+fx(m(streak+1))+"×.","win");
     ui()})}
-function cash(auto){
-  if(!inRound||busy||!streak)return;
-  const pay=stake*m(streak);credit(pay);sfx.cash();record(true,pay-stake);
+function finishCash(auto,pay){
+  sfx.cash();record(true,pay-stake);
   say("f-msg",(auto?"Max streak! ":"")+"Cashed out "+fmt(pay)+" at "+fx(m(streak))+"× after "+streak+" flip"+(streak>1?"s":"")+".","win");
   inRound=false;ui()}
+async function cash(auto){
+  if(!inRound||busy||!streak)return;const S=window.__SRV;
+  if(S){busy=true;ui();let r;
+    try{r=await S.call("coinflip_cash",{})}catch(e){busy=false;say("f-msg",S.err(e),"lose");S.resync();ui();return}
+    busy=false;S.settle(r);finishCash(auto,+r.payout);return}
+  const pay=stake*m(streak);credit(pay);finishCash(auto,pay)}
 flipB.onclick=flip;cashB.onclick=()=>cash(false);
 ui();
+if(window.__SRV!==undefined||true){setTimeout(()=>{const S=window.__SRV;if(!S)return;S.ready.add("coinflip");
+  // resume a round that is still open on the server (page reload)
+  const t=setInterval(()=>{if(!window.__acctName)return;clearInterval(t);
+    S.call("coinflip_state").then(s=>{if(s&&s.open&&!inRound){inRound=true;streak=+s.streak;stake=+s.stake;$("f-bet").value=String(stake);ui();say("f-msg","Round resumed. Cash out or flip again.","win")}}).catch(()=>{})},600)},0)}
 })();
 
 (()=>{
@@ -2924,6 +3035,7 @@ const SU=[{p:"M12 21C5 15.5 3 11.6 3 8.6 3 5.9 5 4 7.4 4c1.8 0 3.3 1 4.6 3C13.3 
 const RK=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 const svg=s=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${SU[s].p}"/></svg>`;
 let on=false,bet=0,mult=1,cur=null,hist=[],busy=false;
+const SV=()=>window.__SRV;
 const draw=()=>({r:1+rnd(13),s:rnd(4)});
 const pHi=r=>(14-r)/13,pLo=r=>r/13;
 const el=$("h-card");
@@ -2933,39 +3045,75 @@ function renderHist(){$("h-hist").innerHTML=hist.slice(-6).map(c=>`<div class="h
 function upd(){$("h-mult").textContent=mult.toFixed(2)+"×";$("h-pay").textContent=on?fmt(bet*mult):"0";
   if(on&&cur){const a=pHi(cur.r),b=pLo(cur.r);$("h-hi-p").textContent=(a*100).toFixed(1)+"% · "+(mult*.95/a).toFixed(2)+"×";$("h-lo-p").textContent=(b*100).toFixed(1)+"% · "+(mult*.95/b).toFixed(2)+"×"}else{$("h-hi-p").textContent="—";$("h-lo-p").textContent="—"}
   $("h-hi").disabled=!on||busy;$("h-lo").disabled=!on||busy;$("h-skip").disabled=!on||busy;$("h-cash").disabled=!on||busy||hist.length<1;$("h-start").disabled=on;$("h-bet").disabled=on}
-function start(){if(on)return;const v=getBet("h-bet","h-msg");if(!v)return;bet=v;debit(v);sfx.bet();on=true;mult=1;hist=[];cur=draw();sfx.cardDeal();renderHist();show(cur,true);say("h-msg","Higher or lower?");upd()}
-function guess(up){if(!on||busy)return;busy=true;upd();const r=cur.r;let n=draw();
+function applyRound(r){on=true;bet=r.bet;mult=r.mult;hist=(r.hist||[]);cur=r.card}
+async function startS(){if(on||busy)return;const v=getBet("h-bet","h-msg");if(!v)return;busy=true;upd();SV().hold(v);sfx.bet();
+  let r;try{r=await SV().call("hilo_start",{p_bet:v})}catch(e){
+    if(/open Hilo/i.test(e.message)){try{r=await SV().call("hilo_resume");if(r){busy=false;applyRound(r);SV().settle(r);sfx.cardDeal();renderHist();show(cur,true);say("h-msg","Resumed your open game. Higher or lower?");upd();return}}catch(_){}}
+    busy=false;SV().resync();say("h-msg",SV().err(e),"lose");upd();return}
+  busy=false;SV().settle(r);on=true;bet=r.bet;mult=1;hist=[];cur=r.card;sfx.cardDeal();renderHist();show(cur,true);say("h-msg","Higher or lower?");upd()}
+function start(){if(window.__SRV)return startS();if(on)return;const v=getBet("h-bet","h-msg");if(!v)return;bet=v;debit(v);sfx.bet();on=true;mult=1;hist=[];cur=draw();sfx.cardDeal();renderHist();show(cur,true);say("h-msg","Higher or lower?");upd()}
+async function guessS(up){if(!on||busy)return;busy=true;upd();const r=cur.r;let g;
+  try{g=await SV().call("hilo_guess",{p_up:up})}catch(e){busy=false;SV().resync();say("h-msg",SV().err(e),"lose");upd();return}
+  const n=g.card;
+  setTimeout(()=>{const ok=!!g.ok;hist.push(cur);cur=n;sfx.cardFlip();show(n,true,ok?"good":"bad");renderHist();busy=false;
+    if(ok){mult=g.mult;sfx.hiloCorrect(hist.length);say("h-msg",RK[n.r]+" — correct. "+mult.toFixed(2)+"× so far.","win");upd()}
+    else{on=false;SV().settle(g);sfx.hiloWrong();record(false,-bet);say("h-msg","It was "+RK[n.r]+". You lost "+fmt(bet)+".","lose");upd()}},300)}
+function guess(up){if(window.__SRV)return guessS(up);if(!on||busy)return;busy=true;upd();const r=cur.r;let n=draw();
   if(hit("hilo")){let g=0;while(g++<60&&!(up?n.r>=r:n.r<=r))n=draw()}
   setTimeout(()=>{const ok=up?n.r>=r:n.r<=r;hist.push(cur);cur=n;sfx.cardFlip();show(n,true,ok?"good":"bad");renderHist();busy=false;
     if(ok){const p=up?pHi(r):pLo(r);mult*=.95/p;sfx.hiloCorrect(hist.length);say("h-msg",RK[n.r]+" — correct. "+mult.toFixed(2)+"× so far.","win");upd()}
     else{on=false;sfx.hiloWrong();record(false,-bet);say("h-msg","It was "+RK[n.r]+". You lost "+fmt(bet)+".","lose");upd()}},300)}
-function cash(){if(!on||busy||!hist.length)return;const w=bet*mult;credit(w);on=false;sfx.cash();record(true,w-bet);say("h-msg","Cashed out "+fmt(w)+" at "+mult.toFixed(2)+"×.","win");upd()}
-function skip(){if(!on||busy)return;hist.push(cur);cur=draw();sfx.hiloSkip();show(cur,true);renderHist();upd()}
+async function cashS(){if(!on||busy||!hist.length)return;busy=true;upd();let c;
+  try{c=await SV().call("hilo_cash")}catch(e){busy=false;SV().resync();say("h-msg",SV().err(e),"lose");upd();return}
+  busy=false;const w=c.pay;SV().settle(c);on=false;sfx.cash();record(true,w-bet);say("h-msg","Cashed out "+fmt(w)+" at "+mult.toFixed(2)+"×.","win");upd()}
+function cash(){if(window.__SRV)return cashS();if(!on||busy||!hist.length)return;const w=bet*mult;credit(w);on=false;sfx.cash();record(true,w-bet);say("h-msg","Cashed out "+fmt(w)+" at "+mult.toFixed(2)+"×.","win");upd()}
+async function skipS(){if(!on||busy)return;busy=true;upd();let k;
+  try{k=await SV().call("hilo_skip")}catch(e){busy=false;SV().resync();say("h-msg",SV().err(e),"lose");upd();return}
+  busy=false;hist.push(cur);cur=k.card;sfx.hiloSkip();show(cur,true);renderHist();upd()}
+function skip(){if(window.__SRV)return skipS();if(!on||busy)return;hist.push(cur);cur=draw();sfx.hiloSkip();show(cur,true);renderHist();upd()}
 $("h-start").onclick=start;$("h-hi").onclick=()=>guess(true);$("h-lo").onclick=()=>guess(false);$("h-cash").onclick=cash;$("h-skip").onclick=skip;
 back();upd();
+setTimeout(()=>{if(window.__SRV)window.__SRV.ready.add("hilo")},0);
 })();
 
 (()=>{
 const D={easy:{c:4,b:1,l:"4 tiles, 1 bomb"},medium:{c:3,b:1,l:"3 tiles, 1 bomb"},hard:{c:2,b:1,l:"2 tiles, 1 bomb"},expert:{c:3,b:2,l:"3 tiles, 2 bombs"}};
 const ROWS=8,IG='<svg class="ic" aria-hidden="true"><use href="#i-gem"/></svg>',IB='<svg class="ic" aria-hidden="true"><use href="#i-bomb"/></svg>';
-let diff="medium",on=false,bet=0,row=0,bombs=[],mult=1;
-const mAt=n=>{const d=D[diff];return Math.pow(.95*d.c/(d.c-d.b),n)};
+let diff="medium",on=false,bet=0,row=0,bombs=[],mult=1,rid=null,busyS=false;
+const mAt=n=>{const d=D[diff];return (n?.95*Math.pow(d.c/(d.c-d.b),n):1)};
 function build(){const d=D[diff],t=$("t-tower");t.innerHTML="";
   for(let r=ROWS-1;r>=0;r--){const rw=document.createElement("div");rw.className="tw-row";rw.dataset.r=r;rw.style.gridTemplateColumns=`repeat(${d.c},minmax(0,1fr))`;
     rw.innerHTML=`<span class="tw-m">${mAt(r+1).toFixed(2)}×</span>`;
     for(let c=0;c<d.c;c++){const b=document.createElement("button");b.className="tw-t";b.dataset.c=c;b.disabled=true;b.setAttribute("aria-label","Row "+(r+1)+" tile "+(c+1));b.onclick=()=>pick(r,c,b);rw.appendChild(b)}t.appendChild(rw)}
   $("t-tag").textContent=d.l}
-function mark(){document.querySelectorAll(".tw-row").forEach(rw=>{const cur=on&&+rw.dataset.r===row;rw.classList.toggle("cur",cur);rw.querySelectorAll(".tw-t").forEach(b=>{if(!b.classList.contains("gem")&&!b.classList.contains("mine"))b.disabled=!cur})})}
-function upd(){mult=mAt(row);$("t-mult").textContent=mult.toFixed(2)+"×";$("t-next").textContent=on&&row<ROWS?mAt(row+1).toFixed(2)+"×":"—";$("t-pay").textContent=on?fmt(bet*mult):"0";$("t-start").disabled=on;$("t-cash").disabled=!on||row<1;$("t-bet").disabled=on;document.querySelectorAll("#t-diff button").forEach(b=>b.disabled=on)}
-function start(){if(on)return;const v=getBet("t-bet","t-msg");if(!v)return;bet=v;debit(v);sfx.bet();on=true;row=0;build();bombs=[];const d=D[diff];for(let r=0;r<ROWS;r++){const s=new Set();while(s.size<d.b)s.add(rnd(d.c));bombs.push(s)}say("t-msg","Pick a tile on the bottom row.");mark();upd()}
+function mark(){document.querySelectorAll(".tw-row").forEach(rw=>{const cur=on&&+rw.dataset.r===row;rw.classList.toggle("cur",cur);rw.querySelectorAll(".tw-t").forEach(b=>{if(!b.classList.contains("gem")&&!b.classList.contains("mine"))b.disabled=!cur||busyS})})}
+function upd(){mult=mAt(row);$("t-mult").textContent=mult.toFixed(2)+"×";$("t-next").textContent=on&&row<ROWS?mAt(row+1).toFixed(2)+"×":"—";$("t-pay").textContent=on?fmt(bet*mult):"0";$("t-start").disabled=on||busyS;$("t-cash").disabled=!on||row<1||busyS;$("t-bet").disabled=on;document.querySelectorAll("#t-diff button").forEach(b=>b.disabled=on)}
+function start(){if(on||busyS)return;const v=getBet("t-bet","t-msg");if(!v)return;if(window.__SRV)return startS(v);bet=v;debit(v);sfx.bet();on=true;row=0;build();bombs=[];const d=D[diff];for(let r=0;r<ROWS;r++){const s=new Set();while(s.size<d.b)s.add(rnd(d.c));bombs.push(s)}say("t-msg","Pick a tile on the bottom row.");mark();upd()}
 function reveal(){const t=$("t-tower");t.querySelectorAll(".tw-row").forEach(rw=>{const r=+rw.dataset.r;rw.querySelectorAll(".tw-t").forEach(b=>{if(b.classList.contains("gem")||b.classList.contains("mine"))return;b.disabled=true;if(bombs[r].has(+b.dataset.c)){b.classList.add("mine","ghost");b.innerHTML=IB}})})}
-function pick(r,c,b){if(!on||r!==row)return;
+function pick(r,c,b){if(!on||r!==row||busyS)return;if(window.__SRV)return pickS(r,c,b);
   if(hit("towers")&&bombs[r].has(c)){const d=D[diff],free=[...Array(d.c).keys()].filter(x=>!bombs[r].has(x));bombs[r]=new Set([...Array(d.c).keys()].filter(x=>x!==c).slice(0,d.b))}
   if(bombs[r].has(c)){on=false;b.classList.add("mine");b.innerHTML=IB;b.classList.remove("ghost");sfx.towersBust();reveal();record(false,-bet);say("t-msg","Bomb. You lost "+fmt(bet)+".","lose");mark();upd();return}
   b.classList.add("gem");b.innerHTML=IG;b.disabled=true;row++;sfx.towersStep(row);
   if(row>=ROWS){const w=bet*mAt(ROWS);credit(w);on=false;sfx.bigWin();record(true,w-bet);reveal();say("t-msg","Top of the tower! "+fmt(w)+" at "+mAt(ROWS).toFixed(2)+"×.","win");mark();upd();return}
   say("t-msg","Safe. "+mAt(row).toFixed(2)+"× so far.","win");mark();upd()}
-function cash(){if(!on||row<1)return;const w=bet*mAt(row);credit(w);on=false;sfx.towersCash();record(true,w-bet);reveal();say("t-msg","Cashed out "+fmt(w)+" at "+mAt(row).toFixed(2)+"×.","win");mark();upd()}
+function cash(){if(!on||row<1||busyS)return;if(window.__SRV)return cashS();const w=bet*mAt(row);credit(w);on=false;sfx.towersCash();record(true,w-bet);reveal();say("t-msg","Cashed out "+fmt(w)+" at "+mAt(row).toFixed(2)+"×.","win");mark();upd()}
+
+// ---- public site: the server owns the bet, the tower layout and the payout ----
+async function startS(v){const S=window.__SRV;busyS=true;bet=v;$("t-start").disabled=true;S.hold(v);sfx.bet();
+  try{const r=await S.call("towers_start",{p_bet:v,p_diff:diff});S.settle(r);rid=r.round_id;bet=+r.bet||v;on=true;row=0;build();bombs=[];busyS=false;say("t-msg","Pick a tile on the bottom row.");mark();upd()}
+  catch(e){busyS=false;say("t-msg",S.err(e),"lose");S.resync();upd()}}
+async function pickS(r,c,b){const S=window.__SRV;busyS=true;mark();upd();
+  try{const x=await S.call("towers_pick",{p_round:rid,p_col:c});busyS=false;
+    if(x.bombs)bombs=x.bombs.map(a=>new Set(a));
+    if(!x.safe){on=false;b.classList.add("mine");b.innerHTML=IB;b.classList.remove("ghost");sfx.towersBust();S.settle(x);reveal();record(false,-bet);say("t-msg","Bomb. You lost "+fmt(bet)+".","lose");mark();upd();return}
+    b.classList.add("gem");b.innerHTML=IG;b.disabled=true;row=x.row;sfx.towersStep(row);
+    if(x.over){S.settle(x);on=false;sfx.bigWin();record(true,x.payout-bet);reveal();say("t-msg","Top of the tower! "+fmt(x.payout)+" at "+(+x.mult).toFixed(2)+"×.","win");mark();upd();return}
+    say("t-msg","Safe. "+mAt(row).toFixed(2)+"× so far.","win");mark();upd()}
+  catch(e){busyS=false;say("t-msg",S.err(e),"lose");S.resync();mark();upd()}}
+async function cashS(){const S=window.__SRV;busyS=true;upd();mark();
+  try{const x=await S.call("towers_cash",{p_round:rid});busyS=false;bombs=(x.bombs||[]).map(a=>new Set(a));S.settle(x);on=false;sfx.towersCash();record(true,x.payout-bet);reveal();say("t-msg","Cashed out "+fmt(x.payout)+" at "+(+x.mult).toFixed(2)+"×.","win");mark();upd()}
+  catch(e){busyS=false;say("t-msg",S.err(e),"lose");S.resync();mark();upd()}}
+(window.__srvGames=window.__srvGames||new Set()).add("towers");if(window.__SRV)window.__SRV.ready.add("towers");
 document.querySelectorAll("#t-diff button").forEach(b=>b.onclick=()=>{if(on)return;diff=b.dataset.d;document.querySelectorAll("#t-diff button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});row=0;build();upd()});
 $("t-start").onclick=start;$("t-cash").onclick=cash;build();upd();
 })();
@@ -3035,6 +3183,7 @@ const afford=x=>rig.inf||balance>=x;
 // ---- round
 function startShoeCheck(){if(!forced.length&&(shoe.length<78)){const was=shoe.length>0;newShoe();return was}return false}
 async function deal(){if(inRound||busy)return;const v=getBet("bj-bet","bj-msg");if(!v){snd("error");return}
+ if(window.__SRV)return dealS(v);
  busy=true;inRound=true;phase="deal";const my=++token;const reshuf=startShoeCheck();
  E.dz.innerHTML="";E.pz.innerHTML="";hands=[];act=0;insStake=0;staked=v;debit(v);snd("bet");
  rigWin=!!hit("blackjack");
@@ -3049,7 +3198,7 @@ async function deal(){if(inRound||busy)return;const v=getBet("bj-bet","bj-msg");
  if(dBJ||pBJ){await reveal();await settle();return}
  phase="play";busy=false;msg("Your move.");act=0;upd();
  if(tot(P.cards).t>=21)await advance()}
-function takeIns(yes){if(phase!=="ins"||busy)return;if(yes){const c=hands[0].bet/2;if(!afford(c)){err("Not enough balance for insurance.");return}debit(c);insStake=c;staked+=c;snd("bet")}else snd("click");
+function takeIns(yes){if(window.__SRV)return takeInsS(yes);if(phase!=="ins"||busy)return;if(yes){const c=hands[0].bet/2;if(!afford(c)){err("Not enough balance for insurance.");return}debit(c);insStake=c;staked+=c;snd("bet")}else snd("click");
  const r=insResolve;if(r)r()}
 async function advance(){busy=true;upd();
  for(;;){const h=hands[act];if(!h)break;
@@ -3063,12 +3212,14 @@ async function advance(){busy=true;upd();
  phase="play";busy=false;upd();
  const h=hands[act];msg(hands.length>1?"Hand "+(act+1)+" of "+hands.length+".":"Your move.")}
 function pickPlayerCard(h){if(rigWin){const base=h.cards.slice();return randCard(c=>tot(base.concat([c])).h<=21)}return draw()}
-async function hitAct(){if(phase!=="play"||busy)return;busy=true;upd();snd("click");const h=hands[act];await dealTo(h,true,pickPlayerCard(h));await advance()}
-async function standAct(){if(phase!=="play"||busy)return;busy=true;snd("click");hands[act].done=true;upd();await advance()}
+async function hitAct(){if(phase!=="play"||busy)return;if(window.__SRV)return actS("hit");busy=true;upd();snd("click");const h=hands[act];await dealTo(h,true,pickPlayerCard(h));await advance()}
+async function standAct(){if(phase!=="play"||busy)return;if(window.__SRV)return actS("stand");busy=true;snd("click");hands[act].done=true;upd();await advance()}
 async function doubleAct(){const h=hands[act];if(phase!=="play"||busy||h.cards.length!==2)return;if(!afford(h.bet)){err("Not enough balance to double.");return}
+ if(window.__SRV)return actS("double");
  busy=true;debit(h.bet);staked+=h.bet;h.bet*=2;h.bv.textContent=fmt(h.bet);h.doubled=true;snd("bet");upd();
  await dealTo(h,true,pickPlayerCard(h));h.done=true;await advance()}
 async function splitAct(){const h=hands[act];if(phase!=="play"||busy||hands.length!==1||h.cards.length!==2||val(h.cards[0].r)!==val(h.cards[1].r))return;if(!afford(h.bet)){err("Not enough balance to split.");return}
+ if(window.__SRV)return actS("split");
  busy=true;debit(h.bet);staked+=h.bet;snd("bet");const aces=h.cards[0].r===1;
  const h2=mkHand(E.pz,h.bet);const c2=h.cards.pop(),e2=h.els.pop();e2.remove();h2.cards.push(c2);h2.els.push(e2);h2.cardsEl.appendChild(e2);e2.style.marginLeft="0";
  h.split=h2.split=true;h.aceSplit=h2.aceSplit=aces;hands.push(h2);fitHand(h);showTot(h);showTot(h2);upd();await sleep(RM()?0:200);
@@ -3089,8 +3240,9 @@ async function dealerTurn(){phase="dealer";busy=true;upd();await sleep(RM()?0:25
   while(tot(dealer.cards).t<17){const c=dealer._rest&&dealer._rest.length?dealer._rest.shift():draw();await dealTo(dealer,true,c);await sleep(RM()?0:200)}
  }else await reveal();
  await settle()}
-async function settle(){await reveal();const D=dealer.cards,dt=tot(D).t,dBust=tot(D).h>21,dBJ=isBJ(D);let ret=0;const out=[];
- hands.forEach(h=>{const t=tot(h.cards).t,pBJ=!h.split&&isBJ(h.cards);let k,r=0;
+async function settle(res){await reveal();const D=dealer.cards,dt=tot(D).t,dBust=tot(D).h>21,dBJ=res?!!res.dbj:isBJ(D);let ret=0;const out=[];
+ if(res){hands.forEach((h,i)=>{const o=res.hands[i];out.push({h,k:o.k,r:o.ret})});ret=res.ret;staked=res.staked;insStake=res.ins||0}
+ else hands.forEach(h=>{const t=tot(h.cards).t,pBJ=!h.split&&isBJ(h.cards);let k,r=0;
   if(h.bust){k="bust"}
   else if(pBJ){if(dBJ){k="push";r=h.bet}else{k="bjk";r=h.bet*2.2}}
   else if(dBJ){k="lose"}
@@ -3098,10 +3250,10 @@ async function settle(){await reveal();const D=dealer.cards,dt=tot(D).t,dBust=to
   else if(t===dt){k="push";r=h.bet}
   else k="lose";
   ret+=r;out.push({h,k,r})});
- let insRet=0;if(insStake&&dBJ)insRet=insStake*3;ret+=insRet;
+ if(!res){let insRet=0;if(insStake&&dBJ)insRet=insStake*3;ret+=insRet}
  const profit=ret-staked,labels={win:"WIN",lose:"LOSE",push:"PUSH",bjk:"BLACKJACK",bust:"BUST"};
  out.forEach(o=>{badge(o.h,o.k,labels[o.k]);if(o.k==="bust")o.h.totEl.className="bj-tot bust"});
- if(ret>0)credit(ret);
+ if(res)window.__SRV.settle(res);else if(ret>0)credit(ret);
  record(profit>0,profit);
  // message + sound
  let m,c,s;const one=out.length===1?out[0].k:null;
@@ -3114,11 +3266,53 @@ async function settle(){await reveal();const D=dealer.cards,dt=tot(D).t,dBust=to
  if(insStake){m+=dBJ?" Insurance paid "+fmt(insStake*2)+".":" Insurance lost."}
  msg(m,c);snd(s);
  inRound=false;busy=false;phase="idle";upd()}
+// ---- server path (public site): the server owns the shoe, the hole card, every draw and the payout. The page only animates what it is told.
+const shoeS=n=>{$("bj-shoe-n").textContent=n};
+const HOLE={r:2,s:0};
+function syncHands(r){const L=r.hands||[];L.forEach((o,i)=>{const h=hands[i];if(!h)return;if(o.bet!==undefined&&o.bet!==h.bet){h.bet=o.bet;h.bv.textContent=fmt(o.bet)}if(o.done!==undefined){h.done=!!o.done;h.bust=!!o.bust;if(h.bust)h.totEl.className="bj-tot bust"}});if(r.staked!==undefined)staked=r.staked;if(r.shoe!==undefined)shoeS(r.shoe)}
+async function dealerTurnS(r){phase="dealer";busy=true;upd();await sleep(RM()?0:250);
+ dealer.cards[1]=r.dealer[1];await reveal();
+ for(let i=2;i<r.dealer.length;i++){await dealTo(dealer,true,r.dealer[i]);await sleep(RM()?0:200)}
+ await settle(r)}
+async function dealS(v){busy=true;inRound=true;phase="deal";++token;
+ E.dz.innerHTML="";E.pz.innerHTML="";hands=[];act=0;insStake=0;staked=v;window.__SRV.hold(v);snd("bet");upd();
+ let r;try{r=await window.__SRV.call("bj_deal",{p_bet:v})}catch(e){
+  if(/open Blackjack/i.test(e.message)){try{const q=await window.__SRV.call("bj_resume");if(q){await resumeS(q);return}}catch(_){}}
+  busy=false;inRound=false;phase="idle";window.__SRV.resync();ghost(E.dz);ghost(E.pz);upd();err(window.__SRV.err(e));return}
+ staked=r.staked;shoeS(r.shoe);
+ dealer=mkHand(E.dz,0,true);hands=[mkHand(E.pz,r.staked-(r.ins||0))];msg(r.reshuf?"New shoe shuffled. Dealing...":"Dealing...");upd();
+ const P=hands[0];await dealTo(P,true,r.p[0]);await dealTo(dealer,true,r.up);await dealTo(P,true,r.p[1]);
+ await dealTo(dealer,false,r.phase==="done"?r.dealer[1]:HOLE);
+ if(r.phase==="ins"){window.__SRV.settle(r);phase="ins";busy=false;$("bj-ins-cost").textContent=fmt(r.insCost);msg("Insurance?");upd();return}
+ if(r.phase==="done"){await reveal();await settle(r);return}
+ window.__SRV.settle(r);phase="play";busy=false;msg("Your move.");act=0;upd()}
+async function takeInsS(yes){if(phase!=="ins"||busy)return;busy=true;upd();
+ let r;try{r=await window.__SRV.call("bj_insure",{p_yes:!!yes})}catch(e){busy=false;window.__SRV.resync();upd();err(window.__SRV.err(e));return}
+ if(yes){insStake=r.ins;staked=r.staked;snd("bet")}else snd("click");
+ phase="deal";shoeS(r.shoe);
+ if(r.phase==="done"){dealer.cards[1]=r.dealer[1];await reveal();await settle(r);return}
+ window.__SRV.settle(r);phase="play";busy=false;msg("Your move.");act=0;upd()}
+async function actS(a){const h=hands[act];busy=true;upd();snd(a==="double"||a==="split"?"bet":"click");
+ let r;try{r=await window.__SRV.call("bj_act",{p_act:a})}catch(e){busy=false;window.__SRV.resync();upd();err(window.__SRV.err(e));return}
+ if(a==="split"){const h2=mkHand(E.pz,h.bet);const c2=h.cards.pop(),e2=h.els.pop();e2.remove();h2.cards.push(c2);h2.els.push(e2);h2.cardsEl.appendChild(e2);e2.style.marginLeft="0";
+  h.split=h2.split=true;hands.push(h2);fitHand(h);showTot(h);showTot(h2);upd();await sleep(RM()?0:200)}
+ if(a==="double"){h.doubled=true}
+ for(const ev of (r.events||[])){await dealTo(hands[ev.h],true,ev.c)}
+ syncHands(r);act=r.act;
+ if(r.phase==="done"){await sleep(RM()?0:150);await dealerTurnS(r);return}
+ window.__SRV.settle(r);phase="play";busy=false;upd();msg(hands.length>1?"Hand "+(act+1)+" of "+hands.length+".":"Your move.")}
+async function resumeS(q){busy=true;inRound=true;E.dz.innerHTML="";E.pz.innerHTML="";hands=[];dealer=mkHand(E.dz,0,true);
+ q.hands.forEach(o=>{const h=mkHand(E.pz,o.bet);h.split=!!o.split;hands.push(h)});upd();
+ for(let i=0;i<q.hands.length;i++)for(const c of q.hands[i].cards)await dealTo(hands[i],true,c);
+ await dealTo(dealer,true,q.up);await dealTo(dealer,false,HOLE);
+ syncHands(q);act=q.act;insStake=q.ins||0;staked=q.staked;window.__SRV.settle(q);
+ phase=q.phase==="ins"?"ins":"play";busy=false;if(phase==="ins")$("bj-ins-cost").textContent=fmt(q.insCost);msg(phase==="ins"?"Resumed your open hand. Insurance?":"Resumed your open hand. Your move.");upd()}
 E.deal.onclick=deal;E.hit.onclick=hitAct;E.stand.onclick=standAct;E.dbl.onclick=doubleAct;E.split.onclick=splitAct;E.ins.onclick=()=>takeIns(true);E.noins.onclick=()=>takeIns(false);
 addEventListener("keydown",e=>{const v=$("v-blackjack");if(!v||!v.classList.contains("on")||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target,tag=t&&t.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tag)||(t&&t.isContentEditable))return;if(!$("wal").hidden)return;
  const k=e.key.toLowerCase();if(k==="h")E.hit.click();else if(k==="s")E.stand.click();else if(k==="d")E.dbl.click();else if(k==="p")E.split.click();else if(k==="y"&&phase==="ins")E.ins.click();else if(k==="n"&&phase==="ins")E.noins.click()});
 const ghost=z=>{z.innerHTML='<div class="bj-ghost" aria-hidden="true"><i></i><i></i></div>'};ghost(E.dz);ghost(E.pz);
 newShoe();upd();
+setTimeout(()=>{if(window.__SRV)window.__SRV.ready.add("blackjack")},0);
 // ---- test hook: cards as "AS","10H","KD","2C"; dealt in order p1,d-up,p2,d-hole, then hits / dealer draws
 window.__bjTest={setShoe(a){forced=a.map(s=>{const m=String(s).toUpperCase().match(/^(A|K|Q|J|10|[2-9])([HDSC])$/);const r={A:1,J:11,Q:12,K:13}[m[1]]||+m[1];return{r,s:SL.indexOf(m[2])}})},state(){return{phase,inRound,busy,staked,hands:hands.map(h=>({cards:h.cards.map(cardName),bet:h.bet,total:tot(h.cards).t})),dealer:dealer&&dealer.cards.map(cardName),shoe:shoe.length}}};
 // ---- autobet adapter
@@ -3143,12 +3337,12 @@ const TIERS=[["common","Common",0],["uncommon","Uncommon",1],["rare","Rare",3],[
 const tierOf=m=>{let t=0;for(let i=0;i<TIERS.length;i++)if(m>=TIERS[i][2])t=i;return t};
 // items: [mult, weight, name, shape]
 const CASES=[
- {k:"starter",name:"Starter",price:10,a:["#94a3b8","#475569"],gem:"hex",it:[[.3,2800,"Dust Shard","shard"],[.5,2000,"Chalk Pebble","drop"],[.8,1500,"Quartz Chip","hex"],[1,1200,"Amber Drop","drop"],[1.3,900,"Jade Bead","oct"],[1.6,650,"Citrine Hex","hex"],[2,420,"Topaz Prism","tri"],[3,220,"Aqua Cut","kite"],[5,100,"Ruby Cut","kite"],[10,42,"Sapphire Orb","orb"],[25,12,"Star Opal","star"],[100,3,"Dawn Crown","crown"]]},
- {k:"neon",name:"Neon",price:50,a:["#22d3ee","#0e7490"],gem:"kite",it:[[.2,3127,"Static Spark","shard"],[.4,2300,"Glow Chip","hex"],[.7,1500,"Pulse Bead","orb"],[1,1000,"Cyan Shard","shard"],[1.5,800,"Lime Prism","tri"],[2,500,"Volt Hex","oct"],[3,300,"Magenta Cut","kite"],[5,150,"Arc Crystal","cluster"],[10,60,"Neon Orb","orb"],[25,20,"Photon Star","star"],[100,6,"Laser Crown","crown"],[250,1.5,"Spectrum Cluster","cluster"]]},
- {k:"royal",name:"Royal",price:250,a:["#a78bfa","#5b21b6"],gem:"crown",it:[[.2,3695,"Copper Chip","hex"],[.3,2000,"Velvet Shard","shard"],[.5,1500,"Pearl Bead","orb"],[.8,1000,"Silver Hex","oct"],[1.5,600,"Garnet Cut","kite"],[2.5,380,"Amethyst Prism","tri"],[4,240,"Onyx Gem","oct"],[8,120,"Regal Kite","kite"],[20,45,"Duke Crystal","cluster"],[50,14,"Queen Star","star"],[150,4,"Royal Orb","orb"],[500,1,"Emperor Crown","crown"]]},
- {k:"mythic",name:"Mythic",price:1000,a:["#fb7185","#9f1239"],gem:"drop",it:[[.1,5678,"Ash Shard","shard"],[.3,2200,"Rune Chip","hex"],[.5,1500,"Ember Bead","orb"],[1,900,"Frost Hex","hex"],[2,550,"Storm Prism","tri"],[3,380,"Moon Cut","kite"],[6,200,"Dragon Scale","drop"],[12,100,"Phoenix Orb","orb"],[30,35,"Titan Crystal","cluster"],[100,10,"Oracle Star","star"],[300,3,"Abyss Orb","orb"],[1000,.8,"Mythic Crown","crown"]]},
- {k:"cosmic",name:"Cosmic",price:5000,a:["#818cf8","#3730a3"],gem:"star",it:[[.1,7431,"Meteor Dust","shard"],[.25,2200,"Comet Chip","hex"],[.5,1400,"Lunar Bead","orb"],[1,900,"Nova Hex","oct"],[2,520,"Pulsar Prism","tri"],[4,300,"Nebula Cut","kite"],[8,150,"Quasar Drop","drop"],[20,70,"Aurora Crystal","cluster"],[50,26,"Galaxy Orb","orb"],[200,8,"Supernova Star","star"],[500,2.5,"Event Horizon","orb"],[1000,.8,"Singularity Crown","crown"]]},
- {k:"legend",name:"SlashBal Legend",price:20000,a:["#fbbf24","#b45309"],gem:"cluster",it:[[.1,6001,"Spark Dust","shard"],[.25,2200,"Trial Chip","hex"],[.5,1400,"Bronze Hex","oct"],[1,800,"Silver Prism","tri"],[2,450,"Gold Cut","kite"],[5,220,"Platinum Gem","oct"],[10,100,"Gemstack Drop","drop"],[30,40,"Gemstack Cluster","cluster"],[100,14,"Gemstack Star","star"],[300,4,"Gemstack Orb","orb"],[1000,1.5,"Gemstack Crown","crown"]]}
+ {k:"starter",name:"Starter",price:10,a:["#94a3b8","#475569"],gem:"hex",it:[[.3,2977.46,"Dust Shard","shard"],[.5,2000,"Chalk Pebble","drop"],[.8,1500,"Quartz Chip","hex"],[1,1200,"Amber Drop","drop"],[1.3,900,"Jade Bead","oct"],[1.6,650,"Citrine Hex","hex"],[2,420,"Topaz Prism","tri"],[3,220,"Aqua Cut","kite"],[5,100,"Ruby Cut","kite"],[10,42,"Sapphire Orb","orb"],[25,12,"Star Opal","star"],[100,3,"Dawn Crown","crown"]]},
+ {k:"neon",name:"Neon",price:50,a:["#22d3ee","#0e7490"],gem:"kite",it:[[.2,3452.5,"Static Spark","shard"],[.4,2300,"Glow Chip","hex"],[.7,1500,"Pulse Bead","orb"],[1,1000,"Cyan Shard","shard"],[1.5,800,"Lime Prism","tri"],[2,500,"Volt Hex","oct"],[3,300,"Magenta Cut","kite"],[5,150,"Arc Crystal","cluster"],[10,60,"Neon Orb","orb"],[25,20,"Photon Star","star"],[100,6,"Laser Crown","crown"],[250,1.5,"Spectrum Cluster","cluster"]]},
+ {k:"royal",name:"Royal",price:250,a:["#a78bfa","#5b21b6"],gem:"crown",it:[[.2,4014.93,"Copper Chip","hex"],[.3,2000,"Velvet Shard","shard"],[.5,1500,"Pearl Bead","orb"],[.8,1000,"Silver Hex","oct"],[1.5,600,"Garnet Cut","kite"],[2.5,380,"Amethyst Prism","tri"],[4,240,"Onyx Gem","oct"],[8,120,"Regal Kite","kite"],[20,45,"Duke Crystal","cluster"],[50,14,"Queen Star","star"],[150,4,"Royal Orb","orb"],[500,1,"Emperor Crown","crown"]]},
+ {k:"mythic",name:"Mythic",price:1000,a:["#fb7185","#9f1239"],gem:"drop",it:[[.1,6017.81,"Ash Shard","shard"],[.3,2200,"Rune Chip","hex"],[.5,1500,"Ember Bead","orb"],[1,900,"Frost Hex","hex"],[2,550,"Storm Prism","tri"],[3,380,"Moon Cut","kite"],[6,200,"Dragon Scale","drop"],[12,100,"Phoenix Orb","orb"],[30,35,"Titan Crystal","cluster"],[100,10,"Oracle Star","star"],[300,3,"Abyss Orb","orb"],[1000,.8,"Mythic Crown","crown"]]},
+ {k:"cosmic",name:"Cosmic",price:5000,a:["#818cf8","#3730a3"],gem:"star",it:[[.1,7813.61,"Meteor Dust","shard"],[.25,2200,"Comet Chip","hex"],[.5,1400,"Lunar Bead","orb"],[1,900,"Nova Hex","oct"],[2,520,"Pulsar Prism","tri"],[4,300,"Nebula Cut","kite"],[8,150,"Quasar Drop","drop"],[20,70,"Aurora Crystal","cluster"],[50,26,"Galaxy Orb","orb"],[200,8,"Supernova Star","star"],[500,2.5,"Event Horizon","orb"],[1000,.8,"Singularity Crown","crown"]]},
+ {k:"legend",name:"SlashBal Legend",price:20000,a:["#fbbf24","#b45309"],gem:"cluster",it:[[.1,6331.74,"Spark Dust","shard"],[.25,2200,"Trial Chip","hex"],[.5,1400,"Bronze Hex","oct"],[1,800,"Silver Prism","tri"],[2,450,"Gold Cut","kite"],[5,220,"Platinum Gem","oct"],[10,100,"Gemstack Drop","drop"],[30,40,"Gemstack Cluster","cluster"],[100,14,"Gemstack Star","star"],[300,4,"Gemstack Orb","orb"],[1000,1.5,"Gemstack Crown","crown"]]}
 ];
 CASES.forEach(c=>{c.items=c.it.map(([m,w,n,s])=>({m,w,n,s,t:tierOf(m)}));c.W=c.items.reduce((a,i)=>a+i.w,0);c.rtp=c.items.reduce((a,i)=>a+i.m*i.w,0)/c.W;{const f=.95/c.rtp;c.items.forEach(i=>{i.m=Math.round(i.m*f*100)/100;i.t=tierOf(i.m)});c.rtp=c.items.reduce((a,i)=>a+i.m*i.w,0)/c.W}c.top=c.items.slice().sort((a,b)=>b.m-a.m).slice(0,3)});
 window.__csCases=CASES;
@@ -3229,21 +3423,23 @@ function revealSound(t,m,multi){snd(()=>{
 
 // ---------- spin ----------
 function bez(t){return 1-Math.pow(1-t,3.7)}
-function start(){
- if(busy)return;const n=getN(),v=getBet("cs-bet","cs-msg");if(!v)return;
+function start(pre){
+ if(busy&&!pre)return;let n=pre?pre.n:getN(),v=pre?pre.v:getBet("cs-bet","cs-msg");if(!v)return;
+ if(!pre){if(window.__SRV)v=Math.floor(v*100)/100;if(!(v>=1)){sfx.error();say("cs-msg","Enter a bet like 50, 5k or 1.2m, up to your balance.","lose");return}
  if(!rig.inf&&v*n>balance){sfx.error();say("cs-msg","Not enough balance for "+n+" case"+(n>1?"s":"")+" ("+fmt(v*n)+").","lose");return}
+ if(window.__SRV){startSrv(n,v);return}}
  const fast=el.fast.checked,mo=MOTION();
- debit(v*n);sfx.bet();lock(true);
- const c=cur,drops=[],reels=[];
+ if(!pre)debit(v*n);sfx.bet();lock(true);
+ const c=pre?pre.c:cur,drops=[],reels=[];
  el.reels.dataset.n=n;
  const WIN=fast?24:54,LEN=WIN+9;let html="";
- for(let r=0;r<n;r++){const w=roll(c);drops.push(w);let s="";for(let i=0;i<LEN;i++)s+=card(i===WIN?w:pickWeighted(c.items,c.W));html+=reelHtml(s)}
+ for(let r=0;r<n;r++){const w=pre?c.items[pre.res.items[r]]:roll(c);drops.push(w);let s="";for(let i=0;i<LEN;i++)s+=card(i===WIN?w:pickWeighted(c.items,c.W));html+=reelHtml(s)}
  el.reels.innerHTML=html;try{const rc=el.reels.getBoundingClientRect();if(rc.top<80||rc.bottom>innerHeight-70)el.reels.scrollIntoView({block:"center",behavior:mo?"smooth":"auto"})}catch(_){}
  say("cs-msg",n>1?"Opening "+n+" cases…":"Opening "+c.name+" case…");
  const nodes=[...el.reels.querySelectorAll(".cs-reel")];
  const vp0=nodes[0].firstChild,vw=vp0.clientWidth,c0=vp0.firstChild.children[0],c1=vp0.firstChild.children[1],cw=c0.offsetWidth,pitch=c1.offsetLeft-c0.offsetLeft;
  const t0=performance.now()+30;
- spin={c,v,n,vw,pitch,cw,total:0,left:n,reels:reels,mo,fast};
+ spin={c,v,n,vw,pitch,cw,total:0,left:n,reels:reels,mo,fast,res:pre?pre.res:null};
  nodes.forEach((nd,i)=>{const st=nd.firstChild.firstChild,j=(Math.random()-.5)*pitch*.4,x1=vw/2-(WIN*pitch+cw/2+j),x0=vw/2-(2*pitch+cw/2);
   const R={nd,st,drop:drops[i],x0,x1,i,dur:mo?(fast?900:4500):0,t0:t0+i*(fast?110:380),idx:-1,done:false,WIN};
   reels.push(R);st.style.transform=`translate3d(${mo?x0:x1}px,0,0)`;
@@ -3257,8 +3453,8 @@ function loop(now){let any=false;const s=spin;if(!s)return;
  if(any)raf=requestAnimationFrame(loop)}
 function land(R){if(R.done)return;R.done=true;const s=spin;if(!s)return;
  R.st.style.transform=`translate3d(${R.x1}px,0,0)`;
- const d=R.drop,pay=r2(s.v*d.m);
- if(pay>0)credit(pay);s.total=r2(s.total+pay);
+ const d=R.drop,pay=s.res?+s.res.pays[R.i]:r2(s.v*d.m);
+ if(!s.res&&pay>0)credit(pay);s.total=r2(s.total+pay);
  const vp=R.nd.firstChild,w=R.st.children[R.WIN];
  if(w){w.classList.add("win");w.setAttribute("aria-label","Won "+d.n+", "+fx(d.m));R.st.classList.add("done")}
  vp.dataset.t=d.t;vp.classList.add("landed");
@@ -3277,9 +3473,15 @@ function finish(){const s=spin;spin=null;cancelAnimationFrame(raf);
  if(s.n===1){const d=rs[0];say("cs-msg",win?d.n+" "+fx(d.m)+" — you won "+fmt(s.total)+" (+"+fmt(profit)+").":profit===0?d.n+" "+fx(d.m)+" — bet returned.":d.n+" "+fx(d.m)+" — returned "+fmt(s.total)+" of "+fmt(cost)+".",win?"win":profit<0?"lose":"")}
  else say("cs-msg","Opened "+s.n+" cases: payout "+fmt(s.total)+(win?" (+"+fmt(profit)+")":profit===0?" (even)":" ("+"−"+fmt(-profit)+")"),win?"win":profit<0?"lose":"");
  if(s.n>1&&win&&Math.max(...rs.map(d=>d.t))<4)snd(()=>sfx.win());
+ if(s.res)window.__SRV.settle(s.res);
  record(win,profit);
  lock(false)}
-el.open.onclick=start;
+// public site: the server rolls the cases, then the reels animate to what it decided
+async function startSrv(n,v){const S=window.__SRV,c=cur;S.hold(v*n);lock(true);say("cs-msg",n>1?"Opening "+n+" cases…":"Opening "+c.name+" case…");
+ let res;try{res=await S.call("play_cases",{p_bet:v,p_case:c.k,p_n:n})}catch(e){say("cs-msg",S.err(e),"lose");S.resync();lock(false);return}
+ start({n,v,c,res})}
+(window.__SRV?window.__SRV.ready.add("cases"):(window.__srvQ=window.__srvQ||[]).push("cases"));
+el.open.onclick=()=>start();
 // ---------- init ----------
 renderContents();renderHist();idle();updTotal();
 addEventListener("resize",()=>{if(!busy&&view.classList.contains("on"))idle()});
@@ -3298,7 +3500,7 @@ R.high.l="33.3% hit per hop";
 const COL=["#fb7185","#38bdf8","#fbbf24","#a78bfa","#34d399","#fb923c","#f472b6","#e2e8f0","#22d3ee"];
 const RM=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 const HOP=RM?140:360;
-let risk="medium",on=false,busy=false,settle=false,dead=false,bet=0,k=0,tok=0,timers=[],laneW=84;
+let risk="medium",on=false,busy=false,settle=false,dead=false,bet=0,k=0,tok=0,timers=[],laneW=84,rid=null;
 const mult=(r,i)=>Math.floor(.95*Math.pow(R[r].d/R[r].n,i)*100+1e-9)/100;
 const mAt=i=>mult(risk,i);
 const N=()=>R[risk].L;
@@ -3341,21 +3543,32 @@ function dust(i){const[x,y]=footXY(i);fx("cr-dust",5,x,y+2,(s,j)=>{const a=j%2?1
 function puff(i){const[x,y]=footXY(i);fx("cr-ft",12,x,y-24,(s,j)=>{const a=rr(0,6.283),d=rr(30,80);s.style.setProperty("--dx",Math.cos(a)*d+"px");s.style.setProperty("--dy",Math.sin(a)*d-20+"px");s.style.setProperty("--rt",rr(-300,300)+"deg");s.style.setProperty("--fc",["#ffe58a","#fbbf24","#fffdf2","#fb7185"][j%4])})}
 function reset(){const hp=E("cr-hp");hp.className="cr-hp";E("cr-scene").classList.remove("shake","flash");
   document.querySelectorAll("#cr-track .cr-kill").forEach(e=>e.remove())}
-function start(){if(on||settle)return;const v=getBet("cr-bet","cr-msg");if(!v)return;
-  clearT();bet=v;debit(v);snd(()=>sfx.bet());on=true;busy=false;dead=false;k=0;
+async function start(){if(on||settle)return;const v=getBet("cr-bet","cr-msg");if(!v)return;
+  clearT();bet=v;
+  if(window.__SRV){const S=window.__SRV;settle=true;S.hold(v);snd(()=>sfx.bet());upd();
+    try{const r=await S.call("crossing_start",{p_bet:v,p_risk:risk});S.settle(r);rid=r.round_id;bet=+r.bet||v}
+    catch(e){settle=false;say("cr-msg",S.err(e),"lose");S.resync();upd();return}
+    settle=false}
+  else{debit(v);snd(()=>sfx.bet())}
+  on=true;busy=false;dead=false;k=0;
   build();reset();const hp=E("cr-hp");hp.classList.add("back");later(()=>hp.classList.remove("back"),400);
   say("cr-msg","Hop to the next lane, or cash out.");marks();upd()}
-function hop(){if(!on||busy)return;
-  const c=R[risk],p=c.n/c.d;let safe=Math.random()<p;if(!safe&&hit("crossing"))safe=true;
-  busy=true;const t=k+1,hp=E("cr-hp"),lane=document.querySelector(`#cr-track .cr-lane[data-i="${t}"]`);
+let hopRes=null;
+async function hop(){if(!on||busy)return;
+  const c=R[risk],p=c.n/c.d;let safe;hopRes=null;
+  if(window.__SRV){const S=window.__SRV;busy=true;upd();
+    try{hopRes=await S.call("crossing_hop",{p_round:rid});safe=hopRes.safe}
+    catch(e){say("cr-msg",S.err(e),"lose");S.resync();busy=false;upd();return}}
+  else{safe=Math.random()<p;if(!safe&&hit("crossing"))safe=true}
+  const res=hopRes;busy=true;const t=k+1,hp=E("cr-hp"),lane=document.querySelector(`#cr-track .cr-lane[data-i="${t}"]`);
   if(lane)lane.classList.add("fade");
   hp.classList.remove("air");void hp.offsetWidth;hp.classList.add("air");place(t);
   snd(()=>sfx.towersStep(t));
   if(safe){k=t;marks();upd();
     later(()=>{hp.classList.remove("air");dust(t);busy=false;
-      if(k>=N()){win(true)}else{say("cr-msg","Safe. "+mAt(k).toFixed(2)+"× so far.","win");upd()}},HOP);
+      if(k>=N()){win(true,res)}else{say("cr-msg","Safe. "+mAt(k).toFixed(2)+"× so far.","win");upd()}},HOP);
   }else{
-    on=false;dead=true;settle=true;record(false,-bet);if(lane)lane.classList.add("hit");marks();upd();
+    on=false;dead=true;settle=true;if(res)window.__SRV.settle(res);record(false,-bet);if(lane)lane.classList.add("hit");marks();upd();
     const kc=document.createElement("span");kc.className="cr-kill";kc.style.setProperty("--c",COL[Math.floor(Math.random()*COL.length)]);
     kc.style.left=(t*laneW+laneW/2)+"px";kc.style.marginLeft="-17px";kc.innerHTML='<svg viewBox="0 0 36 64" aria-hidden="true"><use href="#cr-car"/></svg>';
     E("cr-track").appendChild(kc);kc.style.left=(t*laneW+laneW/2)+"px";
@@ -3365,18 +3578,22 @@ function hop(){if(!on||busy)return;
     later(()=>{say("cr-msg","Hit by a car at lane "+t+". You lost "+fmt(bet)+".","lose");busy=false;settle=false;upd()},RM?HOP+300:HOP+800);
     later(()=>{kc.remove()},HOP+800)}
 }
-function win(auto){const w=bet*mAt(k),hp=E("cr-hp");credit(w);on=false;busy=false;settle=true;snd(()=>sfx.bigWin());record(true,w-bet);
+function win(auto,res){const w=res?+res.payout:bet*mAt(k),hp=E("cr-hp");if(res)window.__SRV.settle(res);else credit(w);on=false;busy=false;settle=true;snd(()=>sfx.bigWin());record(true,w-bet);
   E("cr-hudm").classList.add("win");hp.classList.add("cheer");marks();
   if(auto)later(()=>{place(N()+1)},300);
   say("cr-msg",(auto?"Crossed all "+N()+" lanes! ":"Cashed out ")+fmt(w)+" at "+mAt(k).toFixed(2)+"×.","win");upd();
   later(()=>{hp.classList.remove("cheer");settle=false;upd()},auto?900:500)}
-function cash(){if(!on||busy||k<1)return;snd(()=>sfx.cash());win(false)}
+async function cash(){if(!on||busy||k<1)return;snd(()=>sfx.cash());
+  if(window.__SRV){const S=window.__SRV;busy=true;upd();let r;
+    try{r=await S.call("crossing_cash",{p_round:rid})}catch(e){say("cr-msg",S.err(e),"lose");S.resync();busy=false;upd();return}
+    win(false,r);return}
+  win(false)}
 document.querySelectorAll("#cr-risk button").forEach(b=>b.onclick=()=>{if(on||settle||b.dataset.r===risk&&0)return;risk=b.dataset.r;
   document.querySelectorAll("#cr-risk button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});
   clearT();k=0;dead=false;E("cr-hudm").className="cr-hm";build();reset();marks();upd()});
 E("cr-start").onclick=()=>{E("cr-hudm").className="cr-hm";start()};E("cr-go").onclick=hop;E("cr-cash").onclick=cash;
 addEventListener("resize",()=>{const l=document.querySelector("#cr-track .cr-lane");if(l&&l.offsetWidth){laneW=l.offsetWidth;place(on||k?k:0,true);}});
-window.__crossing={mult,R};
+window.__crossing={mult,R};(window.__srvGames=window.__srvGames||new Set()).add("crossing");if(window.__SRV)window.__SRV.ready.add("crossing");
 build();upd();
 // autobet adapter
 window.__autoAdapters=window.__autoAdapters||{};
@@ -3429,8 +3646,8 @@ const G={
   extra:`<div class="au-gh"><span>Tiles to reveal: <b class="au-cnt">0</b></span><button type="button" class="au-clr">Clear</button></div><div class="au-grid" role="group" aria-label="Tiles to reveal">${Array.from({length:25},(_,i)=>`<button type="button" data-i="${i}" aria-pressed="false" aria-label="Tile ${i+1}">${i+1}</button>`).join("")}</div><p class="au-note">Each round reveals these tiles in order, then cashes out. No tiles selected picks 3 at random.</p>`,
   init(pn){const cnt=$q(pn,".au-cnt"),btns=[...pn.querySelectorAll(".au-grid button")];const upd=()=>cnt.textContent=btns.filter(b=>b.classList.contains("on")).length;btns.forEach(b=>b.onclick=()=>{b.classList.toggle("on");b.setAttribute("aria-pressed",b.classList.contains("on"));upd()});$q(pn,".au-clr").onclick=()=>{btns.forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")});upd()}},
   async go(pn,st){let picks=[...pn.querySelectorAll(".au-grid button.on")].map(b=>+b.dataset.i);if(!picks.length){const s=new Set();while(s.size<3)s.add(rndI(25));picks=[...s]}
-   $("m-start").click();await sleep(120);
-   for(const i of picks){if(st.stop)break;if($("m-start").disabled===false)return;const c=document.querySelector(`#board .cell[data-i="${i}"]`);if(!c||c.disabled)continue;c.click();await sleep(st.gap);if($("m-start").disabled===false)return}
+   $("m-start").click();await sleep(120);if(window.__SRV){const t0=Date.now();while(Date.now()-t0<6000&&!document.querySelector("#board .cell:not(:disabled)")&&$("m-start").disabled)await sleep(40)}
+   for(const i of picks){if(st.stop)break;if($("m-start").disabled===false)return;const c=document.querySelector(`#board .cell[data-i="${i}"]`);if(window.__SRV&&c&&c.disabled){const t1=Date.now();while(Date.now()-t1<6000&&c.disabled&&$("m-start").disabled&&!c.classList.contains("gem"))await sleep(40)}if(!c||c.disabled)continue;c.click();await sleep(st.gap);if(window.__SRV){const t2=Date.now();while(Date.now()-t2<6000&&!c.classList.contains("gem")&&!c.classList.contains("mine")&&$("m-start").disabled)await sleep(30)}if($("m-start").disabled===false)return}
    if($("m-start").disabled&&en($("m-cash")))$("m-cash").click()}},
  crash:{view:"v-crash",bet:"c-bet",hide:["#c-start","#c-cash"],
   extra:`<p class="au-note">Uses the Auto cash out multiplier above. If it is 0, 2.00× is used.</p>`,
@@ -3454,8 +3671,8 @@ const G={
    if(en($("h-cash")))$("h-cash").click()}},
  towers:{view:"v-towers",bet:"t-bet",hide:["#t-start","#t-cash"],
   extra:`<div class="field"><label for="au-tr">Rows to climb (1-8)</label><div class="bet"><input id="au-tr" value="3" inputmode="numeric"></div></div><p class="au-note">Picks a random tile each row, then cashes out. Uses the difficulty above.</p>`,
-  async go(pn,st){const n=Math.max(1,Math.min(8,Math.floor(+$("au-tr").value)||3));$("t-start").click();await sleep(150);
-   for(let i=0;i<n;i++){if(i>0&&st.stop)break;const ts=[...document.querySelectorAll("#t-tower .tw-row.cur .tw-t:not(:disabled)")];if(!ts.length)return;ts[rndI(ts.length)].click();await sleep(st.gap);if(!$("t-start").disabled)return}
+  async go(pn,st){const n=Math.max(1,Math.min(8,Math.floor(+$("au-tr").value)||3));$("t-start").click();await sleep(150);const tw8=async f=>{const t0=Date.now();while(Date.now()-t0<6000&&!f())await sleep(30)},curOk=()=>document.querySelector("#t-tower .tw-row.cur .tw-t:not(:disabled)");if(window.__SRV)await tw8(curOk);
+   for(let i=0;i<n;i++){if(i>0&&st.stop)break;if(window.__SRV&&i>0)await tw8(()=>curOk()||!$("t-start").disabled);const ts=[...document.querySelectorAll("#t-tower .tw-row.cur .tw-t:not(:disabled)")];if(!ts.length)return;const g0=document.querySelectorAll("#t-tower .tw-t.gem").length;ts[rndI(ts.length)].click();await sleep(st.gap);if(window.__SRV)await tw8(()=>document.querySelectorAll("#t-tower .tw-t.gem").length>g0||!$("t-start").disabled);if(!$("t-start").disabled)return}
    if(en($("t-cash")))$("t-cash").click()}}
 };
 
@@ -4358,7 +4575,8 @@ function applyState(s){
   try{$("s-r").textContent=st.r;$("s-w").textContent=st.w;$("s-p").textContent=(st.p<0?"−":"")+fmt(Math.abs(st.p));$("s-s").textContent=st.best}catch(_){}
   setBal()}
 let lastJ="",pendingBlob=null,flushT=0,flushing=false,tok="",shownErr=false;
-const payload=b=>({balance:Math.max(0,+b.balance||0),wag:Math.max(0,+b.wag||0),stats:{init:1,st:b.st,txs:JSON.parse(JSON.stringify(b.txs||[]))}});
+// balance and wagered total are owned by the server now; the page only saves its own stats
+const payload=b=>({stats:{init:1,st:b.st,txs:JSON.parse(JSON.stringify(b.txs||[]))}});
 window.__acctSave=blob=>{
   if(!me||!loaded)return;
   try{localStorage.setItem("gsp:"+me.id,JSON.stringify(mod?Object.assign({},blob,{rig}):blob))}catch(_){}
@@ -4384,8 +4602,9 @@ function setName(u){window.__acctName=u;window.__nm=u;const w=document.querySele
 async function claim(){
   try{const r=await sb.rpc("claim_inbox");if(r.error||!r.data)return;const d=r.data,a=+d.amt||0,had=d.set_to!==null&&d.set_to!==undefined;
     if(!a&&!had)return;
-    if(had)balance=Math.max(0,+d.set_to);
-    if(a)balance=Math.max(0,balance+a);
+    if(d.bal!==undefined&&d.bal!==null)balance=Math.max(0,+d.bal);
+    else{if(had)balance=Math.max(0,+d.set_to);
+    if(a)balance=Math.max(0,balance+a)}
     setBal();try{save()}catch(_){}
     if(had)sysLocal((d.by||"A moderator")+" set your balance to "+fmt(balance)+".");
     else if(a>0){try{sfx.cash()}catch(_){}sysLocal("You received "+fmt(a)+" coins from "+(d.by||"a moderator")+".")}
@@ -4403,7 +4622,7 @@ async function enter(user){
     if(!r.data)throw "Your account has no profile yet. Run upgrade_profile_fix.sql in Supabase, then log in again.";
     const p=r.data;if(p.banned){await bannedOut(p.ban_reason);return}me={id:user.id,u:p.username};setName(p.username);setMod(p.is_mod);
     let loc=null;try{loc=JSON.parse(localStorage.getItem("gsp:"+me.id)||"null")}catch(_){}
-    const s=p.stats&&p.stats.init?{balance:p.balance,wag:p.wag,st:p.stats.st,txs:p.stats.txs,rig:mod&&loc?loc.rig:null}:(keyOf(p.username)==="voxais"?LEG:DEF());
+    const s=p.stats&&p.stats.init?{balance:p.balance,wag:p.wag,st:p.stats.st,txs:p.stats.txs,rig:mod&&loc?loc.rig:null}:Object.assign(DEF(),{balance:p.balance,wag:p.wag});
     applyState(s);loaded=true;try{save()}catch(_){}try{profile()}catch(_){}
     await claim();
     startChat();startPresence();startProfileWatch();startRain();
@@ -4562,6 +4781,257 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#se
 
 // ---------- rig panel: fake chat switch ----------
 (()=>{const c=$$a("fk-sw");if(!c)return;c.checked=fakeOn;c.onchange=()=>{fakeOn=c.checked;try{localStorage.setItem("fakeChat",fakeOn?"1":"0")}catch(_){}}})();
+// ---------- SERVER LAYER (fragment: build.py injects this into the accounts closure, just before boot()) ----------
+// Games never decide money outcomes on the public site. They call SRV.call("<sql function>", args), animate what the server says,
+// and sync the balance from the response. See mods/FAIR_CONTRACT.md.
+const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
+let rigSent="",rigBusy=null;
+async function pushRig(){
+  if(!mod||!sb||!loaded)return;
+  const o={};RIGKEYS.forEach(k=>{if(rig[k]!==undefined)o[k]=typeof rig[k]==="number"?+rig[k]:!!rig[k]});
+  const j=JSON.stringify(o);if(j===rigSent)return;
+  if(rigBusy)return rigBusy;
+  rigBusy=(async()=>{try{const r=await rpcR("mod_set_rig",{p:o});if(!r.error)rigSent=j}catch(_){}rigBusy=null})();
+  return rigBusy}
+setInterval(()=>{if(!document.hidden)pushRig()},1500);
+const cleanErr=m=>String(m||"Something went wrong.").replace(/^.*?(Not enough coins|Enter a valid bet|Not allowed|Not signed in|Finish your open game)/,"$1");
+const SRV={
+  on:true,
+  ready:new Set(),                       // each game module adds its key once it is wired to the server
+  async call(fn,args){
+    await pushRig();
+    const r=await rpcR(fn,args||{});
+    if(r.error){const m=r.error.message||"";
+      if(/could not find the function|schema cache/i.test(m))throw new Error("This game needs the newest SQL (run upgrade_fair.sql in Supabase).");
+      if(authBad(r.error))throw new Error("Your session expired. Refresh the page and log in again.");
+      throw new Error(cleanErr(m))}
+    return r.data},
+  hold(v){if(!rig.inf){balance=Math.max(0,balance-v)}setBal()},   // show the bet leaving the balance right away (visual only)
+  settle(res){if(!res)return;if(res.bal!=null&&Number.isFinite(+res.bal))balance=+res.bal;if(res.wag!=null&&Number.isFinite(+res.wag))wag=+res.wag;setBal()},
+  async resync(){try{const d=await SRV.call("me_bal");if(d){balance=+d.bal;wag=+d.wag;setBal()}}catch(_){}},
+  err(e){return String((e&&e.message)||e||"Something went wrong.")}
+};
+window.__SRV=SRV;SRV.ready.add("crash");try{(window.__srvGames||new Set()).forEach(g=>SRV.ready.add(g));(window.__srvQ||[]).forEach(g=>SRV.ready.add(g))}catch(_){}
+// ---------- provably fair helpers (used by the Fairness panel and by each game's verifier) ----------
+const FAIR={V:{},reg(g,f){FAIR.V[g]=f},
+  _key:{},async _k(ss){return FAIR._key[ss]||(FAIR._key[ss]=await crypto.subtle.importKey("raw",new TextEncoder().encode(ss),{name:"HMAC",hash:"SHA-256"},false,["sign"]))},
+  async hex(ss,msg){const s=await crypto.subtle.sign("HMAC",await FAIR._k(ss),new TextEncoder().encode(msg));return[...new Uint8Array(s)].map(b=>b.toString(16).padStart(2,"0")).join("")},
+  // k-th float of bet (clientSeed, nonce) under server seed ss. Identical to SQL public._ff.
+  async f(ss,cs,n,k){const h=await FAIR.hex(ss,cs+":"+n+":"+k);return parseInt(h.slice(0,13),16)/4503599627370496},
+  // F object handed to game verifiers: F.f(k) -> Promise<float>, F.fl(count) -> Promise<float[]>
+  ctx(ss,cs,n){const F={f:k=>FAIR.f(ss,cs,n,k),async fl(c){const a=[];for(let i=0;i<c;i++)a.push(await FAIR.f(ss,cs,n,i));return a}};return F},
+  async sha(t){const s=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(s)].map(b=>b.toString(16).padStart(2,"0")).join("")}};
+window.__FAIR=FAIR;
+
+// ---------- Fairness panel, Leaderboards, big-win chat cards (site only; fragment injected into the accounts closure) ----------
+try{(()=>{
+const $f=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const money=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}};
+const T0=Date.now();
+const GAMES={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing"};
+const gname=g=>GAMES[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
+const mult=m=>{m=+m||0;return (m>=1e5?Math.round(m).toLocaleString("en-US"):m.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}))+"×"};
+const short=h=>h&&h.length>22?h.slice(0,10)+"…"+h.slice(-8):(h||"");
+const ago=ms=>{const s=Math.max(0,Math.round((Date.now()-ms)/1000));if(s<60)return s+"s ago";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return Math.floor(s/86400)+"d ago"};
+const IC={
+  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5.500a1 1 0 0 0-1 1c0 2.200 1.500 3.800 3.600 4M16 6h2.500a1 1 0 0 1 1 1c0 2.200-1.500 3.800-3.600 4"/><path d="M12 13v3.500M8.500 20h7M9.500 20v-1.700a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V20"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 7.700-7.500 9.500C7.500 19.200 4.500 16 4.500 11.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>',
+  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 5.700"/><path d="M20 4v7h-7"/></svg>'};
+
+/* ---------------- styles ---------------- */
+const css=document.createElement("style");css.textContent=`
+.fx-box{width:min(620px,100%)!important}
+.fx-box .mh h2{display:flex;align-items:center;gap:10px}
+.fx-ico{display:inline-grid;place-items:center;width:30px;height:30px;padding:5px;border-radius:9px;color:#241800;background:linear-gradient(135deg,#fde68a,#f59e0b)}
+.fx-ico.sh{color:#052e2b;background:linear-gradient(135deg,#5eead4,#22d3ee)}
+.fx-ico svg{width:100%;height:100%}
+.fx-chip svg{width:18px;height:18px;flex:none}
+.fx-tabs{display:flex;gap:4px;overflow-x:auto;padding:4px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;scrollbar-width:none}
+.fx-tabs::-webkit-scrollbar{display:none}
+.fx-tabs button{flex:1 0 auto;padding:9px 12px;border:0;background:none;color:var(--mute);font-weight:700;font-size:13px;border-radius:10px;white-space:nowrap;min-height:40px}
+.fx-tabs button[aria-selected=true]{background:linear-gradient(135deg,#6d3fe0,#4326a0);color:#fff;box-shadow:0 4px 14px rgba(76,29,149,.4)}
+.fx-tabs.per button[aria-selected=true]{background:var(--surface-2,var(--raise));box-shadow:none;color:var(--ink);outline:1px solid var(--violet-soft)}
+.fx-list{display:grid;gap:7px;margin:0;padding:0;list-style:none;min-width:0}
+.fx-row{display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.035);min-width:0}
+.fx-row.me{border-color:rgba(251,191,36,.6);background:linear-gradient(90deg,rgba(251,191,36,.14),rgba(255,255,255,.03))}
+.fx-rk{flex:none;width:30px;height:30px;display:grid;place-items:center;font-family:"Russo One",system-ui,sans-serif;font-size:13px;color:var(--mute);border-radius:9px;background:rgba(255,255,255,.06)}
+.fx-row.r1 .fx-rk{color:#241800;background:linear-gradient(135deg,#fde68a,#f59e0b)}
+.fx-row.r2 .fx-rk{color:#1b2330;background:linear-gradient(135deg,#f1f5f9,#94a3b8)}
+.fx-row.r3 .fx-rk{color:#2a1500;background:linear-gradient(135deg,#fdba74,#b45309)}
+.fx-who{flex:1;min-width:0;display:grid;line-height:1.2}
+.fx-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-who small{color:var(--mute);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-val{flex:none;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold,#fbbf24);text-align:right}
+.fx-row.r1 .fx-val{font-size:16px}
+.fx-st{padding:26px 10px;text-align:center;color:var(--mute)}
+.fx-st.bad{color:#fda4af}
+.fx-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;color:var(--mute);font-size:12px}
+.fx-foot button,.fx-link{background:none;border:0;color:var(--violet-soft);font-weight:700;display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:0 4px;font-size:13px}
+.fx-foot svg{width:15px;height:15px}
+.fx-sec{margin:0 0 14px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2,var(--surface));min-width:0}
+.fx-sec h3{margin:0 0 9px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.fx-kv{display:grid;gap:3px;margin-bottom:10px;min-width:0}
+.fx-kv>span{font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.fx-code{display:flex;gap:8px;align-items:center;min-width:0}
+.fx-code code{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-all;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;padding:8px 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.fx-cp{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:none;color:var(--mute)}
+.fx-cp svg{width:16px;height:16px}
+.fx-form{display:flex;gap:8px;flex-wrap:wrap}
+.fx-form input{flex:1 1 150px;min-width:0;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.fx-form input:focus{outline:0;border-color:rgba(167,139,250,.6);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.fx-msg{min-height:18px;margin:8px 2px 0;font-size:13px;color:#86efac}
+.fx-msg.bad{color:#fda4af}
+.fx-nonce{display:inline-block;font-family:"Russo One",system-ui,sans-serif;font-size:20px;color:var(--gold,#fbbf24)}
+.fx-how{font-size:13px;line-height:1.5;color:var(--mute);margin:0}
+.fx-how b{color:var(--ink)}
+.fx-tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;max-width:100%}
+.fx-t{width:100%;border-collapse:collapse;font-size:12.500px;min-width:430px}
+.fx-t th{position:sticky;top:0;text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:8px 10px;background:var(--bg);white-space:nowrap}
+.fx-t td{padding:7px 10px;border-top:1px solid rgba(255,255,255,.06);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fx-t td.n,.fx-t th.n{text-align:right}
+.fx-t .w{color:#86efac}.fx-t .l{color:#fda4af}
+.fx-past{display:grid;gap:8px}
+.fx-past .fx-kv{padding:9px 10px;border:1px solid rgba(255,255,255,.07);border-radius:11px;margin:0}
+.fx-set{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.fx-set .btn{flex:1 1 140px}
+/* big-win chat card */
+#msgs .m.sys[data-k=trophy]{--ec:#fbbf24;--ek:rgba(251,191,36,.24);--eb:rgba(251,191,36,.6);box-shadow:0 0 18px rgba(251,191,36,.18);position:relative;overflow:hidden}
+#msgs .m.sys[data-k=trophy]::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,236,170,.2) 50%,transparent 70%);transform:translateX(-120%);animation:fxsh 2.800s ease-out 1;pointer-events:none}
+#msgs .m.sys[data-k=trophy].mine{box-shadow:0 0 26px rgba(251,191,36,.42);border-color:#fbbf24}
+#msgs .m.sys[data-k=trophy] .bd span b{color:#fff3c4;font-size:inherit!important;text-transform:none;letter-spacing:0;font-weight:800}
+#msgs .m.sys[data-k=trophy] .bd span em{font-style:normal;color:var(--ec);font-weight:800}
+@keyframes fxsh{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){#msgs .m.sys[data-k=trophy]::after{animation:none}}
+:root[data-motion=off] #msgs .m.sys[data-k=trophy]::after{animation:none}
+@media(max-width:520px){.fx-row{padding:8px 10px;gap:9px}.fx-box{padding:16px!important}}
+`;
+document.head.appendChild(css);
+
+/* ---------------- shared modal plumbing ---------------- */
+function mkModal(id,title,icoCls,ico,label){
+  const el=document.createElement("div");el.id=id;el.className="modal";el.hidden=true;
+  el.innerHTML='<div class="mbox fx-box" role="dialog" aria-modal="true" aria-labelledby="'+id+'-h"><div class="mh"><h2 id="'+id+'-h"><span class="fx-ico '+icoCls+'">'+ico+'</span>'+esc(title)+'</h2><button class="icon-btn" type="button" data-x aria-label="Close '+esc(label)+'">'+IC.x+'</button></div><div id="'+id+'-b"></div></div>';
+  document.body.appendChild(el);
+  return el}
+let lastFocus=null;
+function openM(el,onOpen){lastFocus=document.activeElement;el.hidden=false;document.documentElement.style.overflow="hidden";onOpen&&onOpen();setTimeout(()=>{const x=el.querySelector("[data-x]");x&&x.focus()},30)}
+function closeM(el){el.hidden=true;document.documentElement.style.overflow="";try{lastFocus&&lastFocus.focus&&lastFocus.focus()}catch(_){}}
+function wire(el,extra){
+  el.addEventListener("click",e=>{if(e.target===el){closeM(el);return}const t=e.target.closest("button");if(!t)return;if(t.hasAttribute("data-x")){closeM(el);return}extra&&extra(t,e)});
+  el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeM(el)}
+    if(e.key==="Tab"){const f=[...el.querySelectorAll("button:not([disabled]),input:not([disabled])")].filter(n=>n.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}})}
+const meName=()=>String(window.__acctName||"").toLowerCase();
+
+/* ---------------- leaderboards ---------------- */
+const KINDS=[["wagered","Wagered"],["profit","Profit"],["win","Biggest win"],["multi","Best multiplier"]];
+const PERS=[["day","Day"],["week","Week"],["month","Month"],["all","All time"]];
+let lbEl=null,lbKind="wagered",lbPer="day",lbTok=0,lbAt=0;
+function lbBuild(){
+  lbEl=mkModal("lb","Leaderboards","","trophy","leaderboards".replace(/^/,""));
+  lbEl.querySelector("#lb-b").innerHTML='<div class="fx-tabs" role="tablist" aria-label="Board" id="lb-k"></div><div class="fx-tabs per" role="tablist" aria-label="Period" id="lb-p"></div><div id="lb-l" role="region" aria-live="polite" aria-label="Rankings"></div><div class="fx-foot"><span id="lb-n"></span><button type="button" data-r>'+IC.refresh+'Refresh</button></div>';
+  lbEl.querySelector(".fx-ico").innerHTML=IC.trophy;
+  wire(lbEl,t=>{if(t.dataset.k){lbKind=t.dataset.k;lbTabs();lbLoad()}else if(t.dataset.p){lbPer=t.dataset.p;lbTabs();lbLoad()}else if(t.hasAttribute("data-r"))lbLoad()});
+  lbTabs()}
+function lbTabs(){
+  $f("lb-k").innerHTML=KINDS.map(k=>'<button type="button" role="tab" data-k="'+k[0]+'" aria-selected="'+(k[0]===lbKind)+'">'+k[1]+'</button>').join("");
+  $f("lb-p").innerHTML=PERS.map(k=>'<button type="button" role="tab" data-p="'+k[0]+'" aria-selected="'+(k[0]===lbPer)+'">'+k[1]+'</button>').join("")}
+function lbRow(r,i,kind){
+  const me=String(r.u||"").toLowerCase()===meName();
+  let val,sub;
+  if(kind==="wagered"){val=money(r.v);sub=(r.n||0)+" bets"}
+  else if(kind==="profit"){val="+"+money(r.v);sub=(r.n||0)+" bets"}
+  else if(kind==="win"){val="+"+money(r.v);sub=gname(r.game)+" · "+mult(r.mult)+" on "+money(r.bet)}
+  else{val=mult(r.v);sub=gname(r.game)+" · bet "+money(r.bet)+" · paid "+money(r.payout)}
+  return '<li class="fx-row r'+(i+1)+(me?" me":"")+'"><span class="fx-rk" aria-label="Rank '+(i+1)+'">'+(i+1)+'</span><span class="fx-who"><b>'+esc(r.u)+(me?" (you)":"")+'</b><small>'+esc(sub)+'</small></span><span class="fx-val">'+esc(val)+'</span></li>'}
+async function lbLoad(){
+  const box=$f("lb-l");if(!box)return;const tok=++lbTok;
+  box.innerHTML='<div class="fx-st" role="status">Loading…</div>';
+  try{const d=await SRV.call("lb_top",{kind:lbKind,period:lbPer,lim:10});if(tok!==lbTok)return;
+    const rows=Array.isArray(d)?d:[];lbAt=Date.now();
+    box.innerHTML=rows.length?'<ol class="fx-list">'+rows.map((r,i)=>lbRow(r,i,lbKind)).join("")+'</ol>':'<div class="fx-st">Nobody on this board yet. Play a few rounds and take the top spot.</div>';
+    $f("lb-n").textContent="Updated just now · resets at 00:00 UTC"}
+  catch(e){if(tok!==lbTok)return;box.innerHTML='<div class="fx-st bad" role="alert">'+esc(SRV.err(e).replace(/newest SQL.*/,"Leaderboards need the newest SQL (run upgrade_fair.sql in Supabase)."))+'</div>';$f("lb-n").textContent=""}}
+function openLb(){if(!lbEl)lbBuild();openM(lbEl,lbLoad)}
+
+/* ---------------- fairness ---------------- */
+let fEl=null,fState=null,fBets=null,fMsg="",fBad=false,fBusy=false;
+function copyBtn(v){return '<button type="button" class="fx-cp" data-c="'+esc(v)+'" aria-label="Copy">'+IC.copy+'</button>'}
+function fBuild(){
+  fEl=mkModal("fair","Fairness","sh","shield","fairness");fEl.querySelector(".fx-ico").innerHTML=IC.shield;
+  wire(fEl,async t=>{
+    if(t.dataset.c){try{await navigator.clipboard.writeText(t.dataset.c);fSay("Copied.")}catch(_){fSay("Select the text to copy it.",true)}return}
+    if(t.hasAttribute("data-rot"))rotate(false);else if(t.hasAttribute("data-set"))rotate(true);else if(t.hasAttribute("data-rf"))fLoad()});
+  fEl.addEventListener("submit",e=>{e.preventDefault();rotate(true)})}
+function fSay(t,bad){fMsg=t;fBad=!!bad;const m=$f("fx-msg");if(m){m.textContent=t;m.className="fx-msg"+(bad?" bad":"")}}
+function fPaint(){
+  const b=$f("fair-b");if(!b)return;const s=fState;
+  if(!s){b.innerHTML='<div class="fx-st" role="status">Loading…</div>';return}
+  const past=(s.past||[]).map(p=>'<div class="fx-kv"><span>Revealed '+esc(ago(+p.at||0))+' · '+(+p.bets||0)+' bets · client seed '+esc(p.client_seed)+'</span>'+
+    '<div class="fx-code"><code>'+esc(p.seed)+'</code>'+copyBtn(p.seed)+'</div><span>Hash '+esc(short(p.hash))+'</span></div>').join("");
+  const bets=fBets?(fBets.length?'<div class="fx-tw" tabindex="0" role="region" aria-label="Recent bets"><table class="fx-t"><thead><tr><th>Game</th><th class="n">Bet</th><th class="n">Payout</th><th class="n">Mult</th><th class="n">Nonce</th><th>Time</th></tr></thead><tbody>'+
+    fBets.map(x=>'<tr><td>'+esc(gname(x.game))+'</td><td class="n">'+money(x.bet)+'</td><td class="n '+(x.win?"w":"l")+'">'+money(x.payout)+'</td><td class="n">'+mult(x.mult)+'</td><td class="n">'+(x.nonce==null?"":esc(x.nonce))+'</td><td>'+esc(ago(+x.at||0))+'</td></tr>').join("")+'</tbody></table></div>':'<div class="fx-st">No bets yet.</div>'):'<div class="fx-st">Loading bets…</div>';
+  b.innerHTML=
+  '<section class="fx-sec"><h3>Active seed pair</h3>'+
+   '<div class="fx-kv"><span>Server seed hash (SHA-256)</span><div class="fx-code"><code>'+esc(s.hash)+'</code>'+copyBtn(s.hash)+'</div></div>'+
+   '<div class="fx-kv"><span>Next server seed hash</span><div class="fx-code"><code>'+esc(s.next_hash)+'</code>'+copyBtn(s.next_hash)+'</div></div>'+
+   '<div class="fx-kv"><span>Bets on this seed pair (nonce)</span><b class="fx-nonce">'+esc(s.nonce)+'</b></div>'+
+   '<form class="fx-form" id="fx-f"><label class="fx-kv" style="flex:1 1 100%;margin:0"><span>Client seed</span><input id="fx-cs" maxlength="32" value="'+esc(s.client_seed)+'" autocomplete="off" spellcheck="false" aria-describedby="fx-msg"></label>'+
+   '<div class="fx-set"><button class="btn" type="submit" data-set '+(fBusy?"disabled":"")+'>Save client seed</button><button class="btn line" type="button" data-rot '+(fBusy?"disabled":"")+'>Rotate server seed</button></div></form>'+
+   '<div class="fx-msg'+(fBad?" bad":"")+'" id="fx-msg" role="status">'+esc(fMsg)+'</div>'+
+   (s.open_rounds?'<div class="fx-msg bad">You have a game in progress. Finish it before rotating.</div>':'')+'</section>'+
+  '<section class="fx-sec"><h3>How it works</h3><p class="fx-how">Your seed pair is a <b>server seed</b> (you only see its hash until you rotate), a <b>client seed</b> you can change, and a <b>nonce</b> that counts your bets. '+
+   'Every bet is recorded against the seed pair that was active. When you rotate, the old server seed is revealed below and a fresh one takes over, whose hash you already saw. '+
+   '<b>Outcomes are decided by the server.</b> Checking individual results against the seeds yourself is not available yet.</p></section>'+
+  '<section class="fx-sec"><h3>Revealed server seeds</h3>'+(past?'<div class="fx-past">'+past+'</div>':'<div class="fx-how">Nothing revealed yet. Rotate your server seed to reveal the current one.</div>')+'</section>'+
+  '<section class="fx-sec"><h3>Recent bets</h3>'+bets+'<div class="fx-foot"><span></span><button type="button" data-rf>'+IC.refresh+'Refresh</button></div></section>'}
+async function fLoad(){
+  fState=fState||null;fPaint();
+  try{fState=await SRV.call("fair_state");fPaint()}catch(e){const b=$f("fair-b");if(b)b.innerHTML='<div class="fx-st bad" role="alert">'+esc(SRV.err(e).replace(/newest SQL.*/,"Fairness needs the newest SQL (run upgrade_fair.sql in Supabase)."))+'</div>';return}
+  try{fBets=await SRV.call("my_bets",{lim:30});fPaint()}catch(_){fBets=[];fPaint()}}
+async function rotate(withSeed){
+  if(fBusy)return;const inp=$f("fx-cs");let cs=null;
+  if(withSeed){cs=(inp&&inp.value||"").trim();if(!/^[A-Za-z0-9_-]{1,32}$/.test(cs)){fSay("Client seed: 1 to 32 letters, numbers, - or _.",true);return}if(fState&&cs===fState.client_seed&&withSeed===true){fSay("That is already your client seed.",true);return}}
+  fBusy=true;fPaint();
+  try{fState=await SRV.call("fair_rotate",cs===null?{}:{new_client:cs});fSay(withSeed?"Client seed saved. Your old server seed is revealed below.":"Server seed rotated. The old seed is revealed below.");try{sfx.click()}catch(_){}}
+  catch(e){fSay(SRV.err(e),true)}
+  fBusy=false;fPaint();try{fBets=await SRV.call("my_bets",{lim:30});fPaint()}catch(_){}}
+function openFair(){if(!fEl)fBuild();fState=null;fBets=null;fMsg="";openM(fEl,fLoad)}
+window.__openLeaderboard=openLb;window.__openFairness=openFair;
+
+/* ---------------- entry points ---------------- */
+function mountBtns(){
+  const anchor=$f("vip-open")||$f("chat-open");if(!anchor||!anchor.parentNode)return;
+  const mk=(id,label,ico,cls,fn)=>{if($f(id))return;const b=document.createElement("button");b.type="button";b.className="chip chip-btn fx-chip";b.id=id;b.setAttribute("aria-label",label);
+    b.innerHTML=ico+'<span class="lbl">'+esc(label)+'</span>';b.onclick=fn;anchor.parentNode.insertBefore(b,anchor)};
+  mk("fair-open","Fairness",IC.shield,"",openFair);
+  mk("lb-open","Leaderboard",IC.trophy,"",openLb);
+  // Settings dialog: extra links
+  const set=$f("set");if(set&&!$f("fx-setrow")){const box=set.querySelector(".mbox");if(box){const r=document.createElement("div");r.id="fx-setrow";r.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px";
+    r.innerHTML='<button type="button" class="btn line" data-fx="lb" style="flex:1 1 150px">Leaderboards</button><button type="button" class="btn line" data-fx="fair" style="flex:1 1 150px">Fairness</button>';
+    r.onclick=e=>{const t=e.target.closest("[data-fx]");if(!t)return;set.hidden=true;document.documentElement.style.overflow="";(t.dataset.fx==="lb"?openLb:openFair)()};box.appendChild(r)}}}
+mountBtns();setInterval(mountBtns,2000);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){[lbEl,fEl].forEach(m=>{if(m&&!m.hidden)closeM(m)})}});
+
+/* ---------------- big-win chat cards ---------------- */
+const BW=/^(?:\u{1F3C6}\s*)?(\S+) won ([\d,]+) coins on (.+?) \(([\d,.]+)×\)!?$/u;
+function bwSweep(){
+  const box=$f("msgs");if(!box)return;
+  box.querySelectorAll(".m.sys:not([data-k=trophy])").forEach(m=>{
+    const sp=m.querySelector(".bd span");if(!sp)return;const x=BW.exec(sp.textContent.trim());if(!x)return;
+    const mine=x[1].toLowerCase()===meName();
+    m.dataset.k="trophy";m.classList.add("fx-bw");if(mine)m.classList.add("mine");
+    const av=m.querySelector(".av");if(av){av.innerHTML=IC.trophy;av.removeAttribute("style")}
+    const lb=m.querySelector(".bd b");if(lb)lb.textContent="Big win";
+    sp.textContent="";const n=document.createElement("b");n.textContent=x[1];sp.append(n," won ");const a=document.createElement("em");a.textContent=x[2];sp.append(a," coins on "+x[3]+" · "+x[4]+"×");
+    if(mine&&Date.now()-T0>4000&&!m.dataset.snd){m.dataset.snd="1";try{sfx.bigWin()}catch(_){}}})}
+(function watch(){const box=$f("msgs");if(!box){setTimeout(watch,500);return}
+  let t=0;const go=()=>{clearTimeout(t);t=setTimeout(bwSweep,40)};
+  new MutationObserver(go).observe(box,{childList:true,subtree:true});bwSweep();setInterval(bwSweep,2500)})();
+})()}catch(_){}
+
 boot();
 })();
 
