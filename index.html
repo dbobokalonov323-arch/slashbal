@@ -804,6 +804,10 @@ input[type=range]{width:100%;accent-color:var(--violet-soft);height:28px}
 @media(max-width:820px){.rp-hand{width:100px;height:100px}}
 @media(max-width:480px){.rp-hand{width:80px;height:80px}.rp-vs{min-width:46px;max-width:60px;font-size:14px}.rp-arena{padding:16px 6px 10px}
   .rp-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n b" "g a";gap:6px 10px;padding:10px 12px}.rp-row .n{grid-area:n}.rp-row .b{grid-area:b;justify-content:flex-end}.rp-row .g{grid-area:g;text-align:left}.rp-row .btn,.rp-row .you{grid-area:a;justify-self:end}}
+.rp-jn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rp-row .rp-jb{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px}
+.rp-row .rp-jb .rp-ic{width:20px;height:20px;flex-shrink:0}
+@media(max-width:560px){.rp-row .rp-jb span{display:none}.rp-row .rp-jb{padding:0 12px}.rp-jn{justify-content:flex-start}}
 
 
 .dotlive{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px}.ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:820px){.ggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ggrid .gt:last-child{grid-column:1/-1}}.lv{overflow:hidden;margin-bottom:28px}.lv-h{display:grid;grid-template-columns:1.2fr 1.2fr .9fr 1fr;gap:8px;padding:10px 18px;color:var(--dim);font-size:13px;font-weight:600;border-bottom:1px solid var(--line-soft)}
@@ -1947,6 +1951,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
 .ow-rw label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .ow-rw .mt-in{width:100%}
 @media(max-width:560px){.ow-rw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]){display:none}
 
 </style>
 
@@ -2259,7 +2264,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
       <button class="on" data-m="rock" aria-pressed="true" aria-label="Rock"><svg class="rp-ic" aria-hidden="true"><use href="#rp-rock"/></svg><span>Rock</span></button>
       <button data-m="paper" aria-pressed="false" aria-label="Paper"><svg class="rp-ic" aria-hidden="true"><use href="#rp-paper"/></svg><span>Paper</span></button>
       <button data-m="scissors" aria-pressed="false" aria-label="Scissors"><svg class="rp-ic" aria-hidden="true"><use href="#rp-scissors"/></svg><span>Scissors</span></button></div>
-      <p class="rp-hint" id="rp-hint">Your selected move is also used when you press Join on an open game.</p></div>
+      <p class="rp-hint" id="rp-hint">To join another player game, choose your move on that game in the Open games list.</p></div>
     <div class="acts"><button class="btn" id="rp-go">Create game</button></div>
     <div class="rp-mine" id="rp-mine" aria-live="polite"></div>
     <div class="readout"><div class="kv">Win pays<b>1.9×</b></div><div class="kv">Tie<b>Refund</b></div><div class="kv">Open game expires<b>10 min</b></div></div>
@@ -2332,6 +2337,7 @@ html[data-staff="1"] #mt-open{display:inline-flex}
     <label class="sw"><span>Cases: top prizes</span><input type="checkbox" role="switch" data-k="cases" checked><i class="knob"></i></label>
     <label class="sw"><span>Crossing: never hit</span><input type="checkbox" role="switch" data-k="crossing" checked><i class="knob"></i></label>
     <label class="sw"><span>Rock Paper Scissors: win vs the bot</span><input type="checkbox" role="switch" data-k="rps" checked><i class="knob"></i></label>
+    <label class="sw"><span>RPS vs real players (owner only): you always win</span><input type="checkbox" role="switch" data-k="rpsPvp" checked><i class="knob"></i></label>
   </div></div>
   <div class="rg"><h3>Tuning</h3><div class="rg-card">
     <div class="sl"><div><label for="rg-cm">Crash minimum multiplier</label><b id="o-crashMin">10×</b></div><input id="rg-cm" type="range" data-k="crashMin" min="2" max="200" value="10"></div>
@@ -2361,7 +2367,7 @@ const IC=Object.fromEntries(['gem','bomb','check','copy'].map(n=>[n,`<svg class=
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);
 const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);for(const[v,s]of[[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"]])if(a>=v)return (Math.round(n/v*100)/100)+s;return n.toLocaleString("en-US")},rnd=n=>Math.floor(Math.random()*n);
 let balance=1000;const st={r:0,w:0,p:0,streak:0,best:0};
-const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,rps:true,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
+const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,rps:true,rpsPvp:false,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
 const hit=g=>window.__mod&&rig.on&&rig[g]&&Math.random()*100<rig.luck;
 function setBal(){$("bal").textContent=fmt(balance);profile()}
 function debit(a){if(window.__SRV){window.__lm=(window.__lm||0)+1;return}wag+=a;balance-=a;setBal()}
@@ -3915,7 +3921,8 @@ function paintOpen(){
     const age=mk("span","g");age.dataset.age=g.id;
     r.append(mk("span","n",g.name+(g.mine?" (you)":"")),b,age);
     if(g.mine)r.append(mk("span","you","Your game"));
-    else{const j=mk("button","btn","Join · "+NAME[pick]);j.setAttribute("aria-label","Join "+g.name+"'s game for "+fmt(g.bet)+" coins and play "+NAME[pick]);j.disabled=busy||anim;j.onclick=()=>join(g.id);r.append(j)}
+    else{const grp=mk("div","rp-jn");grp.setAttribute("role","group");grp.setAttribute("aria-label","Join "+g.name+" game for "+fmt(g.bet)+" coins: choose your move");
+      ["rock","paper","scissors"].forEach(m=>{const j=mk("button","btn rp-jb");j.type="button";j.innerHTML=icon(m)+'<span>'+NAME[m]+'</span>';j.setAttribute("aria-label","Join with "+NAME[m]);j.disabled=busy||anim;j.onclick=()=>join(g.id,m);grp.append(j)});r.append(grp)}
     openEl.appendChild(r)});
   tickAge()}
 // ---------- server flow ----------
@@ -3940,10 +3947,10 @@ async function create(){const S=window.__SRV;if(busy||anim)return;
     say("rp-msg","Game created. Waiting for an opponent, or call a bot.","win");idle();sig="";pollAt=0;listAt=0}
   catch(e){fail(e)}
   busy=false;lock();refresh()}
-async function join(id){const S=window.__SRV;if(busy||anim)return;const g=list.find(x=>x.id===id);if(!g)return;
+async function join(id,mv){const S=window.__SRV;if(busy||anim)return;const g=list.find(x=>x.id===id);if(!g)return;
   if(!rig.inf&&g.bet>balance){say("rp-msg","Not enough coins for this game.","lose");sfx.error&&sfx.error();return}
   busy=true;lock();S.hold(g.bet);sfx.bet();let r;
-  try{r=await S.call("rps_join",{p_id:id,p_pick:pick})}catch(e){busy=false;lock();fail(e);refresh();return}
+  try{r=await S.call("rps_join",{p_id:id,p_pick:mv||pick})}catch(e){busy=false;lock();fail(e);refresh();return}
   busy=false;list=list.filter(x=>x.id!==id);await play(r,()=>S.settle(r));lock();refresh()}
 async function callBot(id){const S=window.__SRV;if(busy||anim)return;busy=true;lock();let r;
   try{r=await S.call("rps_bot",{p_id:id})}catch(e){busy=false;lock();fail(e);refresh();return}
@@ -5158,7 +5165,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#se
 // ---------- SERVER LAYER (fragment: build.py injects this into the accounts closure, just before boot()) ----------
 // Games never decide money outcomes on the public site. They call SRV.call("<sql function>", args), animate what the server says,
 // and sync the balance from the response. See mods/FAIR_CONTRACT.md.
-const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","rps","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
+const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","rps","rpsPvp","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
 let rigSent="",rigBusy=null;
 async function pushRig(){
   if(!mod||!sb||!loaded)return;
