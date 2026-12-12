@@ -5544,7 +5544,7 @@ function renderRow(r){
   if(!r||rendered.has(r.id))return;rendered.add(r.id);if(rendered.size>400)rendered.delete(rendered.values().next().value);
   if(r.id>lastId)lastId=r.id;
   if(r.kind==="clear"){$$a("msgs").innerHTML="";return}
-  const mine=r.user_id===me.id,sys=r.kind==="sys";
+  const mine=!!me&&r.user_id===me.id,sys=r.kind==="sys";
   addMsg(sys?"System":String(r.username||"?").slice(0,16),String(r.text||"").slice(0,220),mine);
   const l=$$a("msgs").lastElementChild;if(!l)return;l.dataset.id=r.id;
   if(sys)l.classList.add("sys");else if(r.is_mod){const b=l.querySelector("b");if(b){const i=document.createElement("i");i.className="mod-b";i.textContent="MOD";b.append(i)}}}
@@ -5555,6 +5555,17 @@ async function startChat(){
   window.__chatInit=ci;
   try{sb.channel("chat-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat"},pl=>renderRow(pl.new)).on("postgres_changes",{event:"DELETE",schema:"public",table:"chat"},pl=>{const id=pl.old&&pl.old.id;if(id!=null){const el=document.querySelector('#msgs [data-id="'+id+'"]');if(el)el.remove()}}).subscribe()}catch(_){}
   setInterval(async()=>{if(document.hidden)return;try{const r=await sb.from("chat").select("*").gt("id",lastId).order("id").limit(50);(r.data||[]).forEach(renderRow)}catch(_){}},6000)}
+// guests get a read-only live chat (needs fair_guestchat.sql so the anon role can read it)
+let gcCh=null,gcTm=0;
+window.__guestChat={
+  async start(){
+    const box=$$a("msgs");if(!box||!sb)return;box.innerHTML="";rendered=new Set();lastId=0;
+    const ci=window.__chatInit;window.__chatInit=false;
+    try{const r=await sb.from("chat").select("*").order("id",{ascending:false}).limit(60);(r.data||[]).reverse().forEach(renderRow)}catch(_){}
+    window.__chatInit=ci;
+    try{gcCh=sb.channel("chat-guest").on("postgres_changes",{event:"INSERT",schema:"public",table:"chat"},pl=>renderRow(pl.new)).on("postgres_changes",{event:"DELETE",schema:"public",table:"chat"},pl=>{const id=pl.old&&pl.old.id;if(id!=null){const el=document.querySelector('#msgs [data-id="'+id+'"]');if(el)el.remove()}}).subscribe()}catch(_){}
+    gcTm=setInterval(async()=>{if(document.hidden)return;try{const r=await sb.from("chat").select("*").gt("id",lastId).order("id").limit(50);(r.data||[]).forEach(renderRow)}catch(_){}},6000)},
+  stop(){clearInterval(gcTm);gcTm=0;if(gcCh){try{sb.removeChannel(gcCh)}catch(_){}gcCh=null}}};
 let lastSend=0;
 window.__sendChat=async text=>{
   if(!me)return;const t=String(text).trim().slice(0,200);if(!t)return;
@@ -5935,7 +5946,7 @@ const D=document,H=D.documentElement;
 const $g=id=>D.getElementById(id);
 let formFn=null;
 function css(){if($g("gu-css"))return;const s=D.createElement("style");s.id="gu-css";s.textContent=
-'html[data-guest] #bal,html[data-guest] #wallet-open,html[data-guest] #chat-open,html[data-guest] #reset,html[data-guest] #so-open,html[data-guest] #rf-open,html[data-guest] #chat,html[data-guest] .top-r>.chip:not(.gu){display:none!important}'+
+'html[data-guest] #bal,html[data-guest] #wallet-open,html[data-guest] #reset,html[data-guest] #so-open,html[data-guest] #rf-open,html[data-guest] #chat .rain,html[data-guest] .top-r>.chip:not(.gu){display:none!important}'+
 'html[data-guest] .lobby-top .card.me{display:none}'+
 '.gu-b .ghost{background:transparent;border:1px solid var(--line,rgba(255,255,255,.2));color:inherit;box-shadow:none}.gu-b{display:flex;gap:8px;align-items:center}.gu-b .btn{min-height:40px;padding:0 16px;white-space:nowrap}'+
 '.gu-hero{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(124,92,255,.18),rgba(255,196,64,.08)),var(--surface)}'+
@@ -5961,9 +5972,13 @@ function guard(e){
   else if(!inGame(t)||!t.closest("button,[role=button],[role=tab],.kn-t,.mn-t,canvas,summary,.tile,.btn,[tabindex]"))return;
   e.preventDefault();e.stopImmediatePropagation();open("reg","Create a free account to play.")}
 ["click","keydown","pointerdown","touchstart","submit"].forEach(ev=>D.addEventListener(ev,guard,true));
-window.__guestMode=f=>{formFn=f;css();window.__guest=true;H.dataset.guest="1";const o=$g("auth");if(o){o.hidden=true;o.innerHTML=""}mkBtns();
+function chatLock(on){const i=$g("chat-i");if(!i)return;
+  if(on){i.dataset.ph=i.placeholder;i.placeholder="Log in to chat";i.readOnly=true}else{i.readOnly=false;if(i.dataset.ph){i.placeholder=i.dataset.ph;delete i.dataset.ph}}}
+D.addEventListener("focusin",e=>{if(H.dataset.guest&&e.target&&e.target.id==="chat-i"){e.target.blur();open("in","Log in or register to join the chat.")}},true);
+D.addEventListener("submit",e=>{if(H.dataset.guest&&e.target&&e.target.id==="chat-f"){e.preventDefault();e.stopImmediatePropagation();open("in","Log in or register to join the chat.")}},true);
+window.__guestMode=f=>{formFn=f;css();window.__guest=true;H.dataset.guest="1";chatLock(true);try{window.__guestChat&&window.__guestChat.start()}catch(_){}const o=$g("auth");if(o){o.hidden=true;o.innerHTML=""}mkBtns();
   try{if(window.__acctRefresh)window.__acctRefresh()}catch(_){}};
-window.__guestOff=()=>{window.__guest=false;delete H.dataset.guest;[$g("gu-bar"),$g("gu-hero")].forEach(n=>n&&n.remove())};
+window.__guestOff=()=>{try{window.__guestChat&&window.__guestChat.stop()}catch(_){}chatLock(false);window.__guest=false;delete H.dataset.guest;[$g("gu-bar"),$g("gu-hero")].forEach(n=>n&&n.remove())};
 })()}catch(e){console.error(e)}
 
 // ---------- Owner tools + server-fed daily race and live bets (site only; fragment injected into the accounts closure) ----------
