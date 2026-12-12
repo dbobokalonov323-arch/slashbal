@@ -5946,7 +5946,7 @@ const D=document,H=D.documentElement;
 const $g=id=>D.getElementById(id);
 let formFn=null;
 function css(){if($g("gu-css"))return;const s=D.createElement("style");s.id="gu-css";s.textContent=
-'html[data-guest] #bal,html[data-guest] #wallet-open,html[data-guest] #reset,html[data-guest] #so-open,html[data-guest] #rf-open,html[data-guest] #chat .rain,html[data-guest] .top-r>.chip:not(.gu){display:none!important}'+
+'html[data-guest] #bal,html[data-guest] #wallet-open,html[data-guest] #reset,html[data-guest] #so-open,html[data-guest] #rf-open,html[data-guest] #chat .rain,html[data-guest] .top-r>.chip:not(.gu):not(#chat-open){display:none!important}'+
 'html[data-guest] .lobby-top .card.me{display:none}'+
 '.gu-b .ghost{background:transparent;border:1px solid var(--line,rgba(255,255,255,.2));color:inherit;box-shadow:none}.gu-b{display:flex;gap:8px;align-items:center}.gu-b .btn{min-height:40px;padding:0 16px;white-space:nowrap}'+
 '.gu-hero{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(124,92,255,.18),rgba(255,196,64,.08)),var(--surface)}'+
