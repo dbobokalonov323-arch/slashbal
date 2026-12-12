@@ -5417,6 +5417,7 @@ function form(tab){
   '<div class="au-err" id="au-e" role="alert"></div><button class="btn au-go" id="au-go" type="submit">'+(reg?"Create account":"Log in")+'</button></form>'+
   '<div class="au-note">'+(reg?'3 to 16 letters, numbers or underscores. Password at least 6 characters. ':'')+'Play money only. Use a password you do not use anywhere else.</div></div>';
   ov.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>form(b.dataset.t));
+  if(window.__guest){const c=ov.querySelector(".au-card"),x=document.createElement("button");x.type="button";x.className="au-x";x.setAttribute("aria-label","Close");x.textContent="×";x.onclick=()=>{ov.hidden=true;ov.innerHTML=""};c.appendChild(x);ov.onclick=ev=>{if(ev.target===ov){ov.hidden=true;ov.innerHTML=""}};if(window.__guestMsg){const n=document.createElement("div");n.className="au-sub";n.style.color="var(--accent,#a78bfa)";n.textContent=window.__guestMsg;c.querySelector(".au-sub").after(n);window.__guestMsg=""}}
   const f=$$a("au-f"),e=$$a("au-e"),go=$$a("au-go");
   setTimeout(()=>{const u=$$a("au-u");u&&u.focus()},30);
   f.onsubmit=async ev=>{ev.preventDefault();e.textContent="";const u=$$a("au-u").value.trim(),p=$$a("au-p").value;
@@ -5497,6 +5498,7 @@ async function claim(){
     else sysLocal((d.by||"A moderator")+" took "+fmt(-a)+" coins.")}catch(_){}}
 async function enter(user){
   spin("Loading your account…");
+  if(window.__guestOff)window.__guestOff();
   try{
     const isNet=e=>/load failed|failed to fetch|network|timeout|timed out|fetch/i.test(String((e&&e.message)||e||""));
     const getP=async()=>{try{return await withTimeout(sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),15000)}catch(e){return {error:{message:String((e&&e.message)||e),net:1}}}};
@@ -5534,7 +5536,7 @@ async function boot(){
   if(!window.supabase||!supabase.createClient){fail("Could not load the Supabase library. Check your connection.",true);return}
   try{sb=sb||supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});sb.auth.onAuthStateChange((_e,s)=>{tok=s&&s.access_token||""})}catch(_){fail("Invalid Supabase settings in config.js.",false);return}
   try{const s=await withTimeout(sb.auth.getSession(),12000);if(s.data&&s.data.session){await enter(s.data.session.user);return}}catch(_){}
-  form("in")}
+  if(window.__guestMode)window.__guestMode(form);else form("in")}
 
 // ---------- chat ----------
 let rendered=new Set(),lastId=0;
@@ -5925,6 +5927,44 @@ function bwSweep(){
   let t=0;const go=()=>{clearTimeout(t);t=setTimeout(bwSweep,40)};
   new MutationObserver(go).observe(box,{childList:true,subtree:true});bwSweep();setInterval(bwSweep,2500)})();
 })()}catch(_){}
+
+// ---------- Guest browsing (site only) ----------
+// Visitors who are not logged in see the whole site. Log in / Register sit top right; anything that plays or needs the server asks them to sign up.
+try{(()=>{
+const D=document,H=D.documentElement;
+const $g=id=>D.getElementById(id);
+let formFn=null;
+function css(){if($g("gu-css"))return;const s=D.createElement("style");s.id="gu-css";s.textContent=
+'html[data-guest] #bal,html[data-guest] #wallet-open,html[data-guest] #chat-open,html[data-guest] #reset,html[data-guest] #so-open,html[data-guest] #chat,html[data-guest] .top-r>.chip:not(.gu){display:none!important}'+
+'html[data-guest] .lobby-top .card.me{display:none}'+
+'.gu-b .ghost{background:transparent;border:1px solid var(--line,rgba(255,255,255,.2));color:inherit;box-shadow:none}.gu-b{display:flex;gap:8px;align-items:center}.gu-b .btn{min-height:40px;padding:0 16px;white-space:nowrap}'+
+'.gu-hero{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;padding:18px 20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(120deg,rgba(124,92,255,.18),rgba(255,196,64,.08)),var(--surface)}'+
+'.gu-hero h2{margin:0 0 4px;font-size:1.15rem}.gu-hero p{margin:0;opacity:.75;font-size:.9rem}.gu-hero .gu-b{flex:none}'+
+'.au-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer;opacity:.7}.au-x:hover{opacity:1}'+
+'#auth .au-card{position:relative}'+
+'@media(max-width:560px){.gu-b .btn{padding:0 12px;min-height:38px}.gu-b .gu-reg{display:inline-flex}}';
+D.head.appendChild(s)}
+function open(tab,msg){if(!formFn)return;window.__guestMsg=msg||"";formFn(tab)}
+function mkBtns(){
+  const host=D.querySelector(".top-r");if(host&&!$g("gu-bar")){const w=D.createElement("div");w.id="gu-bar";w.className="chip gu gu-b";w.style.cssText="padding:0;background:none;border:0";
+    w.innerHTML='<button type="button" class="btn ghost" id="gu-in">Log in</button><button type="button" class="btn gu-reg" id="gu-reg">Register</button>';host.prepend(w);
+    $g("gu-in").onclick=()=>open("in");$g("gu-reg").onclick=()=>open("reg")}
+  const lob=D.querySelector("#v-lobby .lobby-top");if(lob&&!$g("gu-hero")){const h=D.createElement("div");h.id="gu-hero";h.className="gu-hero";
+    h.innerHTML='<div><h2>Welcome to SlashBal</h2><p>Play-money games, no real money. Register free to start with 1,000 coins, chat and climb the leaderboards.</p></div><div class="gu-b"><button type="button" class="btn ghost" data-gu="in">Log in</button><button type="button" class="btn" data-gu="reg">Register</button></div>';
+    lob.prepend(h);h.querySelectorAll("[data-gu]").forEach(b=>b.onclick=()=>open(b.dataset.gu))}}
+const ALLOW='.nav,[data-g],.tabbar,.brand,#title,#menu,.theme,[data-theme],#th-open,.so-x,#auth,#gu-bar,#gu-hero,a[href]';
+function inGame(t){const v=t.closest&&t.closest(".view");return !!v&&v.id!=="v-lobby"}
+function guard(e){
+  if(!H.dataset.guest)return;const t=e.target;if(!t||!t.closest)return;
+  if(t.closest(ALLOW))return;
+  if(e.type==="keydown"){if(!(e.key===" "||e.key==="Enter"))return;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&e.key!=="Enter")return;if(!D.querySelector(".view.on:not(#v-lobby)"))return}
+  else if(!inGame(t)||!t.closest("button,[role=button],[role=tab],.kn-t,.mn-t,canvas,summary,.tile,.btn,[tabindex]"))return;
+  e.preventDefault();e.stopImmediatePropagation();open("reg","Create a free account to play.")}
+["click","keydown","pointerdown","touchstart","submit"].forEach(ev=>D.addEventListener(ev,guard,true));
+window.__guestMode=f=>{formFn=f;css();window.__guest=true;H.dataset.guest="1";const o=$g("auth");if(o){o.hidden=true;o.innerHTML=""}mkBtns();
+  try{if(window.__acctRefresh)window.__acctRefresh()}catch(_){}};
+window.__guestOff=()=>{window.__guest=false;delete H.dataset.guest;[$g("gu-bar"),$g("gu-hero")].forEach(n=>n&&n.remove())};
+})()}catch(e){console.error(e)}
 
 // ---------- Owner tools + server-fed daily race and live bets (site only; fragment injected into the accounts closure) ----------
 try{(()=>{
