@@ -4657,7 +4657,10 @@ function paintList(){
   if(!st){el.list.append(empty(err?"Couldn't load games":"Loading games...",err||""));return}
   const evs=st.events.filter(e=>league==="all"||e.k===league);
   if(!evs.length){el.list.append(empty("No games with odds right now","Odds are added automatically when games are about two days away. Check back soon."));return}
-  let day="";evs.forEach(e=>{const d=dayKey(e.t);if(d!==day){day=d;el.list.append(mk("div","sp-day",d))}el.list.append(evCard(e))})}
+  const cut=nowS()+30,open=evs.filter(e=>e.t>cut),shut=evs.filter(e=>e.t<=cut);
+  let day="";open.forEach(e=>{const d=dayKey(e.t);if(d!==day){day=d;el.list.append(mk("div","sp-day",d))}el.list.append(evCard(e))});
+  if(!open.length)el.list.append(empty("No open games right now","Everything on the board has started. New games are added automatically."));
+  if(shut.length){el.list.append(mk("div","sp-day","Started / closed"));shut.forEach(e=>el.list.append(evCard(e)))}}
 function empty(a,b){const d=mk("div","sp-empty");d.append(mk("b",null,a),b);return d}
 
 function legRow(l){
