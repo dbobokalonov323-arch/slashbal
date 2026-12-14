@@ -7219,6 +7219,157 @@ function addBtn(){if($s("so-open"))return;css();const host=document.querySelecto
 setTimeout(addBtn,0);
 })()}catch(e){try{console.error("socials",e)}catch(_){}}
 
+// ---------- Stats and bet history pages (site only; fragment injected into the accounts closure) ----------
+try{(()=>{
+const $s=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const money=n=>{try{return fmt(Math.floor(Math.abs(+n||0)))}catch(_){return String(Math.floor(Math.abs(+n||0)))}};
+const sgn=n=>(+n>0?"+":+n<0?"−":"")+money(n);
+const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
+const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
+const SRV=()=>window.__SRV;
+const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)))(it);
+const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+const css=document.createElement("style");css.textContent=`
+.st-box{width:min(720px,100%)!important}
+.st-box .mh h2{display:flex;align-items:center;gap:10px}
+.st-ico{display:inline-grid;place-items:center;width:30px;height:30px;padding:5px;border-radius:9px;color:#fff;background:linear-gradient(135deg,#10b981,#047857)}.st-ico svg{width:100%;height:100%}
+.st-tabs{display:flex;gap:4px;padding:4px;margin-bottom:12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.st-tabs button{flex:1;padding:9px 10px;border:0;background:none;color:var(--mute);font-weight:700;font-size:13px;border-radius:10px;min-height:40px;cursor:pointer}
+.st-tabs button[aria-selected=true]{background:linear-gradient(135deg,#6d3fe0,#4326a0);color:#fff}
+.st-rng{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.st-rng button{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--mute);font:700 12.5px var(--font-body);cursor:pointer}
+.st-rng button[aria-pressed=true]{background:var(--violet-wash);border-color:var(--violet-soft);color:var(--ink)}
+.st-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.st-c{padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2,rgba(255,255,255,.03));min-width:0}
+.st-c small{display:block;color:var(--mute);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.st-c b{display:block;margin-top:3px;font:400 19px var(--font-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-c span{display:block;margin-top:1px;color:var(--mute);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-p{color:#86efac}.st-n{color:#fda4af}
+.st-sec{margin-bottom:14px;padding:12px 12px 8px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2,rgba(255,255,255,.03))}
+.st-sec h3{margin:0 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.st-read{min-height:20px;margin:2px 0 6px;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.st-svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}
+.st-svg text{fill:var(--mute);font:10px var(--font-body)}
+.st-tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.st-tbl th{text-align:left;padding:7px 8px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700;border-bottom:1px solid var(--line-soft)}
+.st-tbl td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05)}.st-tbl .r{text-align:right}
+.st-tbl .bar{display:block;height:4px;margin-top:5px;border-radius:2px;background:linear-gradient(90deg,#8b5cf6,#6d3fe0)}
+.st-sc{overflow-x:auto}
+.st-fil{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.st-fil select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;min-height:38px}
+.st-fil .sp{flex:1}
+.st-list{display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:min(52vh,520px);overflow:auto}
+.st-r{display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(255,255,255,.03);min-width:0}
+.st-r .w{flex:1;min-width:0;display:grid;line-height:1.25}.st-r .w b{font-size:14px}.st-r .w small{color:var(--mute);font-size:11.5px}
+.st-r .a{flex:none;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.st-msg{padding:28px 10px;text-align:center;color:var(--mute)}.st-msg.bad{color:#fda4af}
+.st-more{display:block;margin:12px auto 0}
+.st-note{color:var(--mute);font-size:12px;margin:6px 2px 0}
+@media(max-width:600px){.st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;document.head.appendChild(css);
+let el=null,tab="over",range="30d",data=null,tok=0,lastFocus=null,rows=[],more=false,game="",busy=false,exp=false;
+const X='<svg class="ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const RNG=[["7d","7 days"],["30d","30 days"],["all","All time"]];
+function build(){
+  el=document.createElement("div");el.id="st";el.className="modal";el.hidden=true;
+  el.innerHTML='<div class="mbox st-box" role="dialog" aria-modal="true" aria-labelledby="st-h"><div class="mh"><h2 id="st-h"><span class="st-ico">'+ICO+'</span>Stats</h2><button class="icon-btn" type="button" data-x aria-label="Close stats">'+X+'</button></div>'+
+   '<div class="st-tabs" role="tablist"><button type="button" role="tab" data-t="over" aria-selected="true">Overview</button><button type="button" role="tab" data-t="games" aria-selected="false">By game</button><button type="button" role="tab" data-t="bets" aria-selected="false">Bet history</button></div><div id="st-b"></div></div>';
+  document.body.appendChild(el);
+  el.addEventListener("click",e=>{if(e.target===el){close();return}const t=e.target.closest("button");if(!t)return;
+    if(t.hasAttribute("data-x"))close();
+    else if(t.dataset.t){tab=t.dataset.t;el.querySelectorAll(".st-tabs button").forEach(b=>b.setAttribute("aria-selected",String(b===t)));render()}
+    else if(t.dataset.r){range=t.dataset.r;loadStats()}
+    else if(t.id==="st-more")loadBets(false)
+    else if(t.dataset.exp)exportCsv(t.dataset.exp)});
+  el.addEventListener("change",e=>{if(e.target.id==="st-g"){game=e.target.value;loadBets(true)}});
+  el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}})}
+const body=()=>$s("st-b");
+function msg(t,bad){const b=body();if(b)b.innerHTML='<div class="st-msg'+(bad?" bad":"")+'" role="status">'+esc(t)+'</div>'}
+function rangeBar(){return '<div class="st-rng" role="group" aria-label="Time range">'+RNG.map(r=>'<button type="button" data-r="'+r[0]+'" aria-pressed="'+(range===r[0])+'">'+r[1]+'</button>').join("")+'</div>'}
+const day=t=>new Date(+t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const when=(t,w)=>w<86400*1000/1000&&w<86400?new Date(+t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric"}):day(t);
+function chart(S,w){
+  const W=640,H=190,L=8,R=8,T=12,B=22,pw=W-L-R,ph=H-T-B;
+  const t0=+S[0].t,t1=+S[S.length-1].t+w*1000;let lo=Math.min(0,...S.map(p=>+p.c)),hi=Math.max(0,...S.map(p=>+p.c));if(lo===hi){hi=lo+1}
+  const X=t=>L+(t-t0)/(t1-t0||1)*pw,Y=v=>T+(hi-v)/(hi-lo)*ph;
+  // step line: each bucket ends at its cumulative value
+  let d="M"+X(t0).toFixed(1)+" "+Y(0).toFixed(1);S.forEach(p=>{d+=" L"+X(+p.t+w*1000).toFixed(1)+" "+Y(+p.c).toFixed(1)});
+  const last=+S[S.length-1].c,col=last>=0?"#4ade80":"#fb7185",z=Y(0).toFixed(1);
+  const area=d+" L"+X(t1).toFixed(1)+" "+z+" L"+X(t0).toFixed(1)+" "+z+" Z";
+  return {svg:'<svg class="st-svg" id="st-ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Profit over time. Now '+esc(sgn(last))+' coins."><path d="'+area+'" fill="'+col+'" fill-opacity=".14"/><line x1="'+L+'" x2="'+(W-R)+'" y1="'+z+'" y2="'+z+'" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="3 4"/><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"/><line id="st-cur" y1="'+T+'" y2="'+(T+ph)+'" stroke="currentColor" stroke-opacity=".5" visibility="hidden"/><text x="'+L+'" y="'+(H-6)+'">'+esc(day(t0))+'</text><text x="'+(W-R)+'" y="'+(H-6)+'" text-anchor="end">'+esc(day(t1-1))+'</text></svg>',X,t0,t1,W}}
+function bars(S,w){
+  const W=640,H=110,L=8,R=8,T=6,B=6,pw=W-L-R,ph=H-T-B;let lo=Math.min(0,...S.map(p=>+p.n)),hi=Math.max(0,...S.map(p=>+p.n));if(lo===hi)hi=lo+1;
+  const Y=v=>T+(hi-v)/(hi-lo)*ph,z=Y(0),bw=Math.max(2,Math.min(26,pw/S.length*.7)),step=pw/S.length;
+  return '<svg class="st-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Net result for each period" style="cursor:default">'+S.map((p,i)=>{const v=+p.n,y=Y(Math.max(v,0)),h=Math.max(1.5,Math.abs(Y(v)-z));return '<rect x="'+(L+i*step+(step-bw)/2).toFixed(1)+'" y="'+(v>=0?y:z).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="'+(v>=0?"#4ade80":"#fb7185")+'"><title>'+esc(day(+p.t)+": "+sgn(v))+'</title></rect>'}).join("")+'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+z.toFixed(1)+'" y2="'+z.toFixed(1)+'" stroke="currentColor" stroke-opacity=".3"/></svg>'}
+function paintOver(){
+  const b=body();if(!b)return;const d=data;
+  if(!d){msg("Loading…");return}
+  if(d.empty){b.innerHTML=rangeBar()+'<div class="st-msg">No bets in this period yet. Play a few rounds and your stats will appear here.</div>';return}
+  const t=d.totals,n=+t.n,wr=n?Math.round(+t.wins/n*1000)/10:0,net=+t.net,w=+d.w;
+  const cs=[["Net profit",sgn(net),net>0?"st-p":net<0?"st-n":"",""],["Wagered",money(t.wag),"",money(n)+" bets"],["Win rate",wr+"%","",money(t.wins)+" wins"],
+   ["Biggest win",d.best?"+"+money(d.best.p):"-","st-p",d.best?gname(d.best.g)+" · "+(+d.best.m).toFixed(2)+"×":"No wins yet"],
+   ["Best multiplier",(+t.topm>0?(+t.topm>=1e5?Math.round(+t.topm).toLocaleString("en-US"):(+t.topm).toFixed(2))+"×":"-"),"","On bets of 1+"],
+   ["Longest win streak",String(d.maxw),"","in a row"],["Longest losing streak",String(d.maxl),"","in a row"],["Average bet",money(n?+t.wag/n:0),"",""]];
+  const ch=chart(d.series,w);
+  b.innerHTML=rangeBar()+'<div class="st-grid">'+cs.map(c=>'<div class="st-c"><small>'+esc(c[0])+'</small><b class="'+c[2]+'">'+esc(c[1])+'</b><span>'+esc(c[3]||" ")+'</span></div>').join("")+'</div>'+
+   '<section class="st-sec"><h3>Profit over time</h3><div class="st-read" id="st-rd" aria-live="polite">Now '+esc(sgn(+d.series[d.series.length-1].c))+' coins</div>'+ch.svg+'</section>'+
+   '<section class="st-sec"><h3>Net result per '+(w<86400?"6 hours":w===86400?"day":"period")+'</h3>'+bars(d.series,w)+'</section>'+
+   '<p class="st-note">Bets made while a moderator rig was on are not counted.</p>';
+  const svg=$s("st-ch"),rd=$s("st-rd"),cur=$s("st-cur");
+  if(svg){const mv=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*ch.W,tt=ch.t0+(x-8)/(ch.W-16)*(ch.t1-ch.t0);
+      let best=d.series[0];for(const p of d.series){if(+p.t<=tt)best=p}
+      const px=ch.X(+best.t+w*1000);cur.setAttribute("x1",px);cur.setAttribute("x2",px);cur.setAttribute("visibility","visible");
+      rd.textContent=when(+best.t,w)+" · "+best.k+" bet"+(+best.k===1?"":"s")+" · "+sgn(+best.n)+" · total "+sgn(+best.c)};
+    svg.addEventListener("pointermove",mv);svg.addEventListener("pointerdown",mv);
+    svg.addEventListener("pointerleave",()=>{cur.setAttribute("visibility","hidden");rd.textContent="Now "+sgn(+d.series[d.series.length-1].c)+" coins"})}}
+function paintGames(){
+  const b=body();if(!b)return;const d=data;if(!d){msg("Loading…");return}
+  if(d.empty){b.innerHTML=rangeBar()+'<div class="st-msg">No bets in this period yet.</div>';return}
+  const tot=d.games.reduce((a,g)=>a+(+g.wag||0),0)||1;
+  b.innerHTML=rangeBar()+'<div class="st-sc"><table class="st-tbl"><thead><tr><th>Game</th><th class="r">Bets</th><th class="r">Wagered</th><th class="r">Win rate</th><th class="r">Net</th></tr></thead><tbody>'+
+   d.games.map(g=>{const net=+g.net;return '<tr><td>'+esc(gname(g.g))+'<i class="bar" style="width:'+Math.max(2,Math.round((+g.wag||0)/tot*100))+'%"></i></td><td class="r">'+money(g.n)+'</td><td class="r">'+money(g.wag)+'</td><td class="r">'+(+g.n?Math.round(+g.wins/+g.n*1000)/10:0)+'%</td><td class="r '+(net>0?"st-p":net<0?"st-n":"")+'">'+sgn(net)+'</td></tr>'}).join("")+'</tbody></table></div><p class="st-note">The bar shows each game\'s share of your total wagered.</p>'}
+function betRow(r){
+  const net=+r.profit,t=new Date(+r.at);
+  return '<li class="st-r"><div class="w"><b>'+esc(gname(r.game))+'</b><small>'+esc(t.toLocaleDateString(undefined,{month:"short",day:"numeric"})+" "+t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))+" · bet "+money(r.bet)+(+r.mult>0?" · "+(+r.mult).toFixed(2)+"×":"")+'</small></div><span class="a '+(net>0?"st-p":net<0?"st-n":"")+'">'+sgn(net)+'</span></li>'}
+function paintBets(){
+  const b=body();if(!b)return;
+  const sel='<select id="st-g" aria-label="Filter by game"><option value="">All games</option>'+Object.keys(GN).map(k=>'<option value="'+k+'"'+(game===k?" selected":"")+'>'+esc(GN[k])+'</option>').join("")+'</select>';
+  b.innerHTML='<div class="st-fil">'+sel+'<span class="sp"></span><button type="button" class="btn line" data-exp="bets"'+(exp?" disabled":"")+'>Export bets (CSV)</button><button type="button" class="btn line" data-exp="tx"'+(exp?" disabled":"")+'>Export transactions (CSV)</button></div><div id="st-ex" class="st-note" role="status"></div>'+
+   (rows.length?'<ul class="st-list">'+rows.map(betRow).join("")+'</ul>'+(more?'<button type="button" class="btn line st-more" id="st-more">Load more</button>':""):'<div class="st-msg">'+(busy?"Loading…":"No bets yet.")+'</div>')}
+async function loadStats(){
+  const my=++tok;data=null;render();
+  try{const d=await SRV().call("stats_overview",{p_range:range});if(my!==tok)return;data=d;render()}
+  catch(e){if(my===tok)msg(SRV().err(e).replace(/newest SQL.*/,"Stats need the newest SQL (run upgrade_fair.sql in Supabase)."),true)}}
+async function loadBets(fresh){
+  if(busy&&!fresh)return;const my=++tok;busy=true;if(fresh){rows=[];more=false;paintBets()}
+  const before=!fresh&&rows.length?rows[rows.length-1].id:null;
+  try{const d=await SRV().call("bets_page",{p_before:before,p_lim:40,p_game:game||null});if(my!==tok)return;rows=rows.concat(d.rows||[]);more=!!d.more;busy=false;paintBets()}
+  catch(e){if(my===tok){busy=false;msg(SRV().err(e).replace(/newest SQL.*/,"History needs the newest SQL (run upgrade_fair.sql in Supabase)."),true)}}}
+function render(){if(tab==="over")paintOver();else if(tab==="games")paintGames();else{if(!rows.length&&!busy&&!more)loadBets(true);else paintBets()}}
+const csv=a=>a.map(r=>r.map(v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(",")).join("\n");
+async function exportCsv(kind){
+  if(exp)return;exp=true;const st=()=>$s("st-ex");const say=t=>{const e=st();if(e)e.textContent=t};say("Preparing…");
+  try{
+    const out=kind==="bets"?[["id","time_utc","game","bet","payout","multiplier","profit","won"]]:[["time_utc","type","amount","game","multiplier","bet","note"]];
+    let before=null,pages=0,more2=true;
+    while(more2&&pages<30){
+      if(kind==="bets"){const d=await SRV().call("bets_page",{p_before:before,p_lim:1000,p_game:null});(d.rows||[]).forEach(r=>out.push([r.id,new Date(+r.at).toISOString(),r.game,r.bet,r.payout,r.mult,r.profit,r.win?"yes":"no"]));more2=!!d.more&&(d.rows||[]).length>0;if(d.rows&&d.rows.length)before=d.rows[d.rows.length-1].id}
+      else{const d=await SRV().call("tx_history",{p_filter:"all",p_before:before,p_lim:100});(d.rows||[]).forEach(r=>out.push([new Date(+r.at).toISOString(),r.k,r.a,r.g||"",r.m||"",r.b||"",r.n||""]));more2=!!d.more&&(d.rows||[]).length>0;if(d.rows&&d.rows.length)before=d.rows[d.rows.length-1].at}
+      pages++;say("Collected "+(out.length-1)+" rows…")}
+    if(out.length<2){say("Nothing to export yet.");exp=false;paintBetsKeepMsg();return}
+    const blob=new Blob([csv(out)],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="slashbal-"+kind+"-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+    say("Exported "+(out.length-1)+" rows"+(pages>=30&&more2?" (the newest "+(out.length-1)+")":"")+".")}
+  catch(e){say(SRV().err(e))}
+  exp=false;const b=el&&el.querySelectorAll("[data-exp]");b&&b.forEach(x=>x.disabled=false)}
+function paintBetsKeepMsg(){const b=el&&el.querySelectorAll("[data-exp]");b&&b.forEach(x=>x.disabled=false)}
+function open(){if(!el)build();lastFocus=document.activeElement;el.hidden=false;document.documentElement.style.overflow="hidden";tab="over";el.querySelectorAll(".st-tabs button").forEach((b,i)=>b.setAttribute("aria-selected",String(i===0)));rows=[];more=false;busy=false;loadStats();setTimeout(()=>{const x=el.querySelector("[data-x]");x&&x.focus()},30)}
+function close(){if(!el)return;el.hidden=true;document.documentElement.style.overflow="";try{lastFocus&&lastFocus.focus&&lastFocus.focus()}catch(_){}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el&&!el.hidden)close()});
+window.__statsOpen=open;
+navAdd({id:"nv-stats",label:"Stats",order:1.5,icon:ICO,onClick:open});
+})()}catch(e){try{console.error("vf_stats",e)}catch(_){}}
+
 // ---------- Welcome tour: Next / Back / Skip (with an "are you sure?") (site only; fragment injected into the accounts closure) ----------
 try{(()=>{
 const $t=id=>document.getElementById(id);
