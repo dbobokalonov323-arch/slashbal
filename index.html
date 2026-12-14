@@ -6749,7 +6749,7 @@ const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)
 const css=document.createElement("style");css.textContent=`
 .tg{display:inline-block;margin-right:5px;padding:1px 6px;border-radius:5px;font:700 9.5px/1.5 var(--font-body);letter-spacing:.06em;text-transform:uppercase;font-style:normal;vertical-align:1px;color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,transparent);border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);white-space:nowrap}
 .tg.c{color:#fff;background:var(--tc);border-color:rgba(255,255,255,.35);text-shadow:0 1px 1px rgba(0,0,0,.35)}
-.pf-link{cursor:pointer}#lb .fx-who b{cursor:pointer}.pf-link:hover{text-decoration:underline}
+.pf-link{cursor:pointer}#msgs .m:not(.sys) .av{cursor:pointer}.pf-tip{display:flex;gap:8px;flex-wrap:wrap}.pf-tip input{flex:1 1 140px;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg,#0b0a1a);color:inherit;font:inherit}.pf-tip .pf-q{display:flex;gap:6px;flex-wrap:wrap;width:100%}.pf-tip .pf-q button{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:12px}#lb .fx-who b{cursor:pointer}.pf-link:hover{text-decoration:underline}
 .pf-box{width:min(620px,100%)!important}
 .pf-box .mh h2{display:flex;align-items:center;gap:10px}
 .pf-hero{display:flex;align-items:center;gap:16px;padding:6px 2px 16px}
@@ -6790,7 +6790,7 @@ const cache=new Map(),want=new Map();let timer=0;
 function tagsHtml(t){
   if(!t)return"";let h="";
   if(t.c&&t.c[0])h+='<i class="tg c" style="--tc:'+esc(t.c[1])+'">'+esc(t.c[0])+'</i>';
-  if(t.v!=null&&t.v>=1){const T=tier(+t.v);h+='<i class="tg v" style="--tc:'+T[2]+'">'+esc(T[0])+'</i>'}
+  if(t.v!=null&&t.v>=0){const T=tier(+t.v);h+='<i class="tg v" style="--tc:'+T[2]+'">'+esc(T[0])+'</i>'}
   return h}
 function paintRow(row,t){
   const b=row.querySelector(".bd b");if(!b)return;let s=b.querySelector(".tgs");
@@ -6819,7 +6819,8 @@ function build(){
   el.innerHTML='<div class="mbox pf-box" role="dialog" aria-modal="true" aria-labelledby="pf-h"><div class="mh"><h2 id="pf-h">Profile</h2><button class="icon-btn" type="button" data-x aria-label="Close profile">'+X+'</button></div><div id="pf-b"></div></div>';
   document.body.appendChild(el);
   el.addEventListener("click",e=>{if(e.target===el){close();return}const t=e.target.closest("button");if(!t)return;
-    if(t.hasAttribute("data-x"))close();else if(t.dataset.pick)setPick(t.dataset.pick)});
+    if(t.hasAttribute("data-x"))close();else if(t.dataset.pick)setPick(t.dataset.pick);else if(t.dataset.q){const a=$p("pf-ta");if(a){a.value=t.dataset.q;a.focus()}}else if(t.id==="pf-tgo")sendTip()});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pf-ta"){e.preventDefault();sendTip()}});
   el.addEventListener("change",e=>{if(e.target.id==="pf-hide")setHide(e.target.checked)});
   el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}})}
 function close(){if(!el)return;el.hidden=true;document.documentElement.style.overflow="";try{lastFocus&&lastFocus.focus&&lastFocus.focus()}catch(_){}}
@@ -6843,11 +6844,22 @@ function paint(){
   if(p.self){
     const lv=+p.lv;let opts='<button type="button" class="pf-tg" data-pick="auto" aria-pressed="'+(p.pick==="auto")+'">Current tier <i class="tg v" style="--tc:'+T[2]+'">'+esc(T[0])+'</i></button>'+
       '<button type="button" class="pf-tg" data-pick="none" aria-pressed="'+(p.pick==="none")+'">No tag</button>';
-    for(let i=1;i<=lv;i++){const t=tier(i);opts+='<button type="button" class="pf-tg" data-pick="vip:'+i+'" aria-pressed="'+(p.pick==="vip:"+i)+'"><i class="tg v" style="--tc:'+t[2]+'">'+esc(t[0])+'</i></button>'}
+    for(let i=0;i<=lv;i++){const t=tier(i);opts+='<button type="button" class="pf-tg" data-pick="vip:'+i+'" aria-pressed="'+(p.pick==="vip:"+i)+'"><i class="tg v" style="--tc:'+t[2]+'">'+esc(t[0])+'</i></button>'}
     h+='<section class="pf-sec"><h3>Your name tag</h3><div class="pf-tags">'+opts+'</div><p class="pf-sub">'+(lv<12?"Reach higher VIP tiers to unlock more tags.":"You have every tag unlocked.")+(p.ct?" Your custom tag from a moderator always shows too.":"")+'</p></section>'+
       '<section class="pf-sec"><h3>Privacy</h3><div class="pf-row"><div><b>Hide my name</b><small>Your name shows as "Hidden" on leaderboards, live bets, big-win announcements and the Jackpot and Rock Paper Scissors lobbies. Other players cannot open your profile. Chat messages still use your name.</small></div>'+
       '<label class="pf-sw"><input type="checkbox" id="pf-hide" '+(p.hide?"checked":"")+' aria-label="Hide my name"><i></i></label></div></section><div class="pf-msg" id="pf-msg" role="status"></div>'}
+  else if(window.__acctName&&p.u&&p.u.toLowerCase()!==String(window.__acctName).toLowerCase()){
+    h+='<section class="pf-sec"><h3>Tip '+esc(p.u)+'</h3><div class="pf-tip"><div class="pf-q"><button type="button" data-q="1000">1k</button><button type="button" data-q="10000">10k</button><button type="button" data-q="100000">100k</button><button type="button" data-q="1000000">1m</button></div><input id="pf-ta" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" aria-label="Tip amount"><button type="button" class="btn" id="pf-tgo">Send tip</button></div></section><div class="pf-msg" id="pf-msg" role="status"></div>'}
   b.innerHTML=h}
+async function sendTip(){if(busy||!cur||cur.self)return;const a=$p("pf-ta"),v=Math.floor(parseAmt(a&&a.value));
+  if(!(v>=1)){say("Enter an amount, e.g. 5k.",true);return}
+  if(v>balance){say("You do not have enough coins.",true);return}
+  busy=true;const g=$p("pf-tgo");if(g)g.disabled=true;
+  try{try{save()}catch(_){}const r=await sb.rpc("tip_user",{target:cur.u,amt:v});
+    if(r.error){say((r.error.message||"Tip failed.").replace(/^.*?:\s*/,""),true)}
+    else{balance=Math.max(0,+r.data||0);setBal();try{save()}catch(_){}try{sfx.cash()}catch(_){}say("Sent "+fmt(v)+" to "+cur.u+".");if(a)a.value=""}}
+  catch(_){say("Tip failed. Try again.",true)}
+  busy=false;if(g)g.disabled=false}
 async function setPick(v){if(busy||!cur||!cur.self)return;busy=true;
   try{const r=await SRV().call("profile_set",{p_pick:v});cur.pick=r.pick;paint();refreshMe();say("Tag updated.")}catch(e){say(SRV().err(e),true)}busy=false}
 async function setHide(on){if(busy||!cur||!cur.self)return;busy=true;
@@ -6864,6 +6876,7 @@ window.__openProfile=openProfile;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el&&!el.hidden)close()});
 // click a name in chat or on a leaderboard
 document.addEventListener("click",e=>{
+  const av=e.target.closest&&e.target.closest("#msgs .m:not(.sys) .av");if(av){const n=av.closest(".m").querySelector(".bd b.pf-link");if(n&&n.dataset.u){openProfile(n.dataset.u);return}}
   const c=e.target.closest&&e.target.closest("#msgs .bd b.pf-link");if(c&&c.dataset.u){openProfile(c.dataset.u);return}
   const l=e.target.closest&&e.target.closest("#lb .fx-who b");if(l){const n=l.textContent.replace(/\s*\(you\)$/,"").trim();if(n&&n!=="Hidden"){const m=$p("lb");if(m){m.hidden=true;document.documentElement.style.overflow=""}openProfile(n)}}});
 const mount=()=>{if(window.__profMounted)return;window.__profMounted=1;
