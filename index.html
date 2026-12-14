@@ -1098,7 +1098,7 @@ svg.jp-done .jps.jp-win{filter:drop-shadow(0 0 12px rgba(251,191,36,.95));stroke
 .cb-ah{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}.cb-ah b{color:var(--ink);font-family:var(--font-display);font-weight:400}
 .cb-cols{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
 .cb-col{min-width:0;border:1px solid var(--line-soft);border-radius:var(--r-md);padding:8px 6px;background:var(--bg);display:flex;flex-direction:column;gap:6px;transition:border-color .3s,box-shadow .3s,opacity .3s}
-.cb-col.me{border-color:var(--violet-soft)}
+.cb-col.cb-is-me{border-color:var(--violet-soft)}
 .cb-col.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 26px -4px rgba(251,191,36,.6)}
 .cb-col.lose{opacity:.55}
 .cb-who{display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:14px;min-width:0}
@@ -5212,7 +5212,7 @@ async function play(bt,onEnd){
   el.arena.hidden=false;el.ban.className="cb-banner";el.ban.textContent="";
   el.at.textContent=MN[bt.mode]+" battle";el.ar.textContent=nr+(nr===1?" case":" cases")+" · "+fmt(bt.cost)+" each";
   el.cols.style.setProperty("--n",P.length);el.cols.textContent="";
-  const cols=P.map(p=>{const c=mk("div","cb-col"+(p.me?" me":"")),w=mk("div","cb-who");w.append(mk("span",null,p.name+(p.me?" (you)":"")));if(p.bot)w.append(mk("em","cb-bot","Bot"));
+  const cols=P.map(p=>{const c=mk("div","cb-col"+(p.me?" cb-is-me":"")),w=mk("div","cb-who");w.append(mk("span",null,p.name+(p.me?" (you)":"")));if(p.bot)w.append(mk("em","cb-bot","Bot"));
     const t=mk("div","cb-tot","0"),cells=mk("div","cb-cells"),ds=[];
     for(let r=0;r<nr;r++){const d=mk("div","cb-it wait");setCell(d,null);cells.appendChild(d);ds.push(d)}
     c.append(w,t,cells);el.cols.appendChild(c);return {c,t,ds,run:0}});
