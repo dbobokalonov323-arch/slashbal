@@ -1106,7 +1106,7 @@ svg.jp-done .jps.jp-win{filter:drop-shadow(0 0 12px rgba(251,191,36,.95));stroke
 .cb-bot{flex:none;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 5px;border-radius:5px;background:rgba(56,189,248,.18);color:#7dd3fc;text-transform:uppercase}
 .cb-tot{text-align:center;font:400 18px/1 var(--font-display);color:var(--gold);font-variant-numeric:tabular-nums}
 .cb-cells{display:flex;flex-direction:column;gap:5px}
-.cb-it{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:6px;padding:4px 6px;border-radius:9px;border:1px solid rgba(var(--g,148,163,184),.35);background:linear-gradient(90deg,rgba(var(--g,148,163,184),.18),rgba(var(--g,148,163,184),.04));min-height:44px}
+.cb-it{height:52px;box-sizing:border-box;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:6px;padding:4px 6px;border-radius:9px;border:1px solid rgba(var(--g,148,163,184),.35);background:linear-gradient(90deg,rgba(var(--g,148,163,184),.18),rgba(var(--g,148,163,184),.04));min-height:44px}
 .cb-it svg{width:32px;height:32px;filter:drop-shadow(0 2px 5px rgba(var(--g,148,163,184),.4))}
 .cb-it b{display:block;font:400 14px/1.1 var(--font-display);color:var(--c0,#e2e8f0);font-variant-numeric:tabular-nums}
 .cb-it small{display:block;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1143,6 +1143,12 @@ svg.jp-done .jps.jp-win{filter:drop-shadow(0 0 12px rgba(251,191,36,.95));stroke
 .cb-sc .r-legendary{--c0:#fef3c7;--c1:#fbbf24;--c2:#b45309;--g:251,191,36}
 .cb-sc .r-mythic{--c0:#ffe4e6;--c1:#fb7185;--c2:#9f1239;--g:251,113,133}
 .cb-test{background:rgba(251,191,36,.18);color:#fcd34d}
+.cb-it.rolling{display:block;padding:0;overflow:hidden;position:relative;border-color:rgba(var(--g,148,163,184),.5)}
+.cb-it.rolling::before,.cb-it.rolling::after{content:"";position:absolute;left:0;right:0;height:14px;z-index:2;pointer-events:none}
+.cb-it.rolling::before{top:0;background:linear-gradient(var(--bg,#0b0a1a),transparent)}.cb-it.rolling::after{bottom:0;background:linear-gradient(transparent,var(--bg,#0b0a1a))}
+.cb-reel{height:100%;overflow:hidden}.cb-rs{display:flex;flex-direction:column;will-change:transform}
+.cb-rl{display:grid;place-items:center;flex:none;background:linear-gradient(90deg,rgba(var(--g,148,163,184),.16),rgba(var(--g,148,163,184),.04))}
+.cb-rl svg{width:34px;height:34px;filter:drop-shadow(0 2px 5px rgba(var(--g,148,163,184),.4))}
 .fl-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fl-sides button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;min-height:84px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--bg);color:var(--mute);font-weight:600}
 @media(hover:hover){.fl-sides button:hover:not(:disabled){border-color:var(--violet-soft);color:#fff}}
@@ -5212,11 +5218,14 @@ async function play(bt,onEnd){
     c.append(w,t,cells);el.cols.appendChild(c);return {c,t,ds,run:0}});
   el.arena.scrollIntoView&&el.arena.scrollIntoView({block:"nearest",behavior:fast?"auto":"smooth"});
   for(let r=0;r<nr;r++){
-    cols.forEach(o=>setCell(o.ds[r],{t:0,s:"hex",v:0,n:""},true));
-    if(!fast){sfx.tick();await tm(650)}
-    for(let i=0;i<P.length;i++){const [ix,amt]=P[i].rounds[r],it=itemOf(bt.cases[r],ix);setCell(cols[i].ds[r],it,false);cols[i].run+=amt;cols[i].t.textContent=fmt(Math.round(cols[i].run*100)/100);
-      if(!fast){await tm(110)}}
-    if(!fast){it_sfx(P,bt,r);await tm(260)}
+    const cs=byK[bt.cases[r]],fin=P.map(p=>p.rounds[r]);
+    if(fast){P.forEach((p,i)=>{setCell(cols[i].ds[r],itemOf(bt.cases[r],fin[i][0]),false);cols[i].run+=fin[i][1];cols[i].t.textContent=fmt(Math.round(cols[i].run*100)/100)})}
+    else{
+      sfx.tick();
+      const done=P.map((p,i)=>reel(cols[i].ds[r],cs,fin[i][0],1000+i*260+(r?0:200)));
+      await Promise.all(done);
+      P.forEach((p,i)=>{cols[i].run+=fin[i][1];cols[i].t.textContent=fmt(Math.round(cols[i].run*100)/100)});
+      it_sfx(P,bt,r);await tm(320)}
   }
   const W=new Set(bt.winners);
   cols.forEach((o,i)=>{o.c.classList.add(W.has(i)?"win":"lose");if(bt.mode==="terminal")o.t.textContent=fmt(P[i].rounds[nr-1][1])+" (last)"});
@@ -5229,6 +5238,16 @@ async function play(bt,onEnd){
   recent.unshift({a:P.map(p=>p.name).join(" vs "),w:[...W].map(i=>P[i].name).join(" & "),pool:bt.pot});recent.length=Math.min(8,recent.length);paintRecent();
   try{if(onEnd)onEnd()}catch(_){}
   await tm(fast?0:500);anim=false;lock()}
+// a vertical slot reel inside one cell: scrolls past random items of the case and lands on the real result
+function reel(d,cs,ix,ms){
+  return new Promise(res=>{
+    const H=d.clientHeight||52,N=22,w=mk("div","cb-reel"),st=mk("div","cb-rs");
+    for(let i=0;i<N;i++){const k=i===N-1?ix:Math.floor(Math.random()*cs.items.length),it=cs.items[k],c=mk("div","cb-rl r-"+UI.TIERS[it.t][0]);c.style.height=H+"px";c.innerHTML=UI.art(it.s,"");st.appendChild(c)}
+    w.appendChild(st);d.className="cb-it rolling";d.textContent="";d.appendChild(w);
+    const end=()=>{setCell(d,cs.items[ix],false);res()};
+    if(!st.animate){setTimeout(end,ms);return}
+    const a=st.animate([{transform:"translateY(0)"},{transform:"translateY("+(-(N-1)*H)+"px)"}],{duration:ms,easing:"cubic-bezier(.12,.75,.18,1)",fill:"forwards"});
+    a.onfinish=end;a.oncancel=end})}
 function it_sfx(P,bt,r){let best=0;P.forEach(p=>{const it=itemOf(bt.cases[r],p.rounds[r][0]);if(it.t>best)best=it.t});best>=3?sfx.win():sfx.flip&&sfx.flip()}
 let q=Promise.resolve();
 const enqueue=(bt,end)=>q=q.then(()=>play(bt,end)).catch(()=>{anim=false;lock()});
@@ -5296,13 +5315,19 @@ async function cancel(id){const S=window.__SRV;if(busy||anim)return;busy=true;lo
   catch(e){fail(e)}
   busy=false;lock();refresh()}
 // ---------- artifact: local battle against bots ----------
+function pick(cs,top){const n=cs.items.length;
+  if(top){const o=cs.items.map((it,i)=>i).sort((x,y)=>(mode==="crazy"?cs.items[x].m-cs.items[y].m:cs.items[y].m-cs.items[x].m)||x-y).slice(0,3);return o[Math.floor(Math.random()*o.length)]}
+  let x=Math.random()*cs.W;for(let i=0;i<n;i++){x-=cs.items[i].w;if(x<0)return i}return n-1}
 async function local(){const c=cost();if(!c||c>balance&&!rig.inf){say("cb-msg","Not enough coins.","lose");return}
   busy=true;debit(c);sfx.bet();lock();
-  const P=Array.from({length:size},(_,i)=>({slot:i,name:i?"Bot "+i:"You",bot:!!i,me:!i,rounds:[],total:0,pay:0}));
-  sel.forEach(k=>{const cs=byK[k];P.forEach(p=>{let x=Math.random()*cs.W,it=cs.items[cs.items.length-1],ix=cs.items.length-1;for(let i=0;i<cs.items.length;i++){x-=cs.items[i].w;if(x<0){it=cs.items[i];ix=i;break}}
-    const amt=Math.floor(cs.price*it.m*100)/100;p.rounds.push([ix,amt]);p.total+=amt})});
-  const key=p=>mode==="terminal"?p.rounds[p.rounds.length-1][1]:p.total,vals=P.map(key),best=mode==="crazy"?Math.min(...vals):Math.max(...vals);
-  const w=P.map((p,i)=>i).filter(i=>vals[i]===best),pot=P.reduce((a,p)=>a+p.total,0),share=Math.floor(pot/w.length*100)/100;
+  const rigOn=hit("pvpTest");
+  let P,w,pot,share;
+  for(let att=0;att<(rigOn?40:1);att++){
+    P=Array.from({length:size},(_,i)=>({slot:i,name:i?"Bot "+i:"You",bot:!!i,me:!i,rounds:[],total:0,pay:0}));
+    sel.forEach(k=>{const cs=byK[k];P.forEach(p=>{let ix=pick(cs,rigOn&&p.slot===0);const it=cs.items[ix],amt=Math.floor(cs.price*it.m*100)/100;p.rounds.push([ix,amt]);p.total+=amt})});
+    const key=p=>mode==="terminal"?p.rounds[p.rounds.length-1][1]:p.total,vals=P.map(key),best=mode==="crazy"?Math.min(...vals):Math.max(...vals);
+    w=P.map((p,i)=>i).filter(i=>vals[i]===best);pot=P.reduce((a,p)=>a+p.total,0);share=Math.floor(pot/w.length*100)/100;
+    if(!rigOn||w.includes(0))break}
   w.forEach(i=>P[i].pay=share);
   busy=false;await play({players:P,winners:w,pot,cost:c,mode,cases:sel.slice()},()=>{if(P[0].pay>0)credit(P[0].pay)});lock()}
 // ---------- wiring ----------
@@ -5399,7 +5424,7 @@ async function cancel(id){const S=window.__SRV;if(busy||anim)return;busy=true;lo
   try{const r=await S.call("cf_cancel",{p_id:id});S.settle(r);watch.delete(id);list=list.filter(x=>x.id!==id);sig="";say("fl-msg","Flip cancelled. Stake refunded.","")}
   catch(e){fail(e)}busy=false;lock();refresh()}
 async function local(){const v=getBet("fl-bet","fl-msg");if(!v)return;busy=true;debit(v);sfx.bet();lock();
-  let r=Math.random()<.5?"h":"t";if(hit("coinflip"))r=side;busy=false;
+  let r=Math.random()<.5?"h":"t";if(hit("pvpTest"))r=side;busy=false;
   await play({mine:true,side,stake:v,result:r,joiner:"Bot",i_won:r===side},()=>{if(r===side)credit(pay(v))});lock()}
 goB.onclick=create;
 setTimeout(()=>{const S=window.__SRV;goB.textContent=S?"Create flip":"Flip vs bot";
