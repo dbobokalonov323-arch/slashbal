@@ -7309,6 +7309,9 @@ async function paintPlayers(keepFocus){
   const list=my==="bans"?rows.filter(r=>r.banned):rows.filter(r=>!q||r.u.toLowerCase().includes(q.toLowerCase()));
   const sorted=list.slice().sort((a,c)=>(c.online-a.online)||(c.wag-a.wag));
   const head=my==="players"?'<div class="mt-search"><span class="mt-ic">'+IC.search+'</span><input id="mt-q" type="search" placeholder="Search '+rows.length+' players" autocomplete="off" spellcheck="false" aria-label="Search players" value="'+esc(q)+'"></div>':'<div class="mt-sub">'+list.length+' banned</div>';
+  const listHtml='<div class="mt-list" role="list">'+(sorted.length?sorted.map(r=>rowHtml(r,my)).join(""):'<div class="mt-empty">'+(my==="bans"?"Nobody is banned.":"No players match.")+'</div>')+'</div>';
+  const q0=$m("mt-q"),l0=b.querySelector(".mt-list");
+  if(keepFocus&&my==="players"&&q0&&l0&&b.contains(q0)){l0.outerHTML=listHtml;return}
   b.innerHTML=head+'<div class="mt-list" role="list">'+(sorted.length?sorted.map(r=>rowHtml(r,my)).join(""):'<div class="mt-empty">'+(my==="bans"?"Nobody is banned.":"No players match.")+'</div>')+'</div>';
   if(keepFocus){const n=$m("mt-q");if(n){n.focus()}}}
 function badges(r){return (r.owner?'<i class="mt-bd mod">OWNER</i>':'')+(r.mod?'<i class="mt-bd mod">MOD</i>':'')+(r.temp?'<i class="mt-bd mod">TEMP MOD'+(r.until?' · '+left(r.until):'')+'</i>':'')+(r.banned?'<i class="mt-bd ban">BANNED</i>':'')+(r.muted?'<i class="mt-bd mute">MUTED</i>':'')}
