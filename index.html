@@ -2233,6 +2233,30 @@ html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]),html:not([data-owner="1"])
 .mt-prow .mt-main{display:flex;align-items:center;gap:10px;padding:10px 12px}.mt-prow .mt-act{display:block;padding:0 12px 12px}.mt-prow .tg{margin:0;font-size:11px}
 #mt-pv .tg{margin:0 0 0 4px}
 
+
+/* ui:67-compact.css */
+/* ===== 67-compact: denser chat (more messages per screen) ===== */
+#msgs{gap:5px!important;padding:8px 10px!important}
+#msgs .m{gap:7px!important;align-items:flex-start}
+#msgs .m .av{width:24px!important;height:27px!important;font-size:11px!important;margin-top:1px!important}
+#msgs .m .bd{padding:3px 9px 4px!important;border-radius:3px 11px 11px 11px!important;max-width:calc(100% - 32px)!important}
+#msgs .m .bd::before{top:4px!important;bottom:4px!important}
+#msgs .m .bd b{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px!important;margin-bottom:0!important;font-size:11.5px!important;line-height:1.25;white-space:nowrap;overflow:hidden;min-width:0}
+#msgs .m:not(.me):not(.sys) .bd b{padding-right:40px!important}
+#msgs .m .bd b .tgs{display:inline-flex;flex:none;gap:3px;align-items:center}
+#msgs .m .bd b .tg{margin:0!important;padding:0 4px!important;font-size:8.5px!important;line-height:1.45!important;border-radius:4px;vertical-align:0}
+#msgs .m .bd b .mod-b{font-size:8px!important;padding:0 4px 0 3px!important;flex:none}
+#msgs .m .bd time{top:4px!important;right:8px!important;font-size:9.5px!important}
+#msgs .m .bd span{font-size:13px;line-height:1.3!important}
+#msgs .m.me .bd{padding:3px 9px 4px!important;clip-path:none!important;border-radius:11px 11px 3px 11px!important;max-width:88%!important}
+#msgs .m.me .bd time{position:absolute!important;display:block;margin:0!important;top:4px!important;right:8px!important}
+#msgs .m.me .bd b{padding-right:40px}
+#msgs .m.sys{padding:5px 9px!important;gap:8px!important;border-radius:10px!important}
+#msgs .m.sys .av{width:26px!important;height:26px!important;border-radius:8px!important}
+#msgs .m.sys .av svg{width:15px;height:15px}
+#msgs .m.sys .bd b{font-size:9px!important;margin:0!important;padding-right:0!important}
+#msgs .m.sys .bd span{font-size:12.5px;line-height:1.3!important}
+
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
