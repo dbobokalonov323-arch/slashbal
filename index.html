@@ -8196,7 +8196,7 @@ fairB.onclick=()=>{const o=fairE.hidden;fairE.hidden=!o;fairB.setAttribute("aria
 // hide the Manual / Auto switch: auto-betting is for solo games
 {const seg=V.querySelector(".au-seg");const pn=V.querySelector(".panel");if(pn&&pn.classList.contains("auto")&&seg){const b=seg.querySelector("button");if(b)b.click()}}
 startB.textContent="Place bet";cashB.textContent="Cash out";
-const pl0=payE&&payE.closest(".kv");if(pl0&&pl0.firstChild&&pl0.firstChild.nodeType===3)pl0.firstChild.textContent="Payout if you cash out now";
+const pl0=payE&&payE.closest(".kv");if(pl0&&pl0.firstChild&&pl0.firstChild.nodeType===3)pl0.firstChild.textContent="Payout now";pl0.classList.add("clv-pay");{const cs=document.createElement("style");cs.textContent="#v-crash .clv-pay{flex-wrap:nowrap;white-space:nowrap;gap:12px}#v-crash .clv-pay b{font-variant-numeric:tabular-nums;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}";document.head.appendChild(cs)}
 
 // ---- state ----
 let st=null,off=null,busyBet=false,busyCash=false,pollT=0,lastSig="",lastHist="",lastFair="",flyNo=null,doneNo=null;
