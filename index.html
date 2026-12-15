@@ -7991,7 +7991,7 @@ V.innerHTML='<div class="game"><div class="card panel">'+
  '<p class="wh-into" id="wh-into" aria-live="polite"></p></div>'+
  '<div class="field"><label id="wh-ml">Your bets this round</label><div class="wh-mine" id="wh-mine"></div></div>'+
  '<div id="wh-guest"></div>'+
- '<div class="readout"><div class="kv">Rounds<b>15 s betting · 7.5 s spin</b></div><div class="kv">Grey / Red / Blue / Gold<b>26 / 17 / 10 / 1</b></div><div class="kv">Returns<b>about 93–96%</b></div></div>'+
+ '<details class="wh-info"><summary>Game info</summary><div class="readout"><div class="kv">Rounds<b>15 s betting · 7.5 s spin</b></div><div class="kv">Grey / Red / Blue / Gold<b>26 / 17 / 10 / 1</b></div><div class="kv">Returns<b>about 93–96%</b></div></div></details>'+
  '</div><div class="card stage"><div class="stage-h"><h2>Wheel</h2><span class="tag">'+ICO+'Everyone spins together</span></div>'+
  '<div class="wh-hist" id="wh-hist" role="list" aria-label="Recent results"></div>'+
  '<div class="wh-bar" aria-hidden="true"><i id="wh-barf"></i></div>'+
@@ -8108,6 +8108,21 @@ document.addEventListener("visibilitychange",()=>{if(viewOn()){lastPoll=0;kick()
 new MutationObserver(()=>{if(viewOn()){lastPoll=0;paintPanel();kick()}}).observe(V,{attributes:true,attributeFilter:["class"]});
 paintPanel();draw();
 window.__wheelState=()=>st;window.__wheelSeg=()=>(Math.round(-ang/STEP)%N+N)%N;
+// ---- "Game info" dropdown style, and the "Live games" group (Crash + Wheel) at the top of the sidebar and the lobby ----
+{const cs=document.createElement("style");cs.textContent=
+'#v-wheel .wh-info{margin-top:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,rgba(255,255,255,.03))}'+
+'#v-wheel .wh-info summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 14px;font-weight:700;font-size:13px;color:var(--mute)}'+
+'#v-wheel .wh-info summary::-webkit-details-marker{display:none}#v-wheel .wh-info summary::after{content:"+";font-size:17px}#v-wheel .wh-info[open] summary::after{content:"−"}'+
+'#v-wheel .wh-info .readout{margin:0 10px 10px}';document.head.appendChild(cs)}
+function liveGroup(){
+  const nav=document.querySelector("aside nav"),wb=nav&&nav.querySelector('.nav[data-g="wheel"]'),cb=nav&&nav.querySelector('.nav[data-g="crash"]'),first=nav&&nav.querySelector(".grp");
+  if(nav&&wb&&cb&&first&&!document.getElementById("grp-live")){const g=document.createElement("div");g.className="grp";g.id="grp-live";g.textContent="Live games";first.before(g);g.after(cb);cb.after(wb)}
+  const tb=document.querySelector(".tabbar"),tw=tb&&tb.querySelector('.nav[data-g="wheel"]'),tc=tb&&tb.querySelector('.nav[data-g="crash"]');if(tw&&tc&&tc.nextElementSibling!==tw)tc.after(tw);
+  const lob=document.getElementById("v-lobby"),sh=lob&&lob.querySelector(".sec-h"),cc=lob&&lob.querySelector('.gt[data-g="crash"]'),wc=lob&&lob.querySelector('.gt[data-g="wheel"]');
+  if(sh&&cc&&wc&&!document.getElementById("sec-live")){const h=document.createElement("div");h.className="sec-h";h.id="sec-live";h.innerHTML="<h2>Live games</h2><span>Everyone plays the same round</span>";
+    const gr=document.createElement("div");gr.className="ggrid";sh.before(h);h.after(gr);gr.append(cc,wc)}
+  return !!document.getElementById("grp-live")&&!!document.getElementById("sec-live")}
+if(!liveGroup()){let n=0;const t=setInterval(()=>{if(liveGroup()||++n>40)clearInterval(t)},250)}
 })()}catch(e){try{console.error("vf_wheel",e)}catch(_){}}
 // ---------- Live Crash (site only; fragment injected into the accounts closure) ----------
 // Everyone plays the same Crash round. 10 s of betting, then the climb until it crashes; the next round's betting starts at the crash.
