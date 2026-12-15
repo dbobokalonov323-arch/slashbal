@@ -7511,6 +7511,7 @@ function paint(){
   let h='<div class="pf-hero" style="--tc:'+T[2]+'"><div class="pf-av">'+esc((p.u.replace(/[^a-z0-9]/gi,"")[0]||"?"))+'</div><div class="pf-who"><div class="pf-nm"><span>'+esc(p.u)+'</span>'+tags+(p.role?'<span class="pf-role">'+(p.role==="owner"?"OWNER":"MOD")+'</span>':"")+'</div>'+
     '<div class="pf-sub">'+esc(T[0])+' · VIP level '+((+p.lv)+1)+' · Joined '+esc(new Date(+p.since).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}))+'</div></div></div>';
   h+='<div class="pf-grid">'+
+    (p.bal!=null?'<div class="pf-s"><small>Balance</small><b>'+money(p.bal)+'</b><span>Staff only</span></div>':'')+
     '<div class="pf-s"><small>Wagered</small><b>'+money(p.wag)+'</b></div>'+
     '<div class="pf-s"><small>Bets</small><b>'+money(p.bets)+'</b><span>'+money(p.wins)+' won</span></div>'+
     '<div class="pf-s"><small>Win rate</small><b>'+wr+'</b></div>'+
