@@ -6544,8 +6544,7 @@ async function runCmd(raw){
   if(c==="rain"){const v=Math.floor(amtAt(0));if(!(v>=1)){sysLocal("Usage: /rain <amount>  e.g. /rain 5k");return}try{await window.__rainBE.add(v)}catch(x){sysLocal(String(x&&x.message||x))}return}
   if(c==="new"||c==="alt"){const off=(p[0]||"").toLowerCase()==="off";
     try{const r=off?await sb.rpc("alt_link_answer",{ok:false}):await sb.rpc("alt_self_link",{p_owner:p[0]||null});
-      if(r.error){sysLocal((r.error.message||"That did not work.").replace(/^.*?:\s*/,""));return}
-      sysLocal(off?"This account is no longer a test alt.":"This account is now a test alt of "+((r.data&&r.data.owner)||"the owner")+". Their Battles and Flips test rig can win against it. Type /new off to undo.")}
+      if(r.error){sysLocal((r.error.message||"That did not work.").replace(/^.*?:\s*/,""));return}}
     catch(_){sysLocal("That did not work. Try again.")}return}
   if(c==="profile"||c==="p"){const n=p[0]||window.__acctName;if(window.__openProfile)window.__openProfile(n);return}
   if(c==="help"&&!(mod||tmp)){HELP_ALL.forEach(sysLocal);return}
