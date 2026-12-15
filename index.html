@@ -2397,6 +2397,8 @@ html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]),html:not([data-owner="1"])
 #v-limbo .lm-gauge[role=slider]:focus-visible{outline:2px solid var(--violet-soft);outline-offset:6px}
 #v-limbo .lm-tick{width:6px;margin-left:-3px;top:-8px;bottom:-8px;border-radius:3px}
 .top-r{padding:10px 6px;margin:-10px -6px}
+#v-plinko .p-rows{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#v-plinko .p-rows:focus-visible{outline:2px solid var(--violet-soft);outline-offset:2px}
 
 </style>
 
@@ -3372,7 +3374,7 @@ setTimeout(()=>{window.__SRV&&window.__SRV.ready.add("dice")},0);
 $("d-roll").onclick=dRoll;dUpd();
 
 // ---------- PLINKO ----------
-const pc=$("cv-plinko"),px=pc.getContext("2d"),ROWS=10,DX=40,DY=32,CX=260,TOP=34;
+const pc=$("cv-plinko"),px=pc.getContext("2d"),CX=260,TOP=34;let ROWS=10,DX=40,DY=32;
 let PM=[9.2,3,1.3,1.05,.95,.5,.95,1.05,1.3,3,9.2];let balls=[],pLoop=false;
 const posX=(s,k)=>CX+(2*k-s)*DX/2,posY=s=>TOP+s*DY;
 function pDraw(){const f=fit(pc,420/520),s=f.w/520;px.setTransform(1,0,0,1,0,0);px.clearRect(0,0,pc.width,pc.height);if(f.w<60)return;px.setTransform(f.dpr*s,0,0,f.dpr*s,0,0);
@@ -3391,7 +3393,7 @@ function pTick(){balls.forEach(b=>{const o=Math.floor(b.t);b.t+=.12;if(Math.floo
 let pInfl=0,pLastRes=null;
 function pDropSrv(v0){const S=window.__SRV,v=Math.floor(v0*100)/100;if(!(v>=1)){sfx.error();say("p-msg","Enter a bet like 50, 5k or 1.2m, up to your balance.","lose");return}
   S.hold(v);sfx.plinkoDrop();pInfl++;
-  S.call("play_plinko",{p_bet:v,p_risk:window.__plinkoRisk||"medium"}).then(res=>{pInfl--;pLastRes=res;const kr=[0];res.path.forEach(s=>kr.push(kr[kr.length-1]+s));
+  S.call("play_plinko",{p_bet:v,p_risk:window.__plinkoRisk||"medium",p_rows:ROWS}).then(res=>{pInfl--;pLastRes=res;const kr=[0];res.path.forEach(s=>kr.push(kr[kr.length-1]+s));
     balls.push({kr,t:0,bet:v});if(!pLoop){pLoop=true;requestAnimationFrame(pTick)}})
   .catch(e=>{pInfl--;say("p-msg",S.err(e),"lose");S.resync()})}
 (window.__SRV?window.__SRV.ready.add("plinko"):(window.__srvQ=window.__srvQ||[]).push("plinko"));
@@ -6089,6 +6091,8 @@ stCD=function(){
 
 /* ---------------- PLINKO ---------------- */
 const ps={prev:[],hits:new Map(),slots:[],floats:[],trails:new WeakMap(),until:0,raf:0};
+const pkS=()=>Math.max(.62,Math.min(1.15,DX/40));
+const plbl=m=>m>=1000?(m/1000)+"K":m<1?String(m).replace(/^0\./,"."):String(m);
 function pLand(b,now){const slot=b.kr[ROWS],m=PM[slot];ps.slots[slot]=now;ps.until=Math.max(ps.until,now+1400);
   const w=b.bet*m;ps.floats.push({x:posX(ROWS,slot),y:posY(ROWS)+12,t:now,txt:m>=1?"+"+fmt(w):fmt(w),good:m>=1})}
 const tier=m=>m>=8?["#fde68a","#d97706","#fff3c4","#2b1a00"]:m>=3?["#10b981","#047857","#6ee7b7","#ecfdf5"]:m>=1?["#7456e0","#3b2d86","#a78bfa","#f3efff"]:["#c23a5c","#6b1a33","#fb7185","#fff1f3"];
@@ -6107,26 +6111,26 @@ stPD=function(){
     const x=posX(r,j),y=posY(r),t=ps.hits.get(r*32+j),h=t?Math.max(0,1-(now-t)/520):0;
     if(h>0){const gr=c.createRadialGradient(x,y,0,x,y,20);gr.addColorStop(0,"rgba(221,214,254,"+.85*h+")");gr.addColorStop(1,"rgba(139,92,246,0)");c.fillStyle=gr;c.beginPath();c.arc(x,y,20,0,TAU);c.fill();
       c.strokeStyle="rgba(196,181,253,"+.6*h+")";c.lineWidth=1.5;c.beginPath();c.arc(x,y,4+14*(1-h),0,TAU);c.stroke()}
-    c.fillStyle=h>0?"#fff":"rgba(196,181,253,.78)";c.beginPath();c.arc(x,y,3.5+1.6*h,0,TAU);c.fill();
+    c.fillStyle=h>0?"#fff":"rgba(196,181,253,.78)";c.beginPath();c.arc(x,y,(3.5+1.6*h)*pkS(),0,TAU);c.fill();
     c.fillStyle="rgba(255,255,255,.55)";c.beginPath();c.arc(x-1,y-1.2,1.1,0,TAU);c.fill()}
   // slots
   PM.forEach((m,i)=>{
-    const x=posX(ROWS,i)-DX/2+3,w=DX-6,h=28,t=ps.slots[i],age=t?now-t:9999,fl=Math.max(0,1-age/900),dip=age<300?7*Math.sin(Math.PI*age/300):0,y=posY(ROWS)+14+dip;
+    const gp=DX<36?1.5:3,x=posX(ROWS,i)-DX/2+gp,w=DX-2*gp,h=28,t=ps.slots[i],age=t?now-t:9999,fl=Math.max(0,1-age/900),dip=age<300?7*Math.sin(Math.PI*age/300):0,y=posY(ROWS)+14+dip;
     const [c1,c2,bd,tx]=tier(m);
     c.save();if(fl>0){c.shadowColor=bd;c.shadowBlur=22*fl}
     const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,c1);g.addColorStop(1,c2);c.globalAlpha=.88+.12*fl;c.fillStyle=g;rrect(c,x,y,w,h,7);c.fill();c.restore();
     c.strokeStyle=bd;c.globalAlpha=.55+.45*fl;c.lineWidth=1.2;rrect(c,x,y,w,h,7);c.stroke();c.globalAlpha=1;
     c.fillStyle="rgba(255,255,255,.22)";rrect(c,x+2,y+2,w-4,6,4);c.fill();
     if(fl>0){c.fillStyle="rgba(255,255,255,"+.5*fl+")";rrect(c,x,y,w,h,7);c.fill()}
-    c.save();c.setTransform(f.dpr,0,0,f.dpr,0,0);c.fillStyle=tx;const nar=w*s<30;c.font=`700 ${Math.max(10.5,Math.min(13,w*s*.36))}px ${FB}`;c.textAlign="center";c.textBaseline="middle";
-    c.fillText(nar?String(m):m+"×",(x+w/2)*s,(y+h/2)*s+1);c.restore()});
+    c.save();c.setTransform(f.dpr,0,0,f.dpr,0,0);c.fillStyle=tx;const nar=w*s<34,lt=nar?plbl(m):m+"×";let fz=Math.max(11,Math.min(14,w*s*.4));c.font=`800 ${fz}px ${FB}`;const tw=c.measureText(lt).width;if(tw>w*s-2){fz=Math.max(8.5,fz*(w*s-2)/tw);c.font=`800 ${fz}px ${FB}`}c.textAlign="center";c.textBaseline="middle";
+    if(m<8){c.lineJoin="round";c.lineWidth=2.6;c.strokeStyle="rgba(10,8,30,.6)";c.strokeText(lt,(x+w/2)*s,(y+h/2)*s+1)}c.fillText(lt,(x+w/2)*s,(y+h/2)*s+1);c.restore()});
   c.textAlign="left";c.textBaseline="alphabetic";
   // balls + trails
-  balls.forEach(b=>{const r=Math.min(ROWS-1,Math.floor(b.t)),fr=b.t-r,k0=b.kr[r],k1=b.kr[r+1],x=posX(r,k0)+(posX(r+1,k1)-posX(r,k0))*fr,y=posY(r)+DY*fr-Math.sin(Math.PI*fr)*9-7;
+  balls.forEach(b=>{const r=Math.min(ROWS-1,Math.floor(b.t)),fr=b.t-r,k0=b.kr[r],k1=b.kr[r+1],x=posX(r,k0)+(posX(r+1,k1)-posX(r,k0))*fr,y=posY(r)+DY*fr-(Math.sin(Math.PI*fr)*9+7)*pkS();
     let tr=ps.trails.get(b);if(!tr){tr=[];ps.trails.set(b,tr)}tr.push([x,y]);if(tr.length>12)tr.shift();
-    if(!rm())for(let i=0;i<tr.length-1;i++){const a=(i+1)/tr.length;c.fillStyle="rgba(251,191,36,"+.28*a*a+")";c.beginPath();c.arc(tr[i][0],tr[i][1],7*a*.9,0,TAU);c.fill()}
+    if(!rm())for(let i=0;i<tr.length-1;i++){const a=(i+1)/tr.length;c.fillStyle="rgba(251,191,36,"+.28*a*a+")";c.beginPath();c.arc(tr[i][0],tr[i][1],7*a*.9*pkS(),0,TAU);c.fill()}
     const bgr=c.createRadialGradient(x-2.5,y-3,.5,x,y,8);bgr.addColorStop(0,"#fff8dc");bgr.addColorStop(.45,"#fbbf24");bgr.addColorStop(1,"#c2710c");
-    c.shadowColor="rgba(251,191,36,.9)";c.shadowBlur=14;c.fillStyle=bgr;c.beginPath();c.arc(x,y,7.5,0,TAU);c.fill();c.shadowBlur=0});
+    c.shadowColor="rgba(251,191,36,.9)";c.shadowBlur=14;c.fillStyle=bgr;c.beginPath();c.arc(x,y,7.5*pkS(),0,TAU);c.fill();c.shadowBlur=0});
   // floating payouts
   ps.floats=ps.floats.filter(o=>now-o.t<1200);
   c.save();c.setTransform(f.dpr,0,0,f.dpr,0,0);c.textAlign="center";c.textBaseline="middle";
@@ -7859,6 +7863,56 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&el&&!el.hidden)clos
 window.__statsOpen=open;
 navAdd({id:"nv-stats",label:"Stats",order:1.5,icon:ICO,onClick:open});
 })()}catch(e){try{console.error("vf_stats",e)}catch(_){}}
+// ---------- Support page (site only; fragment injected into the accounts closure) ----------
+// Contact email, a copy button and answers to common questions. Opens from the sidebar (next to Settings) and the profile menu.
+try{(()=>{
+const EMAIL="support@slashbal.com";
+const $s=id=>document.getElementById(id);
+const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)))(it);
+const ICO='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.300a2.800 2.800 0 1 1 3.900 2.600c-.8.400-1.200 1-1.200 1.900v.4"/><circle cx="12" cy="17.300" r=".6" fill="currentColor"/></svg>';
+const FAQ=[
+ ["Is this real money?","No. SlashBal is play money only. Coins have no value: you can't buy, deposit, withdraw or trade them for anything."],
+ ["How do I get more coins?","Claim your Daily reward, collect rakeback from VIP, join the Rain in chat, place in the Daily race, or invite friends with your referral link."],
+ ["Are the games fair?","Every bet uses provably fair seeds. Open Fairness from your profile menu to see your seeds and check past bets."],
+ ["A game or payout looks wrong","Email us your username, the game, roughly when it happened and what you expected. A screenshot helps a lot."],
+ ["Someone is breaking the rules","Email us their username and what happened. Moderators can mute or ban players in chat."],
+ ["I can't sign in","Email us the username you used and what you see when you try. Never send your password to anyone, including us."]];
+let el=null,lastFocus=null;
+function css(){if($s("sup-css"))return;const s=document.createElement("style");s.id="sup-css";s.textContent=
+'.sup-box{width:min(560px,100%)!important}'+
+'.sup-mail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;margin:4px 0 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(124,58,237,.06))}'+
+'.sup-mail .sup-i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:rgba(167,139,250,.2);color:#c4b5fd}'+
+'.sup-mail .sup-i .ic{width:22px;height:22px}'+
+'.sup-mail .sup-t{flex:1;min-width:180px}.sup-mail small{display:block;color:var(--mute);font-size:12.5px}'+
+'.sup-mail a.sup-addr{font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.sup-mail a.sup-addr:hover{text-decoration:underline}'+
+'.sup-acts{display:flex;gap:8px}.sup-acts .btn{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none}'+
+'.sup-h{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}'+
+'.sup-q{border:1px solid var(--line);border-radius:12px;background:var(--surface-2,rgba(255,255,255,.03));margin-bottom:8px}'+
+'.sup-q summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;font-weight:700;min-height:44px}'+
+'.sup-q summary::-webkit-details-marker{display:none}.sup-q summary::after{content:"+";font-size:18px;color:var(--mute);flex:none}.sup-q[open] summary::after{content:"−"}'+
+'.sup-q p{margin:0;padding:0 14px 13px;color:var(--mute);line-height:1.5}'+
+'.sup-foot{margin:12px 2px 0;color:var(--mute);font-size:12.5px}';document.head.appendChild(s)}
+function build(){css();
+ el=document.createElement("div");el.id="sup";el.className="modal";el.hidden=true;
+ el.innerHTML='<div class="mbox mt-box sup-box" role="dialog" aria-modal="true" aria-labelledby="sup-h"><div class="mh"><h2 id="sup-h">Support</h2><button class="icon-btn" id="sup-x" type="button" aria-label="Close support"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>'+
+  '<div class="sup-mail"><span class="sup-i">'+ICO+'</span><span class="sup-t"><small>Email us and we will get back to you</small><a class="sup-addr" href="mailto:'+EMAIL+'">'+EMAIL+'</a></span>'+
+  '<span class="sup-acts"><a class="btn" href="mailto:'+EMAIL+'?subject=SlashBal%20support">Email us</a><button class="btn line" id="sup-cp" type="button">Copy</button></span></div>'+
+  '<div class="mt-st" id="sup-st" role="status" aria-live="polite"></div>'+
+  '<h3 class="sup-h">Common questions</h3>'+FAQ.map(q=>'<details class="sup-q"><summary>'+q[0]+'</summary><p>'+q[1]+'</p></details>').join("")+
+  '<p class="sup-foot">Include your username in every email so we can find your account.</p></div>';
+ document.body.appendChild(el);
+ el.addEventListener("click",e=>{if(e.target===el)close()});$s("sup-x").onclick=close;
+ el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}});
+ $s("sup-cp").onclick=async()=>{const st=$s("sup-st");try{await navigator.clipboard.writeText(EMAIL);st.textContent="Copied "+EMAIL+"."}catch(_){st.textContent="Copy failed. The address is "+EMAIL+"."}st.className="mt-st";clearTimeout(st.t);st.t=setTimeout(()=>{st.textContent=""},4000)}}
+function open(){if(!el)build();lastFocus=document.activeElement;el.hidden=false;const x=$s("sup-x");if(x)x.focus()}
+function close(){if(el)el.hidden=true;try{lastFocus&&lastFocus.focus&&lastFocus.focus()}catch(_){}}
+window.__supportOpen=open;
+// sidebar link next to Settings (works signed out too)
+function mount(){if($s("sup-open"))return true;const set=$s("set-open");if(!set)return false;
+ const b=document.createElement("button");b.className="nav";b.id="sup-open";b.type="button";b.innerHTML=ICO+"Support";b.onclick=open;set.before(b);return true}
+if(!mount()){let n=0;const t=setInterval(()=>{if(mount()||++n>40)clearInterval(t)},250)}
+navAdd({id:"nv-support",label:"Support",order:8.5,icon:ICO,onClick:open});
+})()}catch(e){try{console.error("vf_support",e)}catch(_){}}
 
 // ---------- Welcome tour: Next / Back / Skip (with an "are you sure?") (site only; fragment injected into the accounts closure) ----------
 try{(()=>{
@@ -8327,7 +8381,7 @@ window.__modTools={open,close};
 })();
 
 // ui:69-bars.js
-// Dice + Limbo: drag the big bar to set the target. Dice shows nothing until the first roll. Plinko: Low / Medium / High risk.
+// Dice + Limbo: drag the big bar to set the target. Dice shows nothing until the first roll. Plinko: risk and rows.
 (()=>{
 const $i=id=>document.getElementById(id);
 
@@ -8379,23 +8433,27 @@ const $i=id=>document.getElementById(id);
  }
 }
 
-// ---------- Plinko risk: Low / Medium / High (every table returns about 95%) ----------
+// ---------- Plinko: risk (Low / Medium / High) and rows (8-16). Every table returns about 95%. ----------
 {const drop=$i("p-drop");
- const PMT={low:[3.8,1.7,1.15,1.05,.95,.7,.95,1.05,1.15,1.7,3.8],medium:[9.2,3,1.3,1.05,.95,.5,.95,1.05,1.3,3,9.2],high:[79,10,3,.7,.3,.2,.3,.7,3,10,79]};
+ const PMT={"low":{"8":[5.6,2.6,1.3,0.73,0.5,0.73,1.3,2.6,5.6],"9":[5.6,2.9,1.6,0.94,0.59,0.59,0.94,1.6,2.9,5.6],"10":[8.9,4.2,2.1,1.1,0.69,0.51,0.69,1.1,2.1,4.2,8.9],"11":[8.4,4.5,2.5,1.4,0.86,0.57,0.57,0.86,1.4,2.5,4.5,8.4],"12":[10,5.4,3,1.7,1.1,0.67,0.49,0.67,1.1,1.7,3,5.4,10],"13":[8.1,5,3.1,2,1.3,0.85,0.57,0.57,0.85,1.3,2,3.1,5,8.1],"14":[7.1,4.8,3.3,2.2,1.5,1,0.74,0.52,0.74,1,1.5,2.2,3.3,4.8,7.1],"15":[15,8.6,5,3,1.8,1.2,0.78,0.56,0.56,0.78,1.2,1.8,3,5,8.6,15],"16":[16,9.5,5.7,3.5,2.2,1.4,0.94,0.65,0.5,0.65,0.94,1.4,2.2,3.5,5.7,9.5,16]},"medium":{"8":[13,3.5,1.2,0.58,0.41,0.58,1.2,3.5,13],"9":[18,5,1.7,0.75,0.44,0.44,0.75,1.7,5,18],"10":[22,6.7,2.4,1,0.56,0.41,0.56,1,2.4,6.7,22],"11":[24,8.3,3.2,1.4,0.72,0.46,0.46,0.72,1.4,3.2,8.3,24],"12":[33,11,4.4,1.9,0.93,0.54,0.4,0.54,0.93,1.9,4.4,11,33],"13":[43,15,5.9,2.5,1.2,0.67,0.44,0.44,0.67,1.2,2.5,5.9,15,43],"14":[58,20,7.9,3.3,1.6,0.84,0.52,0.4,0.52,0.84,1.6,3.3,7.9,20,58],"15":[88,30,11,4.5,2,1,0.62,0.46,0.46,0.62,1,2,4.5,11,30,88],"16":[110,38,15,6,2.7,1.4,0.77,0.49,0.39,0.49,0.77,1.4,2.7,6,15,38,110]},"high":{"8":[29,4.6,1,0.36,0.21,0.36,1,4.6,29],"9":[43,7.4,1.7,0.52,0.23,0.23,0.52,1.7,7.4,43],"10":[76,12,2.5,0.73,0.31,0.21,0.31,0.73,2.5,12,76],"11":[120,19,4,1.1,0.41,0.23,0.23,0.41,1.1,4,19,120],"12":[170,30,6.4,1.7,0.61,0.29,0.2,0.29,0.61,1.7,6.4,30,170],"13":[260,46,10,2.6,0.88,0.38,0.23,0.23,0.38,0.88,2.6,10,46,260],"14":[420,74,16,4,1.3,0.51,0.26,0.19,0.26,0.51,1.3,4,16,74,420],"15":[620,110,24,6.2,1.9,0.72,0.35,0.22,0.22,0.35,0.72,1.9,6.2,24,110,620],"16":[1000,180,38,9.4,2.8,1,0.45,0.26,0.2,0.26,0.45,1,2.8,9.4,38,180,1000]}};
  if(drop&&typeof PM!=="undefined"){
-  let r="medium";try{const s=localStorage.getItem("plinkoRisk");if(PMT[s])r=s}catch(_){}
+  let r="medium",n=10;try{const s=localStorage.getItem("plinkoRisk");if(PMT[s])r=s;const q=+localStorage.getItem("plinkoRows");if(q>=8&&q<=16)n=q}catch(_){}
   const fld=document.createElement("div");fld.className="field";
   fld.innerHTML='<label id="p-risk-l">Risk</label><div class="seg" id="p-risk" role="group" aria-labelledby="p-risk-l"><button type="button" data-r="low">Low</button><button type="button" data-r="medium">Medium</button><button type="button" data-r="high">High</button></div>';
-  drop.before(fld);
-  const ro=document.querySelector("#v-plinko .readout");
+  const fr=document.createElement("div");fr.className="field";
+  fr.innerHTML='<label for="p-rows">Rows</label><select id="p-rows" class="p-rows">'+[8,9,10,11,12,13,14,15,16].map(k=>'<option value="'+k+'">'+k+'</option>').join("")+'</select>';
+  drop.before(fld);drop.before(fr);
+  const sel=$i("p-rows"),ro=document.querySelector("#v-plinko .readout");
   if(ro){const k=document.createElement("div");k.className="kv";k.innerHTML='Top multiplier<b id="p-top"></b>';ro.prepend(k)}
   const flying=()=>{try{return balls.some(b=>!b.done)||(typeof pInfl!=="undefined"&&pInfl>0)}catch(_){return false}};
-  const apply=v=>{r=v;window.__plinkoRisk=v;PM=PMT[v];try{localStorage.setItem("plinkoRisk",v)}catch(_){}
-    fld.querySelectorAll("button").forEach(b=>{const on=b.dataset.r===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
-    const tp=$i("p-top");if(tp)tp.textContent=PM[0]+"×";try{pDraw()}catch(_){}};
-  fld.addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b||b.dataset.r===r)return;
-    if(flying()){say("p-msg","Wait for your balls to land before changing the risk.","lose");return}apply(b.dataset.r)});
-  apply(r);
+  const apply=()=>{window.__plinkoRisk=r;ROWS=n;DX=Math.min(52,480/(n+1));DY=Math.min(42,(420-TOP-50)/n);PM=PMT[r][n];
+    try{localStorage.setItem("plinkoRisk",r);localStorage.setItem("plinkoRows",n)}catch(_){}
+    fld.querySelectorAll("button").forEach(b=>{const on=b.dataset.r===r;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+    sel.value=String(n);const tp=$i("p-top");if(tp)tp.textContent=PM[0]+"×";try{pDraw()}catch(_){}};
+  const wait=()=>{say("p-msg","Wait for your balls to land before changing the board.","lose")};
+  fld.addEventListener("click",e=>{const b=e.target.closest("button[data-r]");if(!b||b.dataset.r===r)return;if(flying())return wait();r=b.dataset.r;apply()});
+  sel.addEventListener("change",()=>{if(flying()){sel.value=String(n);return wait()}n=+sel.value;apply()});
+  apply();
  }
 }
 })();
