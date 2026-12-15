@@ -8006,12 +8006,29 @@ V.innerHTML='<div class="game"><div class="card panel">'+
 flips.after(V);
 try{titles.wheel="Wheel"}catch(_){}
 function addNav(after){if(!after)return;const b=document.createElement("button");b.className="nav";b.dataset.g="wheel";b.type="button";b.innerHTML=ICO+"Wheel";b.onclick=()=>go("wheel");after.after(b)}
-document.querySelectorAll('.nav[data-g="flips"]').forEach(f=>{if(!f.parentNode.querySelector('.nav[data-g="wheel"]'))addNav(f)});
-{const card=document.querySelector('.gt[data-g="flips"]');if(card&&!document.querySelector('.gt[data-g="wheel"]')){const c=card.cloneNode(true);c.dataset.g="wheel";c.style.setProperty("--a","rgba(96,165,250,.5)");
-  const art=c.querySelector(".art");if(art){let segs="";for(let i=0;i<24;i++){const a0=i/24*Math.PI*2-Math.PI/2,a1=(i+1)/24*Math.PI*2-Math.PI/2,k="grbgrgbgrgbgrgrbgrgbgrgy"[i],cc=COL[k]||COL.g;
-    segs+='<path d="M75 50L'+(75+34*Math.cos(a0)).toFixed(1)+' '+(50+34*Math.sin(a0)).toFixed(1)+'A34 34 0 0 1 '+(75+34*Math.cos(a1)).toFixed(1)+' '+(50+34*Math.sin(a1)).toFixed(1)+'Z" fill="'+cc.c2+'"/>'}
-    art.innerHTML='<svg viewBox="0 0 150 96" aria-hidden="true"><circle cx="75" cy="50" r="37" fill="#1e1b3a"/>'+segs+'<circle cx="75" cy="50" r="13" fill="#141128" stroke="#fbbf24" stroke-width="2"/><path d="M75 20 69 8h12z" fill="#fbbf24"/></svg>'}
-  const nm=c.querySelector(".nm");if(nm)nm.textContent="Wheel";const pl=c.querySelector(".pl");if(pl){pl.remove()}
+// sidebar and tab bar: the Wheel link sits right after Crash, so it is never moved into place later
+document.querySelectorAll('.nav[data-g="crash"]').forEach(f=>{if(!f.parentNode.querySelector('.nav[data-g="wheel"]'))addNav(f)});
+// lobby tile: cloned from the Crash tile (same stagger index, same place in Live games), with its own art
+function wheelArt(){
+  const cx=75,cy=50,R=35,n=24;let defs="",seg="";
+  PK.forEach(k=>{const c=COL[k];defs+='<radialGradient id="wtl'+k+'" gradientUnits="userSpaceOnUse" cx="75" cy="50" r="35"><stop offset=".3" stop-color="'+c.c2+'"/><stop offset="1" stop-color="'+c.c1+'"/></radialGradient>'});
+  for(let i=0;i<n;i++){const k=SEQ[Math.floor(i*N/n)],a0=i/n*Math.PI*2-Math.PI/2,a1=(i+1)/n*Math.PI*2-Math.PI/2,p=a=>(cx+R*Math.cos(a)).toFixed(2)+" "+(cy+R*Math.sin(a)).toFixed(2);
+    seg+='<path d="M'+cx+' '+cy+'L'+p(a0)+'A'+R+' '+R+' 0 0 1 '+p(a1)+'Z" fill="url(#wtl'+k+')" stroke="#0b0a1c" stroke-width=".7"/>'}
+  let lights="";for(let i=0;i<12;i++){const a=i/12*Math.PI*2;lights+='<circle cx="'+(cx+38.6*Math.cos(a)).toFixed(2)+'" cy="'+(cy+38.6*Math.sin(a)).toFixed(2)+'" r="1.3" fill="#fde68a" opacity=".9"/>'}
+  defs+='<radialGradient id="wtlgl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+    '<radialGradient id="wtlsh" gradientUnits="userSpaceOnUse" cx="66" cy="34" r="32"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+    '<linearGradient id="wtlrim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#b45309"/></linearGradient>';
+  return '<svg viewBox="0 0 150 96" aria-hidden="true"><defs>'+defs+'</defs>'+
+    '<circle cx="75" cy="50" r="47" fill="url(#wtlgl)"/>'+
+    '<circle cx="75" cy="50" r="42" fill="#15112e" stroke="url(#wtlrim)" stroke-width="2.6"/>'+lights+
+    seg+'<circle cx="75" cy="50" r="35" fill="url(#wtlsh)"/>'+
+    '<circle cx="75" cy="50" r="11" fill="#120f26" stroke="#fbbf24" stroke-width="2.2"/><circle cx="75" cy="50" r="3.2" fill="#fde68a"/>'+
+    '<path d="M69 3h12l-6 12z" fill="url(#wtlrim)" stroke="#5b2d04" stroke-width="1.1" stroke-linejoin="round"/>'+
+    '<rect x="6" y="6" width="36" height="15" rx="7.5" fill="rgba(15,12,40,.72)" stroke="#fbbf24" stroke-width="1"/><text x="24" y="17" text-anchor="middle" font-family="Russo One,sans-serif" font-size="10" fill="#fff7d6">50×</text>'+
+    '</svg>'}
+{const card=document.querySelector('.gt[data-g="crash"]');if(card&&!document.querySelector('.gt[data-g="wheel"]')){const c=card.cloneNode(true);c.dataset.g="wheel";c.style.setProperty("--a","rgba(96,165,250,.5)");
+  const art=c.querySelector(".art");if(art)art.innerHTML=wheelArt();
+  const nm=c.querySelector(".nm");if(nm)nm.textContent="Wheel";const pl=c.querySelector(".pl");if(pl){pl.removeAttribute("data-pl");pl.textContent="Live round"}
   c.onclick=()=>go("wheel");card.after(c)}}
 
 /* ---------- canvas wheel ---------- */
