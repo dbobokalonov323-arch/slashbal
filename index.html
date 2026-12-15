@@ -6528,7 +6528,7 @@ window.__sendChat=async text=>{
   else renderRow(r.data)};
 
 // ---------- commands (checked again on the server) ----------
-const HELP_ALL=["/profile <user> – open a player's profile","/alt – make this account a test alt of the owner  /alt off – undo","/tip <user> <amt> – send coins from your own balance","/rain <amt> – add coins to the open rain (moderators add free, everyone else pays from their balance)"];
+const HELP_ALL=["/profile <user> – open a player's profile","/new – make this account a test alt of the owner  /new off – undo","/tip <user> <amt> – send coins from your own balance","/rain <amt> – add coins to the open rain (moderators add free, everyone else pays from their balance)"];
 const HELP=["/tag <user> <#color> <name> – give a custom name tag  /untag <user>","/give <user> <amt>  /take <user> <amt>  /set <user> <amt>","/bal <user> – check someone's balance","/announce <text>  /clear  /online","/mute <user>  /unmute <user>  /ban <user> [reason]  /unban <user>","/tools – open the mod tools panel","/mod <user>  /unmod <user>","/tempmod <user> [30m | 2h | 1d] – playtest mod: coin commands only, no moderation or rig (no time = until removed)"];
 const HELP_T=["/give <user> <amt>  /take <user> <amt>  /set <user> <amt>  (use your own name to playtest)","/bal <user> – check someone's balance","/online  /tools – open the tools panel"];
 let onlineNames=[];
@@ -6542,14 +6542,14 @@ async function runCmd(raw){
       balance=Math.max(0,+r.data||0);setBal();try{save()}catch(_){}try{sfx.cash()}catch(_){}}
     catch(_){sysLocal("Tip failed. Try again.")}return}
   if(c==="rain"){const v=Math.floor(amtAt(0));if(!(v>=1)){sysLocal("Usage: /rain <amount>  e.g. /rain 5k");return}try{await window.__rainBE.add(v)}catch(x){sysLocal(String(x&&x.message||x))}return}
-  if(c==="alt"){const off=(p[0]||"").toLowerCase()==="off";
+  if(c==="new"||c==="alt"){const off=(p[0]||"").toLowerCase()==="off";
     try{const r=off?await sb.rpc("alt_link_answer",{ok:false}):await sb.rpc("alt_self_link",{p_owner:p[0]||null});
       if(r.error){sysLocal((r.error.message||"That did not work.").replace(/^.*?:\s*/,""));return}
-      sysLocal(off?"This account is no longer a test alt.":"This account is now a test alt of "+((r.data&&r.data.owner)||"the owner")+". Their Battles and Flips test rig can win against it. Type /alt off to undo.")}
+      sysLocal(off?"This account is no longer a test alt.":"This account is now a test alt of "+((r.data&&r.data.owner)||"the owner")+". Their Battles and Flips test rig can win against it. Type /new off to undo.")}
     catch(_){sysLocal("That did not work. Try again.")}return}
   if(c==="profile"||c==="p"){const n=p[0]||window.__acctName;if(window.__openProfile)window.__openProfile(n);return}
   if(c==="help"&&!(mod||tmp)){HELP_ALL.forEach(sysLocal);return}
-  if(!(mod||tmp)){sysLocal("Only moderators can use other commands. You can use /tip, /rain, /profile and /alt.");return}
+  if(!(mod||tmp)){sysLocal("Only moderators can use other commands. You can use /tip, /rain, /profile and /new.");return}
   if(!mod&&!/^(give|take|set|bal|balance|online|tools|rain)$/.test(c)){sysLocal("Temporary moderators can only use /give /take /set /bal /online and /tools.");return}
   const amtAt2=i=>{const v=parseAmt(p[i]);return Number.isFinite(v)&&v>=0&&v<=1e100?v:NaN};
   const run=async(fn,args)=>{const r=await rpcR(fn,args);if(r.error){sysLocal((r.error.message||"That command failed.").replace(/^.*?:\s*/,""));return null}return r};
@@ -7361,7 +7361,7 @@ function build(){
    '<div class="mt-st" id="ow-st" role="status" aria-live="polite"></div>'+
    '<div class="mt-card"><b>Leaderboards</b><small>Clears the Day, Week, Month and All time boards for everyone. Bet history stays on file, the boards just start again from now.</small><div class="mt-grp"><button class="btn line" id="ow-lb" type="button">Clear leaderboards</button></div></div>'+
    '<div class="mt-card"><b>Reset a player</b><small>Sets their stats and wagered total to 0 (so VIP level and rakeback go back to 0) and removes them from the leaderboards and the race. Their balance stays.</small><div class="mt-grp"><input class="mt-in" id="ow-pl" maxlength="32" placeholder="Username" autocomplete="off" aria-label="Username to reset"><button class="btn line" id="ow-rp" type="button">Reset player</button></div></div>'+
-   '<div class="mt-card"><b>Test alts</b><small>Your Case Battles and Flips test rig also wins against these accounts. To add one, sign into it and type <b>/alt</b> in chat (<b>/alt off</b> unlinks it). Any other real player in the game turns the rig off for that round, and rigged rounds show as rigged in every player\'s history.</small>'+
+   '<div class="mt-card"><b>Test alts</b><small>Your Case Battles and Flips test rig also wins against these accounts. To add one, sign into it and type <b>/new</b> in chat (<b>/new off</b> unlinks it). Any other real player in the game turns the rig off for that round, and rigged rounds show as rigged in every player\'s history.</small>'+
    '<ul class="ow-alts" id="ow-alts" aria-label="Your test alts"></ul></div>'+
    '<div class="mt-card"><b>Daily race</b><small>Coins paid to the top 4 when the race ends. Use 0 for no prize. You can type 5k, 1.5m, 2b.</small>'+
    '<div class="ow-rw">'+[1,2,3,4].map(i=>'<label class="ow-r'+i+'"><span>'+(["1st","2nd","3rd","4th"][i-1])+' place</span><input class="mt-in" id="ow-p'+i+'" inputmode="decimal" autocomplete="off" aria-label="Prize for place '+i+'"></label>').join("")+'</div>'+
