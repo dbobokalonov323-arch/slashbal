@@ -7943,12 +7943,12 @@ const css=document.createElement("style");css.textContent=`
 #v-wheel .wh-hist{display:flex;gap:5px;flex-wrap:nowrap;overflow:hidden;min-height:24px;margin-bottom:8px}
 #v-wheel .wh-hist span{flex:none;display:grid;place-items:center;min-width:34px;height:24px;padding:0 6px;border-radius:7px;font:700 11.5px var(--font-body);color:var(--tx);background:linear-gradient(180deg,var(--c1),var(--c2))}
 #v-wheel .wh-hist span.rg{outline:1px dashed rgba(255,255,255,.6);outline-offset:-3px}
-#v-wheel .wh-wrap{position:relative;width:min(100%,420px);aspect-ratio:1;margin:4px auto 6px}
+#v-wheel .wh-wrap{position:relative;width:min(100%,460px);aspect-ratio:1;margin:10px auto 8px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55))}
 #v-wheel .wh-wrap canvas{width:100%;height:100%;display:block}
-#v-wheel .wh-ptr{position:absolute;left:50%;top:-4px;width:26px;height:30px;transform:translateX(-50%);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));z-index:2}
+#v-wheel .wh-ptr{position:absolute;left:50%;top:-14px;width:40px;height:48px;transform:translateX(-50%);transform-origin:50% 31%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));z-index:2;transition:transform .05s linear}
 #v-wheel .wh-mid{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}
-#v-wheel .wh-mid div{display:grid;gap:2px;place-items:center;width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2a2552,#141128);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 8px 30px rgba(0,0,0,.5);padding:8px}
-#v-wheel .wh-big{font:400 clamp(22px,6vw,34px)/1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
+#v-wheel .wh-mid div{display:grid;gap:3px;place-items:center;align-content:center;width:40%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#2c2658,#120f26 70%);box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -10px 24px rgba(0,0,0,.5),0 0 0 2px rgba(251,191,36,.35),0 10px 30px rgba(0,0,0,.55);padding:10px;transition:background .35s,box-shadow .35s}#v-wheel .wh-mid[data-k=g] div{background:radial-gradient(circle at 50% 30%,#64748b,#1e293b 75%);box-shadow:0 0 0 2px #cbd5e1,0 0 40px rgba(148,163,184,.55)}#v-wheel .wh-mid[data-k=r] div{background:radial-gradient(circle at 50% 30%,#f05264,#6b0f1c 75%);box-shadow:0 0 0 2px #fecdd3,0 0 44px rgba(239,74,90,.6)}#v-wheel .wh-mid[data-k=b] div{background:radial-gradient(circle at 50% 30%,#4b86ff,#102a7a 75%);box-shadow:0 0 0 2px #bfdbfe,0 0 44px rgba(61,123,255,.6)}#v-wheel .wh-mid[data-k=y] div{background:radial-gradient(circle at 50% 30%,#ffe08a,#a35f04 75%);box-shadow:0 0 0 2px #fff3b0,0 0 60px rgba(251,191,36,.8)}#v-wheel .wh-mid[data-k=y] .wh-big,#v-wheel .wh-mid[data-k=y] .wh-sm{color:#2b1700}#v-wheel .wh-mid[data-k=g] .wh-big,#v-wheel .wh-mid[data-k=r] .wh-big,#v-wheel .wh-mid[data-k=b] .wh-big{animation:whpop .45s cubic-bezier(.2,1.6,.4,1)}#v-wheel .wh-mid[data-k=y] .wh-big{animation:whpop .6s cubic-bezier(.2,1.8,.4,1)}@keyframes whpop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}#v-wheel .wh-mid[data-k=spin] .wh-sm:first-child{animation:whblink 1s ease-in-out infinite}@keyframes whblink{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){#v-wheel .wh-mid .wh-big,#v-wheel .wh-mid .wh-sm{animation:none!important}}
+#v-wheel .wh-big{font:400 clamp(26px,7vw,42px)/1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.45);min-height:1em}
 #v-wheel .wh-sm{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
 #v-wheel .wh-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:2px 0 10px}
 #v-wheel .wh-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--violet-soft));transition:width .25s linear}
@@ -7995,7 +7995,7 @@ V.innerHTML='<div class="game"><div class="card panel">'+
  '</div><div class="card stage"><div class="stage-h"><h2>Wheel</h2><span class="tag">'+ICO+'Everyone spins together</span></div>'+
  '<div class="wh-hist" id="wh-hist" role="list" aria-label="Recent results"></div>'+
  '<div class="wh-bar" aria-hidden="true"><i id="wh-barf"></i></div>'+
- '<div class="wh-wrap"><svg class="wh-ptr" viewBox="0 0 26 30" aria-hidden="true"><path d="M13 29 2 5Q1 1 5 1h16q4 0 3 4z" fill="#fbbf24" stroke="#78350f" stroke-width="1.5"/></svg>'+
+ '<div class="wh-wrap"><svg class="wh-ptr" viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="whpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><path d="M20 46 5 14a15 15 0 1 1 30 0z" fill="url(#whpg)" stroke="#5b2d04" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="15" r="5.5" fill="#1a1538" stroke="#fde68a" stroke-width="1.4"/><path d="M12 9q4-5 10-5" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'+
  '<canvas id="wh-cv" role="img" aria-label="Wheel"></canvas><div class="wh-mid"><div><span class="wh-sm" id="wh-s1">Loading</span><span class="wh-big" id="wh-s2">…</span><span class="wh-sm" id="wh-s3"></span></div></div></div>'+
  '<div class="msg" id="wh-msg" role="status"></div>'+
  '<div class="wh-sec"><h3 id="wh-rl">Bets this round</h3><small id="wh-cnt"></small></div>'+
@@ -8015,21 +8015,60 @@ document.querySelectorAll('.nav[data-g="flips"]').forEach(f=>{if(!f.parentNode.q
   c.onclick=()=>go("wheel");card.after(c)}}
 
 /* ---------- canvas wheel ---------- */
-const cvs=$w("wh-cv"),ctx=cvs.getContext("2d");
-function size(){const r=cvs.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(60,Math.round(r.width*d));if(cvs.width!==w){cvs.width=w;cvs.height=w}return w}
+const cvs=$w("wh-cv"),ctx=cvs.getContext("2d"),ptr=V.querySelector(".wh-ptr");
+function size(){const r=cvs.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(60,Math.round(r.width*d));if(cvs.width!==w){cvs.width=w;cvs.height=w;base=null}return w}
 const rest=seg=>-(seg*STEP);              // wheel angle that puts segment seg under the pointer
-let ang=0,hl=null;                        // current angle, highlighted colour after a spin
-function draw(){const W=size(),R=W/2,c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);c.translate(R,R);
-  const ro=R*.97,ri=R*.5;
-  c.beginPath();c.arc(0,0,ro+R*.02,0,Math.PI*2);c.fillStyle="#0e0c20";c.fill();
-  for(let i=0;i<N;i++){const k=SEQ[i],a0=ang+i*STEP-STEP/2-Math.PI/2,a1=a0+STEP,col=COL[k];
-    const g=c.createRadialGradient(0,0,ri,0,0,ro);g.addColorStop(0,col.c2);g.addColorStop(1,col.c1);
-    c.beginPath();c.arc(0,0,ro,a0,a1);c.arc(0,0,ri,a1,a0,true);c.closePath();c.fillStyle=g;
-    c.globalAlpha=hl&&hl!==k?.28:1;c.fill();c.globalAlpha=1;
-    c.strokeStyle="rgba(10,8,30,.55)";c.lineWidth=Math.max(1,R*.006);c.stroke();
-    if(k==="y"){c.save();c.rotate(a0+STEP/2+Math.PI/2);c.fillStyle="#2b1a00";c.font="700 "+Math.round(R*.055)+"px system-ui,sans-serif";c.textAlign="center";c.fillText("50×",0,-ro+R*.1);c.restore()}}
-  c.beginPath();c.arc(0,0,ri,0,Math.PI*2);c.strokeStyle="rgba(255,255,255,.12)";c.lineWidth=R*.015;c.stroke();
-  c.beginPath();c.arc(0,0,ro+R*.01,0,Math.PI*2);c.strokeStyle="rgba(251,191,36,.55)";c.lineWidth=R*.012;c.stroke()}
+let ang=0,hl=null,hlAt=0,base=null,spinT=0,lastAng=0,lastT=0,speed=0,prog=0;
+const FACE={g:["#5b6b84","#2f3a4d","#e9eef6"],r:["#ef4a5a","#8f1527","#fff1f2"],b:["#3d7bff","#1638a8","#eef4ff"],y:["#ffd76a","#c77a06","#2b1700"]};
+// the static wheel face (segments, labels, rim) is drawn once into an offscreen canvas and rotated each frame
+function face(W){const k=document.createElement("canvas");k.width=W;k.height=W;const c=k.getContext("2d"),R=W/2;c.translate(R,R);
+  const ro=R*.86,ri=R*.47;
+  for(let i=0;i<N;i++){const s=SEQ[i],a0=i*STEP-STEP/2-Math.PI/2,a1=a0+STEP,[c1,c2,tx]=FACE[s];
+    const g=c.createRadialGradient(0,0,ri,0,0,ro);g.addColorStop(0,c2);g.addColorStop(.55,c1);g.addColorStop(1,c2);
+    c.beginPath();c.arc(0,0,ro,a0,a1);c.arc(0,0,ri,a1,a0,true);c.closePath();c.fillStyle=g;c.fill();
+    // soft top-light on each segment
+    const sh=c.createRadialGradient(0,0,ro*.7,0,0,ro);sh.addColorStop(0,"rgba(255,255,255,0)");sh.addColorStop(1,"rgba(255,255,255,.14)");c.fillStyle=sh;c.fill();
+    c.strokeStyle="rgba(8,6,22,.75)";c.lineWidth=Math.max(1,R*.007);c.stroke();
+    // multiplier label, reading outwards
+    c.save();c.rotate(a0+STEP/2);c.translate(ro*.76,0);
+    c.fillStyle=tx;c.textAlign="center";c.textBaseline="middle";c.font="800 "+Math.round(R*(s==="y"?.074:.068))+"px 'Chakra Petch',system-ui,sans-serif";
+    c.shadowColor="rgba(0,0,0,.45)";c.shadowBlur=R*.01;c.fillText(COL[s].m+"×",0,0);c.restore()}
+  // inner rim
+  c.beginPath();c.arc(0,0,ri,0,Math.PI*2);c.lineWidth=R*.028;const ig=c.createLinearGradient(0,-ri,0,ri);ig.addColorStop(0,"#3b2f6e");ig.addColorStop(1,"#14102b");c.strokeStyle=ig;c.stroke();
+  c.beginPath();c.arc(0,0,ri+R*.014,0,Math.PI*2);c.lineWidth=R*.004;c.strokeStyle="rgba(251,191,36,.55)";c.stroke();
+  // pegs between segments
+  for(let i=0;i<N;i++){const a=i*STEP-STEP/2-Math.PI/2,x=Math.cos(a)*ro*.985,y=Math.sin(a)*ro*.985;
+    const pg=c.createRadialGradient(x-R*.004,y-R*.004,0,x,y,R*.013);pg.addColorStop(0,"#fff8dc");pg.addColorStop(1,"#a16207");c.fillStyle=pg;c.beginPath();c.arc(x,y,R*.011,0,Math.PI*2);c.fill()}
+  return k}
+function draw(t){const W=size(),R=W/2,c=ctx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);c.translate(R,R);
+  const ro=R*.86,rb=R*.975;
+  // outer bezel with lights
+  const bz=c.createLinearGradient(-R,-R,R,R);bz.addColorStop(0,"#3a2f6b");bz.addColorStop(.5,"#1a1538");bz.addColorStop(1,"#3a2f6b");
+  c.beginPath();c.arc(0,0,rb,0,Math.PI*2);c.fillStyle=bz;c.fill();
+  c.beginPath();c.arc(0,0,rb,0,Math.PI*2);c.lineWidth=R*.012;c.strokeStyle="rgba(251,191,36,.75)";c.stroke();
+  c.beginPath();c.arc(0,0,ro+R*.012,0,Math.PI*2);c.lineWidth=R*.01;c.strokeStyle="rgba(251,191,36,.45)";c.stroke();
+  const L=36,spinning=speed>.0005,won=hl&&!spinning;
+  for(let i=0;i<L;i++){const a=i/L*Math.PI*2-Math.PI/2,x=Math.cos(a)*(ro+(rb-ro)/2+R*.005),y=Math.sin(a)*(ro+(rb-ro)/2+R*.005);
+    let on=.35+.25*Math.sin(t/600+i*.9);
+    if(spinning)on=((Math.floor(t/70)+i)%4===0)?1:.25;
+    else if(won)on=((Math.floor(t/220)+i)%2===0)?1:.35;
+    const lc=won?(FACE[hl][0]):"#fde68a";
+    c.globalAlpha=on;c.fillStyle=lc;c.shadowColor=lc;c.shadowBlur=R*.04*on;c.beginPath();c.arc(x,y,R*.012,0,Math.PI*2);c.fill()}
+  c.globalAlpha=1;c.shadowBlur=0;
+  // rotating face
+  if(!base||base.width!==W)base=face(W);
+  c.save();c.rotate(ang);c.drawImage(base,-R,-R,W,W);c.restore();
+  // dim the losing colours and glow the winning segment after a spin
+  if(won){const fade=Math.min(1,(t-hlAt)/350),ri=R*.47;
+    for(let i=0;i<N;i++){if(SEQ[i]===hl)continue;const a0=ang+i*STEP-STEP/2-Math.PI/2;c.beginPath();c.arc(0,0,ro,a0,a0+STEP);c.arc(0,0,ri,a0+STEP,a0,true);c.closePath();c.fillStyle="rgba(10,8,28,"+(.55*fade)+")";c.fill()}
+    const a0=-STEP/2-Math.PI/2,pulse=.6+.4*Math.sin(t/180);
+    c.beginPath();c.arc(0,0,ro+R*.004,a0,a0+STEP);c.arc(0,0,R*.47,a0+STEP,a0,true);c.closePath();
+    c.lineWidth=R*.012;c.strokeStyle="rgba(255,255,255,"+(.9*fade)+")";c.shadowColor=FACE[hl][0];c.shadowBlur=R*.08*pulse;c.stroke();c.shadowBlur=0}
+  // glass shine
+  const gl=c.createLinearGradient(0,-R,0,R*.2);gl.addColorStop(0,"rgba(255,255,255,.10)");gl.addColorStop(1,"rgba(255,255,255,0)");
+  c.beginPath();c.arc(0,0,ro,Math.PI*1.08,Math.PI*1.92);c.arc(0,0,R*.5,Math.PI*1.92,Math.PI*1.08,true);c.closePath();c.fillStyle=gl;c.fill();
+  // countdown ring around the hub
+  if(prog>0&&prog<1){c.beginPath();c.arc(0,0,R*.445,-Math.PI/2,-Math.PI/2+Math.PI*2*prog);c.lineWidth=R*.018;c.lineCap="round";c.strokeStyle="#a78bfa";c.shadowColor="#8b5cf6";c.shadowBlur=R*.03;c.stroke();c.shadowBlur=0;c.lineCap="butt"}}
 
 /* ---------- state ---------- */
 let st=null,off=0,busy=false,polling=false,lastPoll=0,lastErr="",raf=0,lastTickSeg=-1;
@@ -8039,18 +8078,24 @@ const viewOn=()=>V.classList.contains("on")&&!document.hidden;
 const signed=()=>!!window.__acctName&&!document.documentElement.hasAttribute("data-guest");
 function intoRound(){if(!st||!st.cur)return null;return st.cur.phase==="bet"?st.cur:st.next}
 function prevRest(r){const h=st&&st.hist?st.hist.find(x=>x.no===r.no-1):null;return h?rest(h.r):0}
-function spinAngle(r,t){ // deterministic for every player: from the last result to this result, ease-out over the spin
-  const a0=prevRest(r),tgt=rest(r.result),dur=Math.max(1000,(r.t_end-r.t_go)-500),p=Math.min(1,Math.max(0,(t-r.t_go)/dur));
-  let d=((tgt-a0)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);d+=Math.PI*2*5;
-  if(reduce())return tgt;const e=1-Math.pow(1-p,4);return a0+d*e}
-function frame(){raf=0;if(!viewOn())return;const t=now(),c=st&&st.cur,s1=$w("wh-s1"),s2=$w("wh-s2"),s3=$w("wh-s3"),bar=$w("wh-barf");
+function spinAngle(r,t){ // deterministic for every player: from the last result to this result; long ease-out, then a small settle past the peg and back
+  const a0=prevRest(r),tgt=rest(r.result),dur=Math.max(1000,(r.t_end-r.t_go)-700),p=Math.min(1,Math.max(0,(t-r.t_go)/dur));
+  let d=((tgt-a0)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);d+=Math.PI*2*6;
+  if(reduce())return tgt;
+  const e=1-Math.pow(1-p,5),over=p>.82?Math.sin(Math.PI*(p-.82)/.18)*STEP*.32:0;
+  return a0+d*e+over}
+function frame(){raf=0;if(!viewOn())return;const t=now(),c=st&&st.cur,s1=$w("wh-s1"),s2=$w("wh-s2"),s3=$w("wh-s3"),bar=$w("wh-barf"),mid=V.querySelector(".wh-mid");
   if(c){
-    if(c.phase==="bet"||t<c.t_go){hl=null;ang=prevRest(c);const left=Math.max(0,(c.t_go-t)/1000);s1.textContent="Spinning in";s2.textContent=left.toFixed(1)+"s";s3.textContent="Round #"+c.no;bar.style.width=Math.min(100,100*(1-left/Math.max(1,(c.t_go-c.t_bet)/1000)))+"%"}
-    else if(c.result!=null){ang=spinAngle(c,t);const k=SEQ[c.result];
-      const seg=(Math.round(-ang/STEP)%N+N)%N;if(seg!==lastTickSeg&&t<c.t_end-400){lastTickSeg=seg;try{sfx.tick()}catch(_){}}
-      if(t>=c.t_end-400||reduce()){hl=k;s1.textContent=COL[k].n;s2.textContent=COL[k].m+"×";s3.textContent="Round #"+c.no;bar.style.width="100%"}
-      else{hl=null;s1.textContent="Spinning";s2.textContent="…";s3.textContent="Round #"+c.no;bar.style.width="100%"}}}
-  draw();raf=requestAnimationFrame(frame)}
+    if(c.phase==="bet"||t<c.t_go){if(hl)mid.dataset.k="";hl=null;ang=prevRest(c);const tot=Math.max(1,(c.t_go-c.t_bet)/1000),left=Math.max(0,(c.t_go-t)/1000);prog=left/tot;
+      s1.textContent="Spinning in";s2.textContent=left.toFixed(1)+"s";s3.textContent="Round #"+String(c.no).slice(-5);bar.style.width=Math.min(100,100*(1-left/tot))+"%";mid.dataset.k=""}
+    else if(c.result!=null){ang=spinAngle(c,t);prog=0;const k=SEQ[c.result];
+      const seg=(Math.round(-ang/STEP)%N+N)%N;if(seg!==lastTickSeg&&t<c.t_end-700){lastTickSeg=seg;try{sfx.tick()}catch(_){}}
+      if(t>=c.t_end-650||reduce()){if(hl!==k){hl=k;hlAt=t}s1.textContent=COL[k].n;s2.textContent=COL[k].m+"×";s3.textContent="Round #"+String(c.no).slice(-5);bar.style.width="100%";mid.dataset.k=k}
+      else{hl=null;s1.textContent="Spinning";s2.textContent="";s3.textContent="Round #"+String(c.no).slice(-5);bar.style.width="100%";mid.dataset.k="spin"}}}
+  // speed and pointer flick: the pointer is knocked sideways as each peg passes, harder the faster the wheel turns
+  const dt=Math.max(1,t-lastT);speed=Math.abs(ang-lastAng)/dt;lastAng=ang;lastT=t;
+  if(ptr){const ph=((-ang/STEP)+.5)%1,near=Math.max(0,1-Math.min(ph,1-ph)/.22),fl=reduce()?0:Math.min(26,speed*900)*near;ptr.style.transform="translateX(-50%) rotate("+(-fl).toFixed(1)+"deg)"}
+  draw(t);raf=requestAnimationFrame(frame)}
 function kick(){if(!raf&&viewOn())raf=requestAnimationFrame(frame)}
 
 /* ---------- painting the panels ---------- */
