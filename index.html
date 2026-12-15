@@ -7497,8 +7497,8 @@ function build(){
   el.innerHTML='<div class="mbox pf-box" role="dialog" aria-modal="true" aria-labelledby="pf-h"><div class="mh"><h2 id="pf-h">Profile</h2><button class="icon-btn" type="button" data-x aria-label="Close profile">'+X+'</button></div><div id="pf-b"></div></div>';
   document.body.appendChild(el);
   el.addEventListener("click",e=>{if(e.target===el){close();return}const t=e.target.closest("button");if(!t)return;
-    if(t.hasAttribute("data-x"))close();else if(t.dataset.pick)setPick(t.dataset.pick);else if(t.dataset.q){const a=$p("pf-ta");if(a){a.value=t.dataset.q;a.focus()}}else if(t.id==="pf-tgo")sendTip()});
-  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pf-ta"){e.preventDefault();sendTip()}});
+    if(t.hasAttribute("data-x"))close();else if(t.dataset.pick)setPick(t.dataset.pick);else if(t.dataset.q){const a=$p("pf-ta");if(a){a.value=t.dataset.q;a.focus()}}else if(t.id==="pf-tgo")sendTip();else if(t.dataset.gq){const a=$p("pf-ga");if(a){a.value=t.dataset.gq;a.focus()}}else if(t.id==="pf-ggo")sendGive()});
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pf-ta"){e.preventDefault();sendTip()}if(e.key==="Enter"&&e.target.id==="pf-ga"){e.preventDefault();sendGive()}});
   el.addEventListener("change",e=>{if(e.target.id==="pf-hide")setHide(e.target.checked)});
   el.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();close()}})}
 function close(){if(!el)return;el.hidden=true;document.documentElement.style.overflow="";try{lastFocus&&lastFocus.focus&&lastFocus.focus()}catch(_){}}
@@ -7529,7 +7529,17 @@ function paint(){
       '<label class="pf-sw"><input type="checkbox" id="pf-hide" '+(p.hide?"checked":"")+' aria-label="Hide my name"><i></i></label></div></section><div class="pf-msg" id="pf-msg" role="status"></div>'}
   else if(window.__acctName&&p.u&&p.u.toLowerCase()!==String(window.__acctName).toLowerCase()){
     h+='<section class="pf-sec"><h3>Tip '+esc(p.u)+'</h3><div class="pf-tip"><div class="pf-q"><button type="button" data-q="1000">1k</button><button type="button" data-q="10000">10k</button><button type="button" data-q="100000">100k</button><button type="button" data-q="1000000">1m</button></div><input id="pf-ta" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" aria-label="Tip amount"><button type="button" class="btn" id="pf-tgo">Send tip</button></div></section><div class="pf-msg" id="pf-msg" role="status"></div>'}
+  if(p.bal!=null)h+='<section class="pf-sec"><h3>Give coins (staff)</h3><p class="pf-sub" style="margin:-4px 0 10px">Adds coins to '+esc(p.u)+'. Does not come out of your balance.</p><div class="pf-tip"><div class="pf-q"><button type="button" data-gq="1000000">1m</button><button type="button" data-gq="1000000000">1b</button><button type="button" data-gq="1000000000000">1t</button><button type="button" data-gq="1000000000000000">1qd</button></div><input id="pf-ga" inputmode="decimal" placeholder="Amount, e.g. 5m" autocomplete="off" aria-label="Amount to give"><button type="button" class="btn" id="pf-ggo">Give</button></div><div class="pf-msg" id="pf-gmsg" role="status"></div></section>';
   b.innerHTML=h}
+function gsay(t,bad){const m=$p("pf-gmsg");if(m){m.textContent=t||"";m.className="pf-msg"+(bad?" bad":"")}}
+async function sendGive(){if(busy||!cur||cur.bal==null)return;const a=$p("pf-ga"),v=Math.floor(parseAmt(a&&a.value));
+  if(!(v>=1)){gsay("Enter an amount, e.g. 5m.",true);return}
+  busy=true;const g=$p("pf-ggo");if(g)g.disabled=true;const who=cur.u;
+  try{const r=await sb.rpc("mod_give",{target:who,amt:v});
+    if(r.error){gsay((r.error.message||"Give failed.").replace(/^.*?:\s*/,""),true)}
+    else{cur.bal=(+cur.bal||0)+v;busy=false;paint();gsay("Gave "+fmt(v)+" to "+who+".");return}}
+  catch(_){gsay("Give failed. Try again.",true)}
+  busy=false;if(g)g.disabled=false}
 async function sendTip(){if(busy||!cur||cur.self)return;const a=$p("pf-ta"),v=Math.floor(parseAmt(a&&a.value));
   if(!(v>=1)){say("Enter an amount, e.g. 5k.",true);return}
   if(v>balance){say("You do not have enough coins.",true);return}
