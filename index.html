@@ -6517,7 +6517,7 @@ function renderRow(r){
   if(r.kind==="clear"){$$a("msgs").innerHTML="";return}
   const mine=!!me&&r.user_id===me.id,sys=r.kind==="sys";
   addMsg(sys?"System":String(r.username||"?").slice(0,16),String(r.text||"").slice(0,220),mine);
-  const l=$$a("msgs").lastElementChild;if(!l)return;l.dataset.id=r.id;
+  const l=$$a("msgs").lastElementChild;if(!l)return;l.dataset.id=r.id;{const ts=Date.parse(r.created_at||"");if(ts>0)l.dataset.ts=ts}
   if(sys)l.classList.add("sys");else if(r.is_owner||r.is_mod){const b=l.querySelector("b");if(b){const i=document.createElement("i");i.className="mod-b"+(r.is_owner?" owner-b":"");i.textContent=r.is_owner?"OWNER":"MOD";b.append(i)}}
   if(!sys&&r.user_id){try{window.__tagRow&&window.__tagRow(l,r.user_id,String(r.username||"").slice(0,16))}catch(_){}}}
 async function startChat(){
@@ -8578,7 +8578,7 @@ function polish(m){
     const av=m.querySelector('.av');if(av){av.innerHTML=ICONS[kind]||ICONS.info;av.removeAttribute('style')}
   }else{
     const b=m.querySelector('.bd b');
-    if(b&&!m.querySelector('.bd time')){const tm=document.createElement('time');const d=new Date();tm.textContent=d.getHours()%12||12;tm.textContent+=':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()<12?' am':' pm');m.querySelector('.bd').append(tm)}
+    if(b&&!m.querySelector('.bd time')){const tm=document.createElement('time');const d=new Date(+m.dataset.ts||Date.now());tm.textContent=d.getHours()%12||12;tm.textContent+=':'+String(d.getMinutes()).padStart(2,'0')+(d.getHours()<12?' am':' pm');m.querySelector('.bd').append(tm)}
   }
 }
 function run(){const box=document.getElementById('msgs');if(!box)return false;
