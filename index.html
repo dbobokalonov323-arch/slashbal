@@ -2936,6 +2936,7 @@ html:not([data-owner="1"]) .sw:has([data-k="rpsPvp"]),html:not([data-owner="1"])
     <label class="sw"><span>Coinflip: always win</span><input type="checkbox" role="switch" data-k="coinflip" checked><i class="knob"></i></label>
     <label class="sw"><span>Hilo: always correct</span><input type="checkbox" role="switch" data-k="hilo" checked><i class="knob"></i></label>
     <label class="sw"><span>Towers: never bomb</span><input type="checkbox" role="switch" data-k="towers" checked><i class="knob"></i></label>
+    <label class="sw"><span>Balpop: never pops</span><input type="checkbox" role="switch" data-k="balpop" checked><i class="knob"></i></label>
     <label class="sw"><span>Blackjack: you win the hand</span><input type="checkbox" role="switch" data-k="blackjack" checked><i class="knob"></i></label>
     <label class="sw"><span>Cases: top prizes</span><input type="checkbox" role="switch" data-k="cases" checked><i class="knob"></i></label>
     <label class="sw"><span>Crossing: never hit</span><input type="checkbox" role="switch" data-k="crossing" checked><i class="knob"></i></label>
@@ -2974,7 +2975,7 @@ const IC=Object.fromEntries(['gem','bomb','check','copy'].map(n=>[n,`<svg class=
 const $=id=>document.getElementById(id),$$=s=>document.querySelectorAll(s);
 const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);for(const[v,s]of[[1e18,"Qi"],[1e15,"Qa"],[1e12,"T"],[1e9,"B"]])if(a>=v)return (Math.round(n/v*100)/100)+s;return n.toLocaleString("en-US")},rnd=n=>Math.floor(Math.random()*n);
 let balance=1000;const st={r:0,w:0,p:0,streak:0,best:0};
-const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,rps:true,roulette:true,rpsPvp:false,pvpTest:false,jackpotWin:false,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
+const rig={crashSpd:1,crashAt:0,crashOnce:false,on:true,luck:100,mines:true,crash:true,dice:true,plinko:true,limbo:true,keno:true,coinflip:true,hilo:true,towers:true,blackjack:true,cases:true,crossing:true,rps:true,roulette:true,wheel:true,balpop:true,rpsPvp:false,pvpTest:false,jackpotWin:false,crashMin:10,plinkoBest:true,peek:false,inf:false,mute:false};
 const hit=g=>window.__mod&&rig.on&&rig[g]&&Math.random()*100<rig.luck;
 function setBal(){$("bal").textContent=fmt(balance);profile()}
 function debit(a){if(window.__SRV){window.__lm=(window.__lm||0)+1;return}wag+=a;balance-=a;setBal()}
@@ -6670,7 +6671,7 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#se
 // ---------- SERVER LAYER (fragment: build.py injects this into the accounts closure, just before boot()) ----------
 // Games never decide money outcomes on the public site. They call SRV.call("<sql function>", args), animate what the server says,
 // and sync the balance from the response. See mods/FAIR_CONTRACT.md.
-const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","rps","roulette","rpsPvp","pvpTest","jackpotWin","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
+const RIGKEYS=["on","luck","mines","crash","dice","plinko","limbo","keno","coinflip","hilo","towers","blackjack","cases","crossing","rps","roulette","wheel","balpop","rpsPvp","pvpTest","jackpotWin","plinkoBest","peek","inf","crashOnce","crashAt","crashMin","crashSpd"];
 let rigSent="",rigBusy=null;
 async function pushRig(){
   if(!mod||!sb||!loaded)return;
@@ -6775,6 +6776,231 @@ window.__adminLogOpen=open;
 // the menu entry only exists for the owner
 let added=false;const iv=setInterval(()=>{if(added){clearInterval(iv);return}if(window.__owner&&window.__acctName){added=true;navAdd({id:"nv-adminlog",label:"Admin log",order:7.5,icon:ICO,onClick:open})}},800);
 })()}catch(e){try{console.error("vf_adminlog",e)}catch(_){}}
+
+// ---------- Balpop: pump the balloon, cash out before it pops (site only; fragment injected into the accounts closure) ----------
+// Server: balpop_start / balpop_pump / balpop_cash / balpop_state in site/fair_balpop.sql. The pop point stays on the server.
+// Multipliers mirror SQL public._mines_mult(k, pops): 0.95 × product of (25 - i) / (25 - pops - i).
+try{(()=>{
+const DIFF={easy:{n:"Easy",p:1,c1:"#5eead4",c2:"#0f766e",c3:"#134e4a"},medium:{n:"Medium",p:3,c1:"#c4b5fd",c2:"#7c3aed",c3:"#3b0f8c"},hard:{n:"Hard",p:5,c1:"#f9a8d4",c2:"#db2777",c3:"#6b0f3a"},expert:{n:"Expert",p:10,c1:"#fca5a5",c2:"#dc2626",c3:"#6b0d0d"}};
+const MULT=(k,m)=>{let r=.95;for(let i=0;i<k;i++)r*=(25-i)/(25-m-i);return r};
+const S=()=>window.__SRV;
+const $b=id=>document.getElementById(id);
+const money=n=>{try{return fmt(n)}catch(_){return String(Math.floor(n))}};
+const fx=m=>(m>=1000?Math.floor(m).toLocaleString("en-US"):(+m).toFixed(2))+"×";
+const reduce=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+const signed=()=>!!window.__acctName&&!document.documentElement.hasAttribute("data-guest");
+const play=k=>{try{sfx[k]&&sfx[k]()}catch(_){}};
+const ICO='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15c3.900 0 6-3.400 6-6.700A6 6 0 0 0 6 8.300C6 11.600 8.100 15 12 15z"/><path d="m10.800 15 1.200 1.700 1.200-1.700"/><path d="M12 16.700c0 2.300-2 2.300-2 4.300"/></svg>';
+
+/* ---------- styles ---------- */
+const css=document.createElement("style");css.textContent=`
+#v-balpop .bp-name b{color:var(--gold)}
+#v-balpop .acts .btn{min-height:46px}
+#v-balpop .bp-info{margin-top:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,rgba(255,255,255,.03))}
+#v-balpop .bp-info summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:0 14px;font-weight:700;font-size:13px;color:var(--mute)}
+#v-balpop .bp-info summary::-webkit-details-marker{display:none}#v-balpop .bp-info summary::after{content:"+";font-size:17px}#v-balpop .bp-info[open] summary::after{content:"−"}
+#v-balpop .bp-info .readout{margin:0 10px 10px}
+#v-balpop .bp-peek{margin:0;font-size:12px;color:#fcd34d;min-height:0}#v-balpop .bp-peek:empty{display:none}
+#v-balpop .bp-guest{padding:10px 12px;border-radius:12px;border:1px dashed var(--line);color:var(--mute);font-size:13px}
+#v-balpop .bp-stage{position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(120% 80% at 50% 0%,rgba(124,58,237,.28),transparent 60%),radial-gradient(90% 60% at 50% 100%,rgba(15,12,40,.9),transparent 70%),linear-gradient(180deg,#1a1640,#0f0d24);border:1px solid var(--line);min-height:360px;margin-top:4px}
+#v-balpop .bp-stage.shake{animation:bpShake .42s cubic-bezier(.36,.07,.19,.97)}
+@keyframes bpShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+#v-balpop .bp-hud{position:absolute;left:0;right:0;top:12px;display:grid;justify-items:center;gap:2px;z-index:2;pointer-events:none;text-align:center}
+#v-balpop .bp-big{font:400 clamp(34px,7vw,50px)/1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 3px 18px rgba(0,0,0,.5)}
+#v-balpop .bp-big.win{color:#6ee7b7}#v-balpop .bp-big.lose{color:#fda4af}
+#v-balpop .bp-sub{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+#v-balpop .bp-sub b{color:var(--ink);letter-spacing:0}
+#v-balpop svg.bp-scene{display:block;width:100%;height:auto;max-height:440px;margin:0 auto}
+#v-balpop .bp-grow{transform-box:view-box;transform-origin:200px 306px;transition:transform .38s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+#v-balpop .bp-bump{transform-box:view-box;transform-origin:200px 306px}
+#v-balpop .bp-bump.go{animation:bpBump .38s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bpBump{0%{transform:scale(1.07,.95)}45%{transform:scale(.97,1.04)}100%{transform:scale(1)}}
+#v-balpop .bp-wob{transform-box:view-box;transform-origin:200px 306px}
+#v-balpop .bp-wob.t1{animation:bpWob 2.4s ease-in-out infinite}#v-balpop .bp-wob.t2{animation:bpWob 1.1s ease-in-out infinite}#v-balpop .bp-wob.t3{animation:bpWob .45s ease-in-out infinite}
+@keyframes bpWob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+#v-balpop .bp-fly{transform-box:view-box;transform-origin:200px 306px}
+#v-balpop .bp-fly.go{animation:bpFly 1.3s cubic-bezier(.45,0,.55,1) forwards}
+@keyframes bpFly{0%{transform:translate(0,0)}100%{transform:translate(40px,-460px) rotate(10deg);opacity:0}}
+#v-balpop .bp-handle{transition:transform .16s cubic-bezier(.5,0,.5,1)}
+#v-balpop .bp-handle.dn{transform:translateY(34px)}
+#v-balpop .bp-shreds{position:absolute;inset:0;pointer-events:none;z-index:3}
+#v-balpop .bp-shreds i{position:absolute;width:12px;height:16px;border-radius:3px 9px 4px 8px;background:var(--c);box-shadow:inset 0 2px 0 rgba(255,255,255,.35)}
+#v-balpop .bp-popw{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 clamp(40px,9vw,64px)/1 var(--font-display);color:#fff;text-shadow:0 0 30px rgba(251,113,133,.9),0 4px 0 #9f1239;pointer-events:none;z-index:4;opacity:0}
+#v-balpop .bp-popw.go{animation:bpPopW .9s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes bpPopW{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#v-balpop .bp-strip{display:flex;gap:6px;overflow:hidden;padding:10px 2px 2px;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+#v-balpop .bp-strip span{flex:none;display:grid;place-items:center;gap:1px;min-width:62px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);font:700 13px var(--font-body);font-variant-numeric:tabular-nums;color:var(--mute);transition:background .2s,color .2s,border-color .2s}
+#v-balpop .bp-strip span small{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+#v-balpop .bp-strip span.done{color:#6ee7b7;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
+#v-balpop .bp-strip span.nx{color:#fff;border-color:var(--c1);background:linear-gradient(180deg,color-mix(in srgb,var(--c2) 55%,transparent),color-mix(in srgb,var(--c3) 55%,transparent));box-shadow:0 0 18px -6px var(--c1)}
+#v-balpop .bp-strip span.boom{color:#fff;border-color:#fb7185;background:rgba(225,29,72,.35)}
+@media(prefers-reduced-motion:reduce){#v-balpop .bp-grow,#v-balpop .bp-handle{transition:none}#v-balpop .bp-bump.go,#v-balpop .bp-wob,#v-balpop .bp-stage.shake{animation:none!important}}`;
+document.head.appendChild(css);
+
+/* ---------- view ---------- */
+const after=$b("v-towers");if(!after)return;
+const V=document.createElement("section");V.className="view";V.id="v-balpop";V.setAttribute("aria-label","Balpop");
+const balloon=`<g class="bp-fly" id="bp-fly"><g class="bp-grow" id="bp-grow"><g class="bp-wob" id="bp-wob"><g class="bp-bump" id="bp-bump">
+  <path d="M200 306c-3 0-5-2-6-5l-3-9c-60-20-104-74-104-140C87 84 138 32 200 32s113 52 113 120c0 66-44 120-104 140l-3 9c-1 3-3 5-6 5z" fill="url(#bpG)"/>
+  <path d="M200 306c-3 0-5-2-6-5l-3-9c-60-20-104-74-104-140C87 84 138 32 200 32s113 52 113 120c0 66-44 120-104 140l-3 9c-1 3-3 5-6 5z" fill="url(#bpRim)"/>
+  <ellipse cx="152" cy="98" rx="26" ry="42" transform="rotate(28 152 98)" fill="url(#bpShine)"/>
+  <ellipse cx="236" cy="228" rx="10" ry="6" transform="rotate(-30 236 228)" fill="#fff" opacity=".18"/>
+  <path d="M191 292q9 6 18 0l-3 9q-6 4-12 0z" fill="url(#bpKnot)"/>
+  <text x="200" y="168" text-anchor="middle" font-family="Russo One,var(--font-display),sans-serif" font-size="40" fill="#fff" opacity=".2" letter-spacing="1">bal</text>
+</g></g></g></g>`;
+V.innerHTML='<div class="game"><div class="card panel">'+
+ '<div class="field"><label for="bp-bet">Bet</label><div class="bet"><span class="coin" aria-hidden="true"></span><input id="bp-bet" type="text" value="50" placeholder="50, 5k, 1.2m" autocomplete="off"></div>'+
+ '<div class="chips"><button type="button" data-bf="0.5" aria-label="Halve bet">½</button><button type="button" data-bf="2" aria-label="Double bet">2×</button><button type="button" data-bf="max" aria-label="Max bet">Max</button></div></div>'+
+ '<div class="field"><label id="bp-dl">Difficulty</label><div class="seg tw-seg" id="bp-diff" role="group" aria-labelledby="bp-dl">'+
+ Object.keys(DIFF).map(k=>'<button type="button" data-d="'+k+'" aria-pressed="'+(k==="medium")+'"'+(k==="medium"?' class="on"':"")+'>'+DIFF[k].n+'</button>').join("")+'</div></div>'+
+ '<div class="acts"><button class="btn" id="bp-go" type="button">Bet</button><button class="btn gold" id="bp-cash" type="button" disabled>Cash out</button></div>'+
+ '<div class="readout"><div class="kv">Multiplier<b id="bp-mult">1.00×</b></div><div class="kv">Next pump<b id="bp-next">—</b></div><div class="kv">Payout now<b id="bp-pay">0</b></div></div>'+
+ '<p class="bp-peek" id="bp-peek" aria-live="polite"></p><div id="bp-guest"></div>'+
+ '<details class="bp-info"><summary>Game info</summary><div class="readout">'+
+ Object.keys(DIFF).map(k=>'<div class="kv">'+DIFF[k].n+'<b>'+DIFF[k].p+' pop'+(DIFF[k].p>1?"s":"")+' · up to '+fx(MULT(25-DIFF[k].p,DIFF[k].p))+'</b></div>').join("")+
+ '<div class="kv">How it works<b>Pump to raise the multiplier. Cash out before it pops.</b></div><div class="kv">Returns<b>95%</b></div></div></details>'+
+ '</div><div class="card stage"><div class="stage-h"><h2 class="bp-name"><b>Bal</b>pop</h2><span class="tag">'+ICO+'<span id="bp-tag">Pump it, cash it</span></span></div>'+
+ '<div class="bp-stage" id="bp-stage">'+
+ '<div class="bp-hud"><span class="bp-big" id="bp-big" aria-live="polite">1.00×</span><span class="bp-sub" id="bp-sub">Place a bet to start</span></div>'+
+ '<svg class="bp-scene" viewBox="0 0 400 440" role="img" aria-label="Balloon on a pump"><defs>'+
+ '<radialGradient id="bpG" cx="38%" cy="30%" r="75%"><stop offset="0" id="bpG1" stop-color="#c4b5fd"/><stop offset=".55" id="bpG2" stop-color="#7c3aed"/><stop offset="1" id="bpG3" stop-color="#3b0f8c"/></radialGradient>'+
+ '<radialGradient id="bpRim" cx="50%" cy="45%" r="60%"><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>'+
+ '<radialGradient id="bpShine"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="bpKnot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" id="bpK1" stop-color="#7c3aed"/><stop offset="1" id="bpK2" stop-color="#3b0f8c"/></linearGradient>'+
+ '<linearGradient id="bpMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b4a6b"/><stop offset=".45" stop-color="#c9c8e0"/><stop offset="1" stop-color="#3a3958"/></linearGradient>'+
+ '<linearGradient id="bpBody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b21b6"/><stop offset=".45" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient>'+
+ '<radialGradient id="bpFloor" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'+
+ '</defs>'+
+ '<ellipse cx="200" cy="420" rx="170" ry="14" fill="url(#bpFloor)"/>'+
+ // hose from the pump to the nozzle
+ '<path d="M318 404C318 430 250 432 226 420S200 380 200 344" fill="none" stroke="#2a2550" stroke-width="9" stroke-linecap="round"/>'+
+ '<path d="M318 404C318 430 250 432 226 420S200 380 200 344" fill="none" stroke="#5b5694" stroke-width="3" stroke-linecap="round" opacity=".7"/>'+
+ // nozzle stand
+ '<rect x="186" y="404" width="28" height="12" rx="4" fill="#2a2550"/><rect x="194" y="312" width="12" height="96" rx="5" fill="url(#bpMetal)"/><rect x="189" y="304" width="22" height="12" rx="4" fill="url(#bpMetal)"/>'+
+ balloon+
+ // pump: base, cylinder, handle
+ '<rect x="286" y="404" width="64" height="12" rx="5" fill="#2a2550"/>'+
+ '<g class="bp-handle" id="bp-handle"><rect x="315" y="270" width="6" height="96" rx="3" fill="url(#bpMetal)"/><rect x="290" y="258" width="56" height="16" rx="8" fill="#fbbf24" stroke="#92400e" stroke-width="1.5"/><rect x="296" y="261" width="44" height="4" rx="2" fill="#fff" opacity=".45"/></g>'+
+ '<rect x="304" y="318" width="28" height="90" rx="7" fill="url(#bpBody)" stroke="#2e1065" stroke-width="1.5"/><rect x="300" y="314" width="36" height="9" rx="4" fill="#2e1065"/><rect x="309" y="330" width="4" height="66" rx="2" fill="#fff" opacity=".22"/>'+
+ '</svg>'+
+ '<div class="bp-shreds" id="bp-shreds" aria-hidden="true"></div><div class="bp-popw" id="bp-popw" aria-hidden="true">POP!</div>'+
+ '</div>'+
+ '<div class="bp-strip" id="bp-strip" aria-label="Upcoming multipliers"></div>'+
+ '<div class="msg" id="bp-msg" role="status">Pick a difficulty and place a bet.</div>'+
+ '</div></div>';
+after.after(V);
+try{titles.balpop="Balpop"}catch(_){}
+
+/* ---------- nav + lobby tile (placed right after Towers, so nothing moves in later) ---------- */
+document.querySelectorAll('.nav[data-g="towers"]').forEach(t=>{if(t.parentNode.querySelector('.nav[data-g="balpop"]'))return;const b=document.createElement("button");b.className="nav";b.dataset.g="balpop";b.type="button";b.innerHTML=ICO+"Balpop";b.onclick=()=>go("balpop");t.after(b)});
+function tileArt(){return '<svg viewBox="0 0 150 96" aria-hidden="true"><defs>'+
+  '<radialGradient id="bptG" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#f0abfc"/><stop offset=".55" stop-color="#a855f7"/><stop offset="1" stop-color="#4c1d95"/></radialGradient>'+
+  '<radialGradient id="bptS"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="bptGl" cx="50%" cy="45%" r="50%"><stop offset="0" stop-color="#e879f9" stop-opacity=".35"/><stop offset="1" stop-color="#e879f9" stop-opacity="0"/></radialGradient></defs>'+
+  '<circle cx="75" cy="40" r="46" fill="url(#bptGl)"/>'+
+  '<path d="M75 76c-1 0-2-1-2-2l-1-3c-17-6-29-21-29-39 0-19 14-30 32-30s32 11 32 30c0 18-12 33-29 39l-1 3c0 1-1 2-2 2z" fill="url(#bptG)"/>'+
+  '<ellipse cx="62" cy="22" rx="7" ry="11" transform="rotate(28 62 22)" fill="url(#bptS)"/>'+
+  '<path d="M75 76q-4 6 0 10t0 10" fill="none" stroke="#c4b5fd" stroke-width="1.4" opacity=".8"/>'+
+  '<g fill="#fde68a"><path d="m118 24 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".9"/><path d="m30 50 1.500 3.500 3.500 1.500-3.500 1.500L30 60l-1.500-3.500L25 55l3.500-1.500z" opacity=".7"/></g>'+
+  '<rect x="98" y="54" width="40" height="17" rx="8.500" fill="rgba(15,12,40,.72)" stroke="#e879f9" stroke-width="1"/><text x="118" y="66" text-anchor="middle" font-family="Russo One,sans-serif" font-size="10" fill="#fdf4ff">3.27×</text></svg>'}
+{const card=document.querySelector('.gt[data-g="towers"]');if(card&&!document.querySelector('.gt[data-g="balpop"]')){const c=card.cloneNode(true);c.dataset.g="balpop";c.style.setProperty("--a","rgba(232,121,249,.5)");
+  const art=c.querySelector(".art");if(art)art.innerHTML=tileArt();
+  const nm=c.querySelector(".nm");if(nm)nm.innerHTML='<span style="color:var(--gold)">Bal</span>pop';
+  c.onclick=()=>go("balpop");card.after(c)}}
+
+/* ---------- state ---------- */
+let diff="medium",rid=null,pumps=0,max=22,bet=0,busy=false,active=false,popAt=null;
+const pops=()=>DIFF[diff].p;
+function colours(){const d=DIFF[diff];[["bpG1",d.c1],["bpG2",d.c2],["bpG3",d.c3],["bpK1",d.c2],["bpK2",d.c3]].forEach(([i,c])=>{const s=$b(i);if(s)s.setAttribute("stop-color",c)});
+  V.style.setProperty("--c1",d.c1);V.style.setProperty("--c2",d.c2);V.style.setProperty("--c3",d.c3)}
+function size(k){return .52+.48*Math.pow(Math.min(1,k/Math.max(1,max)),.62)}
+function setSize(k){const g=$b("bp-grow");if(g)g.style.transform="scale("+size(k).toFixed(4)+")"}
+function tension(k){const w=$b("bp-wob");if(!w)return;w.classList.remove("t1","t2","t3");if(!active||reduce())return;
+  // how likely the next pump pops it
+  const risk=pops()/(25-k);w.classList.add(risk>.5?"t3":risk>.2?"t2":"t1")}
+function strip(boomAt){const el=$b("bp-strip");if(!el)return;const m=pops(),mx=25-m;let h="";
+  const from=Math.max(1,pumps-1),to=Math.min(mx,from+7);
+  for(let k=from;k<=to;k++){const cls=boomAt!=null&&k===boomAt+1?"boom":k<=pumps?"done":k===pumps+1&&active?"nx":"";
+    h+='<span class="'+cls+'"><small>Pump '+k+'</small>'+fx(MULT(k,m))+'</span>'}
+  el.innerHTML=h}
+function readout(){const m=pops(),cur=pumps>0?MULT(pumps,m):0,nx=pumps<25-m?MULT(pumps+1,m):null;
+  $b("bp-mult").textContent=fx(pumps>0?cur:1);$b("bp-next").textContent=nx&&active?fx(nx):"—";
+  $b("bp-pay").textContent=money(active&&pumps>0?Math.floor(bet*cur*100+1e-6)/100:0)}
+function hud(big,sub,cls){const b=$b("bp-big");b.textContent=big;b.className="bp-big"+(cls?" "+cls:"");$b("bp-sub").innerHTML=sub}
+function say(t,cls){const m=$b("bp-msg");m.textContent=t;m.className="msg"+(cls?" "+cls:"")}
+function peek(){const p=$b("bp-peek");p.textContent=active&&popAt!=null?"Peek: it pops on pump "+(popAt+1)+".":""}
+function controls(){const go=$b("bp-go"),cs=$b("bp-cash");
+  go.textContent=active?"Pump":"Bet";go.setAttribute("aria-keyshortcuts",active?"Space":"");
+  go.disabled=busy||!signed();cs.disabled=busy||!active||pumps<1;
+  $b("bp-bet").disabled=active;V.querySelectorAll("#bp-diff button,[data-bf]").forEach(b=>b.disabled=active);
+  $b("bp-guest").innerHTML=signed()?"":'<div class="bp-guest">Sign in to play Balpop.</div>'}
+function paint(){colours();readout();strip();peek();controls();tension(pumps);
+  if(active)hud(fx(pumps>0?MULT(pumps,pops()):1),"Pump <b>"+pumps+"</b> of <b>"+max+"</b> · next <b>"+fx(MULT(pumps+1,pops()))+"</b>")}
+function fresh(){const f=$b("bp-fly"),g=$b("bp-grow");f.classList.remove("go");g.style.transition="none";g.style.opacity="0";setSize(0);void g.getBoundingClientRect();g.style.transition="";g.style.opacity="1"}
+
+/* ---------- animations ---------- */
+function pumpAnim(){const h=$b("bp-handle"),b=$b("bp-bump");if(reduce())return;h.classList.add("dn");setTimeout(()=>h.classList.remove("dn"),170);b.classList.remove("go");void b.getBoundingClientRect();b.classList.add("go")}
+function popAnim(){const st=$b("bp-stage"),g=$b("bp-grow"),body=g.getBoundingClientRect(),box=st.getBoundingClientRect();
+  g.style.transition="none";g.style.opacity="0";
+  const w=$b("bp-popw");w.classList.remove("go");void w.offsetWidth;w.classList.add("go");
+  if(reduce())return;
+  st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake");
+  const sh=$b("bp-shreds");sh.innerHTML="";const cx=body.left-box.left+body.width/2,cy=body.top-box.top+body.height*.45,d=DIFF[diff];
+  for(let i=0;i<22;i++){const e=document.createElement("i"),a=i/22*Math.PI*2+Math.random()*.4,r=(.55+Math.random()*.6)*Math.max(120,body.width),sz=.6+Math.random()*.9;
+    e.style.setProperty("--c",[d.c1,d.c2,d.c3][i%3]);e.style.left=cx+"px";e.style.top=cy+"px";sh.appendChild(e);
+    e.animate([{transform:"translate(-50%,-50%) scale("+sz+") rotate(0deg)",opacity:1},{transform:"translate(calc(-50% + "+(Math.cos(a)*r).toFixed(0)+"px),calc(-50% + "+(Math.sin(a)*r+90).toFixed(0)+"px)) scale("+(sz*.7)+") rotate("+(Math.random()*720-360).toFixed(0)+"deg)",opacity:0}],{duration:900+Math.random()*400,easing:"cubic-bezier(.15,.7,.3,1)",fill:"forwards"})}
+  setTimeout(()=>{sh.innerHTML=""},1500)}
+function flyAnim(){if(reduce())return;const f=$b("bp-fly");f.classList.remove("go");void f.getBoundingClientRect();f.classList.add("go")}
+
+/* ---------- server ---------- */
+async function start(){const s=S();if(!s||busy)return;if(!signed()){say("Sign in to play Balpop.","lose");return}
+  const v=Math.floor(parseAmt($b("bp-bet").value)||0);if(!(v>=1)){say("Enter a valid bet.","lose");play("error");return}
+  if(v>balance){say("Not enough coins.","lose");play("error");return}
+  busy=true;controls();play("bet");fresh();try{s.hold(v)}catch(_){}
+  try{const r=await s.call("balpop_start",{p_bet:v,p_diff:diff});s.settle(r);
+    rid=r.round_id;bet=+r.bet||v;pumps=0;max=+r.max||25-pops();popAt=r.pop_at!=null?+r.pop_at:null;active=true;
+    say("Pump to grow the multiplier. Cash out before it pops.");}
+  catch(e){try{await s.resync()}catch(_){}say(s.err(e),"lose");play("error")}
+  busy=false;paint()}
+async function pump(){const s=S();if(!s||busy||!active)return;busy=true;controls();pumpAnim();play("towersStep");
+  try{const r=await s.call("balpop_pump",{p_round:rid});s.settle(r);
+    if(r.popped){active=false;const at=pumps;pumps=+r.pumps||at;popAnim();play("boom");
+      hud("−"+money(bet),"Popped on pump <b>"+(at+1)+"</b>","lose");say("It popped on pump "+(at+1)+". You lost "+money(bet)+".","lose");strip(at);
+      busy=false;controls();readout();peek();tension(0);setTimeout(()=>{if(!active&&!busy)fresh()},1300);return}
+    pumps=+r.pumps;if(r.pop_at!=null)popAt=+r.pop_at;setSize(pumps);
+    if(r.over){active=false;flyAnim();play("minesCashout");hud(fx(r.mult),"Top pump · paid <b>"+money(r.payout)+"</b>","win");
+      say("Every pump survived! Cashed out "+money(r.payout)+" at "+fx(r.mult)+".","win");busy=false;controls();readout();strip();peek();tension(0);setTimeout(()=>{if(!active&&!busy)fresh()},1400);return}
+    say("Pump "+pumps+" survived. Cash out "+money(Math.floor(bet*r.mult*100+1e-6)/100)+" or keep pumping.");}
+  catch(e){say(s.err(e),"lose");play("error");if(/No open Balpop/i.test(s.err(e))){active=false;rid=null}}
+  busy=false;paint()}
+async function cash(){const s=S();if(!s||busy||!active||pumps<1)return;busy=true;controls();
+  try{const r=await s.call("balpop_cash",{p_round:rid});s.settle(r);active=false;flyAnim();play("minesCashout");
+    hud(fx(r.mult),"Cashed out · <b>"+money(r.payout)+"</b>","win");say("Cashed out "+money(r.payout)+" at "+fx(r.mult)+".","win");
+    busy=false;controls();readout();strip();peek();tension(0);setTimeout(()=>{if(!active&&!busy)fresh()},1400);return}
+  catch(e){say(s.err(e),"lose");play("error")}
+  busy=false;paint()}
+// pick up an open game after a refresh
+let resumed=false;
+async function resume(){if(resumed||!signed()||!S())return;resumed=true;
+  try{const r=await S().call("balpop_state",{});if(!r||!r.open)return;
+    diff=r.diff in DIFF?r.diff:"medium";V.querySelectorAll("#bp-diff button").forEach(b=>{const on=b.dataset.d===diff;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+    rid=r.round_id;bet=+r.bet;pumps=+r.pumps;max=+r.max;popAt=r.pop_at!=null?+r.pop_at:null;active=true;
+    $b("bp-bet").value=bet;setSize(pumps);say("Your game is still going. Pump or cash out.");paint()}
+  catch(_){resumed=false}}
+
+/* ---------- wiring ---------- */
+$b("bp-go").onclick=()=>active?pump():start();
+$b("bp-cash").onclick=cash;
+V.querySelectorAll("#bp-diff button").forEach(b=>b.onclick=()=>{if(active)return;diff=b.dataset.d;V.querySelectorAll("#bp-diff button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});max=25-pops();pumps=0;play("click");paint();hud("1.00×","Up to <b>"+fx(MULT(max,pops()))+"</b> on "+DIFF[diff].n)});
+V.querySelectorAll("[data-bf]").forEach(b=>b.onclick=()=>{const i=$b("bp-bet"),f=b.dataset.bf;i.value=f==="max"?Math.floor(balance):Math.max(1,Math.floor((parseAmt(i.value)||1)*+f));play("click")});
+$b("bp-bet").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();if(!active)start()}});
+document.addEventListener("keydown",e=>{if(!V.classList.contains("on")||e.repeat)return;const t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+  if(e.code==="Space"&&active){e.preventDefault();pump()}});
+new MutationObserver(()=>{if(V.classList.contains("on")){resume();controls()}}).observe(V,{attributes:true,attributeFilter:["class"]});
+// the page can reopen Balpop on load (no class change), and sign-in finishes a moment later, so also check once a second while it is open
+setInterval(()=>{if(V.classList.contains("on")&&!busy){resume();controls()}},1000);
+setSize(0);paint();hud("1.00×","Up to <b>"+fx(MULT(max,pops()))+"</b> on "+DIFF[diff].n);
+})()}catch(e){console.error("balpop",e)}
 
 // ---------- Daily reward: 7-day streak (site only; fragment injected into the accounts closure) ----------
 try{(()=>{
@@ -7131,7 +7357,7 @@ try{(()=>{
 const $t=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>{try{return fmt(Math.floor(Math.abs(+n||0)))}catch(_){return String(Math.floor(Math.abs(+n||0)))}};
-const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
+const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
 const KIND={daily:["Daily reward","gift"],daily_case:["Daily case","gift"],rakeback:["Rakeback","vip"],race:["Daily race prize","trophy"],rain:["Rain","rain"],received:["Received","in"],tip_out:["Tip sent","out"],rain_out:["Added to the rain","out"],referral:["Referral earnings","in"],adjust:["Moderator change","mod"]};
 const SRV=()=>window.__SRV;
@@ -7417,7 +7643,7 @@ try{(()=>{
 const $p=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}};
-const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
+const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
 const V=()=>window.__VIP;
 const tier=i=>{const T=V()&&V().TIERS[Math.max(0,Math.min(12,i|0))];return T||["",0,"#94a3b8"]};
@@ -7731,7 +7957,7 @@ const $s=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>{try{return fmt(Math.floor(Math.abs(+n||0)))}catch(_){return String(Math.floor(Math.abs(+n||0)))}};
 const sgn=n=>(+n>0?"+":+n<0?"−":"")+money(n);
-const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
+const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
 const SRV=()=>window.__SRV;
 const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)))(it);
