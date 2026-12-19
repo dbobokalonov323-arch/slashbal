@@ -8611,8 +8611,8 @@ new MutationObserver(()=>{if(V.classList.contains("on")){lastSig="";poll()}}).ob
 poll();raf=requestAnimationFrame(frame);
 })()}catch(e){try{console.error("vf_crashmp",e)}catch(_){}}
 
-// ---------- SlashBal Drift: a separate 3D drifting game, opened from Settings (site only; fragment injected into the accounts closure) ----------
-// Three.js is loaded from a CDN only when drift mode opens. Cars, tracks, scores and settings are saved in this browser (localStorage).
+// ---------- SlashBal Drift: 1v1 drift battles and practice, opened from Settings (site only; fragment injected into the accounts closure) ----------
+// Three.js loads from a CDN only when drift mode opens. Matches run through the drift_* SQL functions; the two players stream car positions over Realtime broadcast.
 try{(()=>{
 /*PHYS*/
 // Car physics: a bicycle model (front and rear axle) with Pacejka-style tyres, weight transfer, a traction circle on the rear
@@ -8624,15 +8624,19 @@ const RAT=[3.3,2.15,1.55,1.2,0.97,0.8];
 function tire(a,B){return Math.sin(1.55*Math.atan(B*a))}
 function curve(x){// engine torque fraction across the rev range (0..1 of redline)
   return clamp(0.62+1.05*x-0.85*x*x,0.35,1)}
-function make(spec){return{x:0,z:0,h:0,vx:0,vz:0,r:0,steer:0,spin:0,gear:1,rpm:900,ax:0,shift:0,beta:0,spd:0,fwd:0,lat:0,slipR:0,slipF:0,hb:0,thr:0}}
+function make(spec){return{x:0,z:0,h:0,vx:0,vz:0,r:0,steer:0,spin:0,gear:1,rpm:900,ax:0,shift:0,beta:0,spd:0,fwd:0,lat:0,slipR:0,slipF:0,hb:0,thr:0,drift:false,kick:0,calm:0,lim:0,lock:0,shiftEv:0}}
 function step(c,S,inp,dt,env){
   const L=S.a+S.b,sh=Math.sin(c.h),ch=Math.cos(c.h);
   let vx=c.vx*sh+c.vz*ch,vy=c.vx*ch-c.vz*sh;
   const spd=Math.hypot(vx,vy);
   const beta=spd>2?Math.atan2(vy,vx):0;
+  // drifting only starts when the player taps the drift key (Shift); it ends once the car is straight again
+  if(inp.kick&&spd>6&&vx>3){c.drift=true;c.kick=.28;c.kdir=Math.sign(inp.steer)||Math.sign(c.r)||1;c.calm=0}
+  if(c.kick>0)c.kick-=dt;
+  if(c.drift&&c.kick<=0){const lift=inp.thr<.45&&Math.abs(beta)<.16;if((Math.abs(beta)<.09&&Math.abs(c.r)<.35||lift)&&!inp.kickHeld)c.calm+=dt*(lift?3:1);else c.calm=0;if(c.calm>.4||spd<4)c.drift=false}
   // steering: big lock for drifting, a little less at high speed when gripping, plus countersteer assist
-  let tgt=inp.steer*S.lock*(1-Math.min(.55,Math.max(0,spd-8)/60*(1-Math.min(1,Math.abs(beta)*3))));
-  if(env.assist&&spd>4)tgt+=beta*0.85*Math.min(1,(spd-4)/6);
+  let tgt=inp.steer*S.lock*(c.drift?1:1-Math.min(.32,Math.max(0,spd-10)/85));
+  if(env.assist&&spd>4)tgt+=beta*(c.drift?.6:.85)*Math.min(1,(spd-4)/6);
   tgt=clamp(tgt,-S.lock,S.lock);
   c.steer+=(tgt-c.steer)*Math.min(1,dt*(env.assist?11:9));
   const d=c.steer;
@@ -8640,7 +8644,7 @@ function step(c,S,inp,dt,env){
   const Nf0=S.m*G*S.b/L,Nr0=S.m*G*S.a/L,dw=S.hcg/L*S.m*clamp(c.ax,-12,12);
   const Nf=Math.max(Nf0*.3,Nf0-dw),Nr=Math.max(Nr0*.3,Nr0+dw);
   const grip=env.grip||1;
-  const muF=S.mu*grip*.96,muR=S.mu*grip*(inp.hb?.42:1);
+  const muF=S.mu*grip*(c.drift?.96:1.18),muR=S.mu*grip*(c.drift?(c.kick>0?.42:inp.hb?.42:1):1.45);
   // engine and gearbox
   const ratio=RAT[c.gear-1]*S.fd;
   const wheel=Math.max(0,vx)+c.spin;
@@ -8653,29 +8657,42 @@ function step(c,S,inp,dt,env){
   let Fdrive=tq*ratio*0.88/S.rw;
   const FrMax=muR*Nr;
   // rear wheelspin when the drive force is more than the tyres can hold
-  if(Fdrive>FrMax*.9&&vx>1)c.spin+=(Fdrive-FrMax*.9)/S.m*dt*5;else c.spin*=Math.max(0,1-dt*(thr>0.5?2.5:6));
+  if(c.drift&&Fdrive>FrMax*.9&&vx>1)c.spin+=(Fdrive-FrMax*.9)/S.m*dt*5;else c.spin*=Math.max(0,1-dt*(thr>0.5?2.5:6));
   c.spin=clamp(c.spin,0,22);
   let Fxr=Math.min(Fdrive,FrMax),Fxf=0;
   // brakes, reverse, handbrake
   const rev=inp.brk>0&&vx<1.2&&inp.thr<0.1;
   if(rev){Fxr=-S.m*3.2*inp.brk;Fxf=0}
   else if(inp.brk>0){const fb=S.brake*inp.brk*Math.sign(vx||1);Fxf-=fb*.62;Fxr=Math.min(Fxr,0)-fb*.38;c.spin=0}
-  if(inp.hb){Fxr=-Math.sign(vx)*0.5*S.mu*Nr*(Math.abs(vx)>.5?1:0);c.spin=0}
+  if(inp.hb){Fxr=-Math.sign(vx)*(c.drift?.5:.35)*S.mu*Nr*(Math.abs(vx)>.5?1:0);c.spin=0}
   // tyre slip angles
   let af=0,ar=0;
   if(Math.abs(vx)>1){af=Math.atan2(vy+S.a*c.r,Math.abs(vx))-d*Math.sign(vx);ar=Math.atan2(vy-S.b*c.r,Math.abs(vx))}
   // traction circle on the rear: longitudinal use and wheelspin take lateral grip away
   const used=Math.min(1,Math.abs(Fxr)/(FrMax+1));
   let lat=Math.sqrt(Math.max(0,1-used*used))/(1+c.spin*.07);
-  lat=Math.max(lat,.38);
+  lat=Math.max(lat,c.drift?.38:.92);
   const Fyf=-tire(af,S.B)*muF*Nf,Fyr=-tire(ar,S.B)*muR*Nr*lat;
   let Fx=Fxr+Fxf*Math.cos(d)-Fyf*Math.sin(d)-S.cd*vx*spd-S.rr*vx;
   let Fy=Fyr+Fyf*Math.cos(d)+Fxf*Math.sin(d)-S.cd*vy*spd;
   Fx-=S.m*G*(env.slope||0);
   // drift assist: keeps some speed through a held drift and stops most spins
   let tz=S.a*(Fyf*Math.cos(d)+Fxf*Math.sin(d))-S.b*Fyr;
+  if(c.drift){
+    const sa=Math.min(1,spd/14);
+    const db=(beta-(c.pb??beta))/dt;
+    if(c.kick>0)tz+=S.I*5*c.kdir*sa;            // the kick swings the tail out towards the steering side
+    else{tz+=S.I*2*inp.steer*sa;                 // steering turns the car while it slides
+      if(Math.sign(inp.steer)===Math.sign(beta)&&Math.abs(beta)>.05)tz+=S.I*1.2*beta*Math.abs(inp.steer); // countersteer catches the slide
+      tz+=S.I*clamp(db,-6,6)*1.6;               // damping: stops the slide swinging from side to side
+}
+  }else if(spd>3){
+    // grip: damp any slide so the car never steps out on its own
+    tz+=S.I*3*beta;
+    {const rm=11.5/Math.max(5,spd);tz+=S.I*4*(clamp(vx*Math.tan(d)/L,-rm,rm)-c.r)}        // and make the car rotate the way the front wheels point
+  }
   if(env.assist){
-    if(Math.abs(beta)>.22&&inp.thr>.25&&vx>5)Fx+=S.m*1.6*inp.thr*Math.min(1,Math.abs(beta)*2);
+    if(c.drift&&Math.abs(beta)>.22&&inp.thr>.25&&vx>5)Fx+=S.m*1.6*inp.thr*Math.min(1,Math.abs(beta)*2);
     const lim=.95,ab=Math.abs(beta);if(ab>lim)tz+=S.I*(ab>1.35?30:14)*(beta-Math.sign(beta)*lim);
     // yaw rate that is pushing the angle past the limit is damped (catches transitions)
     if(ab>.75&&Math.sign(c.r)===-Math.sign(beta))tz-=S.I*2.2*c.r*Math.min(1,(ab-.75)*3);
@@ -8692,9 +8709,15 @@ function step(c,S,inp,dt,env){
   const sh2=Math.sin(c.h),ch2=Math.cos(c.h);
   c.vx=vx*sh2+vy*ch2;c.vz=vx*ch2-vy*sh2;c.x+=c.vx*dt;c.z+=c.vz*dt;
   // automatic gearbox
-  if(c.shift<=0){if(rpm>S.red*.94&&c.gear<6&&c.spin<9&&thr>.2){c.gear++;c.shift=.22}else if(rpm<S.red*.42&&c.gear>1){c.gear--;c.shift=.15}}
+  c.lock=Math.max(0,c.lock-dt);if(rpm>=S.red*.985)c.lim+=dt;else c.lim=0;c.shiftEv=0;
+  if(env.manual){if(inp.up&&c.gear<6){c.gear++;c.shift=.12;c.shiftEv=1}else if(inp.down&&c.gear>1){c.gear--;c.shift=.1;c.shiftEv=-1}}
+  else if(c.shift<=0&&c.lock<=0){
+    const up=c.drift?c.lim>.35:(rpm>S.red*.93&&thr>.15);
+    const kd=!c.drift&&thr>.85&&rpm<S.red*.55&&c.gear>2;
+    if(up&&c.gear<6){c.gear++;c.shift=.12;c.lock=.7;c.shiftEv=1}
+    else if((rpm<S.red*(c.drift?.38:.45)||kd||(inp.brk>.3&&rpm<S.red*.62))&&c.gear>1){c.gear--;c.shift=.1;c.lock=.45;c.shiftEv=-1}}
   c.rpm+=(Math.min(S.red+150,rpm)-c.rpm)*Math.min(1,dt*14);
-  c.beta=beta;c.spd=s2;c.fwd=vx;c.lat=vy;c.slipR=Math.abs(ar);c.slipF=Math.abs(af);c.hb=inp.hb?1:0;c.thr=thr;
+  c.beta=beta;c.pb=beta;c.drifting=c.drift;c.spd=s2;c.fwd=vx;c.lat=vy;c.slipR=Math.abs(ar);c.slipF=Math.abs(af);c.hb=inp.hb?1:0;c.thr=thr;
 }
 return{make,step};
 })();
@@ -8738,7 +8761,7 @@ const DTRACKS=[
 const DPAINTS=["#f4f4f1","#111317","#d7263d","#f5b700","#1f6feb","#16a34a","#ff5a1f","#9b5de5"];
 const W=7,RAIL=W+2.3,THREE_URL="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 const LS=k=>{try{return localStorage.getItem(k)}catch(_){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
-const cfg=Object.assign({car:"sakura",track:"misty",paint:{},q:"high",snd:true,assist:true,cam:0,mph:false},(()=>{try{return JSON.parse(LS("sbd_cfg")||"{}")}catch(_){return{}}})());
+const cfg=Object.assign({car:"sakura",track:"misty",paint:{},q:"high",snd:true,assist:true,cam:0,mph:false,gear:"auto"},(()=>{try{return JSON.parse(LS("sbd_cfg")||"{}")}catch(_){return{}}})());
 const saveCfg=()=>SS("sbd_cfg",JSON.stringify(cfg));
 const best=id=>+(LS("sbd_best_"+id)||0);
 const fmtN=n=>Math.floor(n).toLocaleString("en-US");
@@ -8752,6 +8775,7 @@ const DCSS=`
 #drift *{box-sizing:border-box}
 #drift canvas.dr-c{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 #drift .dr-load{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:16px;background:radial-gradient(80% 60% at 50% 40%,#2a1020,#06060b);z-index:9}
+#drift .dr-logo,#drift .dr-vh span,#drift .dr-vs>div{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
 #drift .dr-logo{font:400 clamp(30px,6vw,58px)/1 var(--font-display,Impact,sans-serif);letter-spacing:.02em}
 #drift .dr-logo i{font-style:normal;color:#ff5a1f;text-shadow:0 0 30px rgba(255,90,31,.6)}
 #drift .dr-bar{width:min(320px,70vw);height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
@@ -8838,6 +8862,37 @@ const DCSS=`
 #drift .dr-touch .gas{right:14px;bottom:24px;width:84px;height:120px}
 #drift .dr-touch .brk{right:108px;bottom:24px;width:74px;height:74px}
 #drift .dr-touch .hb{right:108px;bottom:108px;width:74px;height:52px}
+#drift .dr-vs{position:absolute;left:16px;top:14px;display:none;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.12);text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#drift.battle .dr-vs{display:flex}#drift.battle .dr-tl{display:none}
+#drift .dr-vs>div{display:grid;min-width:92px}#drift .dr-vs .them{text-align:right}
+#drift .dr-vs small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drift .dr-vs .you small{color:#ff8a55}#drift .dr-vs .them small{color:#7dd3fc}
+#drift .dr-vs b{font:400 24px/1.1 var(--font-display,Impact,sans-serif);font-variant-numeric:tabular-nums}
+#drift .dr-vs .tm{font:400 26px/1 var(--font-display,Impact,sans-serif);padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.08);font-variant-numeric:tabular-nums}
+#drift .dr-vs .tm.lead{color:#4ade80}
+#drift .dr-dbadge{position:absolute;right:196px;bottom:28px;padding:6px 12px;border-radius:9px;font:800 13px var(--font-body,system-ui);letter-spacing:.16em;background:rgba(255,90,31,.85);opacity:0;transform:translateY(6px);transition:opacity .15s,transform .15s}
+#drift .dr-dbadge.on{opacity:1;transform:none}
+#drift .dr-spd .v span.fl{animation:drGear .35s ease-out}
+@keyframes drGear{0%{transform:scale(1.6);color:#fff}100%{transform:scale(1)}}
+#drift .dr-sub{color:rgba(255,255,255,.65);font-size:13px;margin:0}
+#drift .dr-q{display:grid;justify-items:center;text-align:center;gap:8px}
+#drift .dr-big2{font:400 40px/1 var(--font-display,Impact,sans-serif);margin:4px 0 8px;font-variant-numeric:tabular-nums}
+#drift .dr-spin{width:54px;height:54px;border-radius:50%;border:5px solid rgba(255,255,255,.12);border-top-color:#ff5a1f;animation:drSpin .9s linear infinite}
+@keyframes drSpin{to{transform:rotate(360deg)}}
+#drift .dr-vh{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;font:400 22px/1 var(--font-display,Impact,sans-serif)}
+#drift .dr-vh i{font-style:normal;font-size:14px;padding:4px 8px;border-radius:8px;background:#ff5a1f}
+#drift .dr-vh .you{color:#ff8a55}#drift .dr-vh .them{color:#7dd3fc}
+#drift .dr-vh span{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drift .dr-chip{display:inline-block;margin-left:4px;padding:2px 7px;border-radius:7px;font-size:11px;font-weight:800}
+#drift .dr-chip.you{background:#ff5a1f;color:#fff}#drift .dr-chip.them{background:#0ea5e9;color:#fff}
+#drift .dr-res-win{color:#4ade80}#drift .dr-res-loss{color:#fb7185}#drift .dr-res-draw{color:#fcd34d}
+#drift .dr-rt{font-size:46px!important;margin:4px 0 6px!important}#drift .dr-rt.w{color:#4ade80}#drift .dr-rt.l{color:#fb7185}#drift .dr-rt.d{color:#fcd34d}
+#drift .dr-sb{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0}
+#drift .dr-sb>div{display:grid;gap:2px;min-width:110px}#drift .dr-sb small{font-size:12px;color:rgba(255,255,255,.7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drift .dr-sb b{font:400 30px/1 var(--font-display,Impact,sans-serif);font-variant-numeric:tabular-nums}#drift .dr-sb span{color:rgba(255,255,255,.5);font-weight:800}
+#drift .dr-tk{color:rgba(255,255,255,.6);font-size:13px;margin:0 0 6px}
+#drift.touch .dr-dbadge{right:auto;left:50%;transform:translateX(-50%);bottom:200px}#drift.touch .dr-dbadge.on{transform:translateX(-50%)}
+#drift.touch.battle .dr-vs{top:62px;left:50%;transform:translateX(-50%) scale(.85);transform-origin:top center}
 @media(max-width:720px){#drift .dr-menu{top:auto;bottom:12px;max-height:62vh}#drift .dr-top{padding:10px 12px}#drift .dr-top .dr-logo{font-size:19px}#drift .dr-spd{width:140px;height:140px}#drift .dr-spd .v b{font-size:36px}}
 @media(prefers-reduced-motion:reduce){#drift .dr-pop.go,#drift .dr-note.go{animation-duration:.01s}}`;
 
@@ -9045,6 +9100,8 @@ function mkAudio(){
       lp.frequency.setTargetAtTime(300+thr*1800+rpm*.25,t,.04);eg.gain.setTargetAtTime(.12+thr*.22,t,.05);
       tg.gain.setTargetAtTime(Math.min(.32,slip*.5),t,.06);bp.frequency.setTargetAtTime(1100+slip*500,t,.1)},
     hit(k){const t=ctx.currentTime,s=ctx.createBufferSource();s.buffer=nb;const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=500;const g=ctx.createGain();g.gain.setValueAtTime(Math.min(.9,k*.12),t);g.gain.exponentialRampToValueAtTime(.001,t+.4);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.45)},
+    shift(dir){const t=ctx.currentTime;eg.gain.cancelScheduledValues(t);eg.gain.setValueAtTime(eg.gain.value,t);eg.gain.linearRampToValueAtTime(.03,t+.04);eg.gain.linearRampToValueAtTime(.3,t+.13);
+      if(dir>0){const s=ctx.createBufferSource();s.buffer=nb;const f=ctx.createBiquadFilter();f.type="bandpass";f.frequency.value=180;f.Q.value=2;const g=ctx.createGain();g.gain.setValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.12);s.connect(f).connect(g).connect(out);s.start(t+.02);s.stop(t+.14)}},
     suspend(){try{ctx.suspend()}catch(_){}},resume(){try{ctx.resume()}catch(_){}}};
 }
 
@@ -9073,7 +9130,7 @@ function mkScore(){
 
 /* ---------- app: menus, game loop, controls ---------- */
 let open=false,raf=0;
-const carDef=()=>DCARS.find(c=>c.id===cfg.car)||DCARS[1],trackDef=()=>DTRACKS.find(t=>t.id===cfg.track)||DTRACKS[0],paintOf=c=>cfg.paint[c.id]||c.paint;
+const carDef=()=>DCARS.find(c=>c.id===cfg.car)||DCARS[1],trackDef=()=>DTRACKS.find(t=>t.id===((G&&G.trackOverride)||cfg.track))||DTRACKS[0],paintOf=c=>cfg.paint[c.id]||c.paint;
 const $d=s=>root&&root.querySelector(s);
 function skeleton(){
   if(!document.getElementById("drift-css")){const st=el("style");st.id="drift-css";st.textContent=DCSS;document.head.appendChild(st)}
@@ -9081,17 +9138,17 @@ function skeleton(){
   root.innerHTML='<div class="dr-load"><div class="dr-logo">SlashBal <i>DRIFT</i></div><div class="dr-bar"><b></b></div><div class="dr-err" role="alert"></div><button class="dr-btn" data-act="back" type="button">← Back to casino</button></div>'+
    '<div class="dr-top"><div class="dr-logo">SlashBal <i>DRIFT</i></div><span class="sp"></span><button class="dr-btn" data-act="back" type="button">← Back to casino</button></div>'+
    '<div class="dr-menu" id="dr-menu"></div>'+
-   '<div class="dr-hud"><div class="dr-tl"><small>Score</small><b id="dr-total">0</b><span id="dr-lap">Lap 1 · 0:00.0</span><span id="dr-best"></span></div>'+
+   '<div class="dr-hud"><div class="dr-tl"><small>Score</small><b id="dr-total">0</b><span id="dr-lap">Lap 1 · 0:00.0</span><span id="dr-best"></span></div>'+'<div class="dr-vs"><div class="you"><small id="dr-vn1">You</small><b id="dr-vs1">0</b></div><div class="tm" id="dr-vt">2:00</div><div class="them"><small id="dr-vn2">Opponent</small><b id="dr-vs2">0</b></div></div><div class="dr-dbadge" id="dr-dbadge">DRIFT</div>'+''+
    '<div class="dr-combo" id="dr-combo"><div class="pts"><span id="dr-cpts">0</span><span class="mul" id="dr-mul">x1.0</span></div><div class="lbl" id="dr-lbl"></div><div class="dr-ang"><i id="dr-angb"></i></div></div>'+
    '<div class="dr-pop" id="dr-pop" aria-live="polite"></div><div class="dr-note" id="dr-note" aria-live="assertive"></div>'+
    '<div class="dr-spd"><svg viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="72" fill="rgba(0,0,0,.45)" stroke="rgba(255,255,255,.12)"/><circle cx="85" cy="85" r="64" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="7" stroke-dasharray="301.6 402.1" transform="rotate(135 85 85)" stroke-linecap="round"/><circle id="dr-rpm" cx="85" cy="85" r="64" fill="none" stroke="#ffc83d" stroke-width="7" stroke-dasharray="0 402.1" transform="rotate(135 85 85)" stroke-linecap="round"/></svg><div class="v"><b id="dr-kmh">0</b><small id="dr-unit">KM/H</small><span id="dr-gear">1</span></div></div>'+
    '<canvas class="dr-map" id="dr-map" width="300" height="300" aria-hidden="true"></canvas>'+
    '<button class="dr-pause" id="dr-pbtn" type="button" aria-label="Pause">❚❚</button></div>'+
-   '<div class="dr-ovl" id="dr-ovl"><div class="dr-pan" role="dialog" aria-modal="true" aria-labelledby="dr-ph"><h2 id="dr-ph">Paused</h2><button class="dr-btn hot" data-act="resume" type="button">Resume</button><button class="dr-btn" data-act="restart" type="button">Restart run</button><button class="dr-btn" data-act="menu" type="button">Main menu</button><button class="dr-btn" data-act="back" type="button">Back to casino</button></div></div>'+
-   '<div class="dr-touch" aria-hidden="true"><button class="tl" data-k="L" type="button">◀</button><button class="tr" data-k="R" type="button">▶</button><button class="gas" data-k="G" type="button">GAS</button><button class="brk" data-k="B" type="button">BRAKE</button><button class="hb" data-k="H" type="button">E-BRAKE</button></div>';
+   '<div class="dr-ovl" id="dr-res"></div><div class="dr-ovl" id="dr-ovl"><div class="dr-pan" role="dialog" aria-modal="true" aria-labelledby="dr-ph"><h2 id="dr-ph">Paused</h2><button class="dr-btn hot" data-act="resume" type="button">Resume</button><button class="dr-btn" data-act="restart" type="button">Restart run</button><button class="dr-btn" data-act="menu" type="button">Main menu</button><button class="dr-btn" data-act="back" type="button">Back to casino</button></div></div>'+
+   '<div class="dr-touch" aria-hidden="true"><button class="tl" data-k="L" type="button">◀</button><button class="tr" data-k="R" type="button">▶</button><button class="gas" data-k="G" type="button">GAS</button><button class="brk" data-k="B" type="button">BRAKE</button><button class="hb" data-k="K" type="button">DRIFT</button></div>';
   document.body.appendChild(root);
   root.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-    if(a==="back")closeDrift();else if(a==="resume")pause(false);else if(a==="restart"){pause(false);startRun()}else if(a==="menu"){pause(false);toMenu()}else if(a==="retry"){root.remove();root=null;G=null;openDrift()}});
+    if(a==="back"){if(G&&G.mode==="battle")leaveBattle(true);closeDrift()}else if(a==="resume")pause(false);else if(a==="restart"){pause(false);startRun()}else if(a==="menu"){pause(false);if(G.mode==="battle")leaveBattle(true);toMenu()}else if(a==="again"){leaveBattle(false);toMenu();startQueue()}else if(a==="retry"){root.remove();root=null;G=null;openDrift()}});
   $d("#dr-pbtn").onclick=()=>pause(true);
   // touch controls
   root.querySelectorAll(".dr-touch button").forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1;b.classList.add("on")},off=e=>{e.preventDefault();keys[k]=0;b.classList.remove("on")};
@@ -9130,7 +9187,7 @@ function buildCarObj(){
   if(G.car){const c=G.car;G.car=DPHYS.make(G.spec);Object.assign(G.car,{x:c.x,z:c.z,h:c.h})}else G.car=DPHYS.make(G.spec);
   G.world.sun.target=G.carObj.grp;
 }
-function placeAt(i){const k=G.world.trk,c=G.car;i=(i+k.N)%k.N;c.x=k.X[i];c.z=k.Z[i];c.h=Math.atan2(k.TX[i],k.TZ[i]);c.vx=c.vz=c.r=c.steer=c.spin=0;c.gear=1;c.rpm=900;G.idx=i;
+function placeAt(i,lat){const k=G.world.trk,c=G.car;i=(i+k.N)%k.N;lat=lat||0;c.x=k.X[i]+k.TZ[i]*lat;c.z=k.Z[i]-k.TX[i]*lat;c.drift=false;c.kick=0;c.h=Math.atan2(k.TX[i],k.TZ[i]);c.vx=c.vz=c.r=c.steer=c.spin=0;c.gear=1;c.rpm=900;G.idx=i;
   G.camPos.set(c.x-Math.sin(c.h)*7,k.Y[i]+3,c.z-Math.cos(c.h)*7);G.camLook.set(c.x,k.Y[i]+1,c.z)}
 // nearest road sample near the last one, plus lateral offset and height between samples
 function locate(x,z,hint){const k=G.world.trk,N=k.N;let bi=hint,bd=1e18;
@@ -9146,23 +9203,33 @@ function buildMap(){const k=G.world.trk,[a,b,c,d]=G.world.bounds,sz=Math.max(b-a
 /* menus */
 function toMenu(){G.state="menu";root.classList.remove("playing");if(G.audio)G.audio.set(false);placeAt(8);G.score.reset();G.smoke.clear();G.skids.clear();menu("home")}
 function menu(page){const m=$d("#dr-menu"),cd=carDef(),td=trackDef();let h="";
-  if(page==="home"){h='<div class="dr-hero"><h1>SLASHBAL<br><i>DRIFT</i></h1><p>Mountain roads, tyre smoke and big combos. Hold your drifts and link them to stack the multiplier.</p></div>'+
-    '<div class="dr-pan"><div class="dr-nav"><button class="dr-btn hot dr-big" data-m="drive" type="button">DRIVE <small style="color:#fff">'+td.n+' · '+cd.n+'</small></button>'+
+  if(page==="home"){loadHist();h='<div class="dr-hero"><h1>SLASHBAL<br><i>DRIFT</i></h1><p>1v1 drift battles on mountain roads. Tap Shift to drift, hold the angle, link the corners.</p></div>'+
+    '<div class="dr-pan"><div class="dr-nav"><button class="dr-btn hot dr-big" data-m="battle" type="button">1v1 BATTLE <small style="color:#fff">'+(signedIn()?"Find a match":"Sign in to play")+'</small></button>'+
+    '<button class="dr-btn" data-m="drive" type="button">Practice <small>'+td.n+' · '+cd.n+'</small></button>'+
     '<button class="dr-btn" data-m="garage" type="button">Garage <small>'+cd.n+'</small></button><button class="dr-btn" data-m="tracks" type="button">Tracks <small>'+td.n+'</small></button>'+
     '<button class="dr-btn" data-m="controls" type="button">Controls <small>How to drift</small></button><button class="dr-btn" data-m="settings" type="button">Settings <small>'+(cfg.q==="high"?"High":"Low")+' graphics</small></button></div></div>'+
-    '<div class="dr-pan"><h2>Best laps</h2>'+DTRACKS.map(t=>'<div class="dr-row"><span>'+t.n+'</span><b>'+(best(t.id)?fmtN(best(t.id)):"—")+'</b></div>').join("")+'</div>'}
+    (signedIn()?'<div class="dr-pan" id="dr-hist"><h2>Recent battles</h2>'+(!B.hist?'<p class="dr-sub">Loading…</p>':!B.hist.length?'<p class="dr-sub">No battles yet. Hit 1v1 Battle to find a match.</p>':B.hist.map(x=>'<div class="dr-row"><span><b class="dr-res-'+x.result+'">'+(x.result==="win"?"W":x.result==="loss"?"L":"D")+'</b> vs '+esc2(x.opp)+'</span><span class="dr-sub">'+(x.me==null?"—":fmtN(x.me))+' – '+(x.them==null?"—":fmtN(x.them))+'</span></div>').join(""))+'</div>':'')+
+    '<div class="dr-pan"><h2>Practice best laps</h2>'+DTRACKS.map(t=>'<div class="dr-row"><span>'+t.n+'</span><b>'+(best(t.id)?fmtN(best(t.id)):"—")+'</b></div>').join("")+'</div>'}
+  else if(page==="queue"){h='<div class="dr-pan dr-q"><div class="dr-spin" aria-hidden="true"></div><h2>Finding an opponent</h2><p class="dr-sub" id="dr-qn" aria-live="polite">Joining the queue…</p><p class="dr-big2" id="dr-qt">0:00</p><button class="dr-btn" data-m="cancelq" type="button">Cancel</button></div>'}
+  else if(page==="vote"){const mt=B.match||{},left=Math.max(0,Math.ceil(((mt.vote_end||0)-srvNow())/1000));
+    h='<div class="dr-pan" id="dr-vote"><div class="dr-vh"><span class="you">'+esc2(mt.you)+'</span><i>VS</i><span class="them">'+esc2(mt.opp)+'</span></div>'+
+      '<h2>Vote for the map <span class="dr-sub" id="dr-vleft">'+left+'s</span></h2><div class="dr-cards">'+DTRACKS.map(t=>'<button class="dr-card" type="button" data-vote="'+t.id+'" aria-pressed="'+(mt.my_vote===t.id)+'"><b>'+t.n+'</b><em>'+(mt.my_vote===t.id?'<span class="dr-chip you">You</span>':'')+(mt.opp_vote===t.id?'<span class="dr-chip them">'+esc2(mt.opp)+'</span>':'')+'</em><small>'+t.d+'</small></button>').join("")+'</div>'+
+      '<p class="dr-sub" style="margin:10px 0 0">If you both pick different maps, one of them is chosen at random.</p></div>'+
+      '<div class="dr-pan"><h2>Your car</h2><div class="dr-seg" role="group" aria-label="Car">'+DCARS.map(c=>'<button type="button" data-vcar="'+c.id+'" aria-pressed="'+(c.id===cd.id)+'">'+c.n+'</button>').join("")+'</div></div>'}
   else if(page==="garage"){h='<div class="dr-pan"><h2>Garage</h2><div class="dr-cards">'+DCARS.map(c=>'<button class="dr-card" type="button" data-car="'+c.id+'" aria-pressed="'+(c.id===cd.id)+'"><b>'+c.n+'</b><em>'+Math.round(c.s.tq*c.s.red*.85/7121)+' hp</em><small>'+c.d+'</small>'+
       '<div class="dr-stats"><span>Power</span><span><i style="width:'+c.stat[0]*20+'%"></i></span><span>Grip</span><span><i style="width:'+c.stat[1]*20+'%"></i></span><span>Agility</span><span><i style="width:'+c.stat[2]*20+'%"></i></span></div></button>').join("")+'</div>'+
       '<div class="dr-paint" role="group" aria-label="Paint">'+DPAINTS.map(p=>'<button type="button" data-paint="'+p+'" style="background:'+p+'" aria-label="Paint '+p+'" aria-pressed="'+(paintOf(cd)===p)+'"></button>').join("")+'</div></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
   else if(page==="tracks"){h='<div class="dr-pan"><h2>Tracks</h2><div class="dr-cards">'+DTRACKS.map(t=>'<button class="dr-card" type="button" data-trk="'+t.id+'" aria-pressed="'+(t.id===td.id)+'"><b>'+t.n+'</b><em>'+(best(t.id)?"Best "+fmtN(best(t.id)):"No lap yet")+'</em><small>'+t.d+'</small></button>').join("")+'</div></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
-  else if(page==="controls"){h='<div class="dr-pan"><h2>Controls</h2><div class="dr-keys"><span><kbd>W</kbd> <kbd>↑</kbd></span><span>Throttle</span><span><kbd>S</kbd> <kbd>↓</kbd></span><span>Brake / reverse</span><span><kbd>A</kbd> <kbd>D</kbd></span><span>Steer</span><span><kbd>Space</kbd></span><span>Handbrake (start a drift)</span><span><kbd>C</kbd></span><span>Change camera</span><span><kbd>R</kbd></span><span>Reset to the road</span><span><kbd>Esc</kbd></span><span>Pause</span></div>'+
-      '<p style="color:rgba(255,255,255,.75);font-size:14px;line-height:1.5;margin:14px 0 0"><b>How to drift:</b> brake or tap the handbrake as you turn in, then stay on the throttle and steer into the slide. Keep the angle up and flick into the next corner to link drifts. Hitting a wall loses your combo. Drifting close to the rail scores 1.5×.</p>'+
-      '<p style="color:rgba(255,255,255,.6);font-size:13px;margin:10px 0 0">Controllers work too (left stick, triggers, A for handbrake). On phones, use the on-screen buttons.</p></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
+  else if(page==="controls"){h='<div class="dr-pan"><h2>Controls</h2><div class="dr-keys"><span><kbd>W</kbd> <kbd>↑</kbd></span><span>Throttle</span><span><kbd>S</kbd> <kbd>↓</kbd></span><span>Brake / reverse</span><span><kbd>A</kbd> <kbd>D</kbd></span><span>Steer</span><span><kbd>Shift</kbd></span><span>Drift (tap as you turn in)</span><span><kbd>Space</kbd></span><span>Handbrake</span><span><kbd>Q</kbd> <kbd>E</kbd></span><span>Gear down / up (manual gearbox)</span><span><kbd>C</kbd></span><span>Change camera</span><span><kbd>R</kbd></span><span>Reset to the road</span><span><kbd>Esc</kbd></span><span>Pause</span></div>'+
+      '<p style="color:rgba(255,255,255,.75);font-size:14px;line-height:1.5;margin:14px 0 0"><b>How to drift:</b> the car grips normally until you tap <b>Shift</b>. Tap it as you turn in to kick the tail out, stay on the throttle and steer to hold the angle. Countersteer and lift off to straighten up, or flick the other way to link into the next corner. A hard wall hit loses your combo; drifting close to the rail scores 1.5×.</p>'+
+      '<p style="color:rgba(255,255,255,.6);font-size:13px;margin:10px 0 0">Controllers work too: left stick, triggers, A to drift, B handbrake, LB / RB to shift. On phones, use the on-screen buttons.</p></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
   else if(page==="settings"){const seg=(k,opts)=>'<span class="dr-seg" role="group">'+opts.map(([v,l])=>'<button type="button" data-set="'+k+'" data-v="'+v+'" aria-pressed="'+(String(cfg[k])===String(v))+'">'+l+'</button>').join("")+'</span>';
     h='<div class="dr-pan"><h2>Settings</h2><div class="dr-row"><span>Graphics</span>'+seg("q",[["low","Low"],["high","High"]])+'</div><div class="dr-row"><span>Sound</span>'+seg("snd",[[true,"On"],[false,"Off"]])+'</div>'+
-      '<div class="dr-row"><span>Drift assist</span>'+seg("assist",[[true,"On"],[false,"Off"]])+'</div><div class="dr-row"><span>Camera</span>'+seg("cam",[[0,"Chase"],[1,"Close"],[2,"Hood"]])+'</div><div class="dr-row"><span>Speed</span>'+seg("mph",[[false,"km/h"],[true,"mph"]])+'</div></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
+      '<div class="dr-row"><span>Drift assist</span>'+seg("assist",[[true,"On"],[false,"Off"]])+'</div><div class="dr-row"><span>Gearbox</span>'+seg("gear",[["auto","Auto"],["manual","Manual"]])+'</div><div class="dr-row"><span>Camera</span>'+seg("cam",[[0,"Chase"],[1,"Close"],[2,"Hood"]])+'</div><div class="dr-row"><span>Speed</span>'+seg("mph",[[false,"km/h"],[true,"mph"]])+'</div></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
   m.innerHTML=h;
-  m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(b.dataset.m==="drive")startRun();else menu(b.dataset.m)});
+  m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const v=b.dataset.m;if(v==="drive")startRun();else if(v==="battle")startQueue();else if(v==="cancelq"){stopQueue(true);menu("home")}else menu(v)});
+  m.querySelectorAll("[data-vote]").forEach(b=>b.onclick=()=>vote(b.dataset.vote));
+  m.querySelectorAll("[data-vcar]").forEach(b=>b.onclick=()=>{cfg.car=b.dataset.vcar;saveCfg();buildCarObj();placeAt(8);if(B.net)B.net.send({k:"hi",car:cfg.car,paint:paintOf(carDef())});menu("vote")});
   m.querySelectorAll("[data-car]").forEach(b=>b.onclick=()=>{cfg.car=b.dataset.car;saveCfg();buildCarObj();placeAt(8);menu("garage")});
   m.querySelectorAll("[data-paint]").forEach(b=>b.onclick=()=>{cfg.paint[carDef().id]=b.dataset.paint;saveCfg();G.carObj.paintM.color.set(b.dataset.paint);menu("garage")});
   m.querySelectorAll("[data-trk]").forEach(b=>b.onclick=()=>{if(cfg.track===b.dataset.trk)return;cfg.track=b.dataset.trk;saveCfg();buildScene();menu("tracks")});
@@ -9174,16 +9241,19 @@ function pop(txt,bad){const p=$d("#dr-pop");p.textContent=txt;p.className="dr-po
 function startRun(){
   if(!G.audio&&cfg.snd){G.audio=mkAudio()}if(G.audio){G.audio.resume();G.audio.set(cfg.snd)}
   root.classList.add("playing");G.score.reset();G.lapT=0;G.lapNo=1;G.cp=1;G.wrong=0;placeAt(8);G.smoke.clear();G.skids.clear();
-  G.state="count";G.count=3.2;G.cn=3;note("3",null,900);$d("#dr-best").textContent=best(cfg.track)?"Best lap "+fmtN(best(cfg.track)):"";$d("#dr-unit").textContent=cfg.mph?"MPH":"KM/H";
+  G.mode="practice";G.state="count";G.count=3.2;G.cn=3;note("3<small>Tap SHIFT to drift</small>",null,900);$d("#dr-best").textContent=best(cfg.track)?"Best lap "+fmtN(best(cfg.track)):"";$d("#dr-unit").textContent=cfg.mph?"MPH":"KM/H";
 }
-function pause(on){if(!G)return;if(on&&(G.state==="play"||G.state==="count")){G.prev=G.state;G.state="pause";$d("#dr-ovl").classList.add("on");if(G.audio)G.audio.set(false);setTimeout(()=>{const b=$d("#dr-ovl .hot");b&&b.focus()},30)}
+function pause(on){if(!G)return;
+  if(G.mode==="battle"&&G.state!=="menu"&&G.state!=="done"){G.paused=!!on;$d("#dr-ovl").classList.toggle("on",!!on);if(on){for(const k in keys)keys[k]=0;setTimeout(()=>{const b=$d("#dr-ovl .hot");b&&b.focus()},30)}return}
+  if(on&&(G.state==="play"||G.state==="count")){G.prev=G.state;G.state="pause";$d("#dr-ovl").classList.add("on");if(G.audio)G.audio.set(false);setTimeout(()=>{const b=$d("#dr-ovl .hot");b&&b.focus()},30)}
   else if(!on&&G.state==="pause"){G.state=G.prev||"play";$d("#dr-ovl").classList.remove("on");if(G.audio)G.audio.set(cfg.snd)}}
 /* input */
 const keys={},inp={steer:0,thr:0,brk:0,hb:0};
-const KM={KeyW:"G",ArrowUp:"G",KeyS:"B",ArrowDown:"B",KeyA:"L",ArrowLeft:"L",KeyD:"R",ArrowRight:"R",Space:"H"};
-function onKey(e){if(!open)return;const down=e.type==="keydown",k=KM[e.code],playing=G&&(G.state==="play"||G.state==="count");
-  if(playing||(G&&G.state==="pause")){if(k){keys[k]=down?1:0;e.preventDefault()}
-    if(down&&!e.repeat){if(e.code==="Escape"||e.code==="KeyP"){pause(G.state!=="pause");e.preventDefault()}else if(e.code==="KeyC"&&playing){cfg.cam=(cfg.cam+1)%3;saveCfg()}else if(e.code==="KeyR"&&G.state==="play"){placeAt(G.idx);note("Reset",null,900)}}
+const KM={KeyW:"G",ArrowUp:"G",KeyS:"B",ArrowDown:"B",KeyA:"L",ArrowLeft:"L",KeyD:"R",ArrowRight:"R",Space:"H",ShiftLeft:"K",ShiftRight:"K"};
+function onKey(e){if(!open)return;const down=e.type==="keydown",k=KM[e.code],playing=G&&(G.state==="play"||G.state==="count"||G.state==="finish");
+  if(down&&!e.repeat&&playing){if(e.code==="KeyE")G.gUp=1;if(e.code==="KeyQ")G.gDn=1}
+  if(playing||(G&&(G.state==="pause"||G.paused))){if(k){keys[k]=down?1:0;e.preventDefault()}
+    if(down&&!e.repeat){if(e.code==="Escape"||e.code==="KeyP"){pause(G.mode==="battle"?!G.paused:G.state!=="pause");e.preventDefault()}else if(e.code==="KeyC"&&playing){cfg.cam=(cfg.cam+1)%3;saveCfg()}else if(e.code==="KeyR"&&G.state==="play"){placeAt(G.idx);note("Reset",null,900)}else if(e.code==="Escape"&&G.paused){pause(false)}}
     e.stopImmediatePropagation()}
   else if(down&&e.code==="Escape"&&G&&G.state==="menu"){menu("home");e.stopImmediatePropagation()}
   else if(!/^(INPUT|TEXTAREA)$/.test((e.target||{}).tagName||""))e.stopImmediatePropagation()}
@@ -9191,20 +9261,23 @@ window.addEventListener("keydown",onKey,true);window.addEventListener("keyup",on
 window.addEventListener("blur",()=>{for(const k in keys)keys[k]=0});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&open)pause(true)});
 window.addEventListener("resize",resize);
-function readInput(dt){let st=(keys.L?1:0)-(keys.R?1:0),th=keys.G?1:0,br=keys.B?1:0,hb=keys.H?1:0;
+function readInput(dt){let st=(keys.L?1:0)-(keys.R?1:0),th=keys.G?1:0,br=keys.B?1:0,hb=keys.H?1:0,kk=keys.K?1:0;
   const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;
-  if(gp){const ax=gp.axes[0]||0;if(Math.abs(ax)>.12)st=-ax;const rt=gp.buttons[7],lt=gp.buttons[6];if(rt&&rt.value>.05)th=rt.value;if(lt&&lt.value>.05)br=lt.value;if((gp.buttons[0]&&gp.buttons[0].pressed)||(gp.buttons[1]&&gp.buttons[1].pressed)||(gp.buttons[5]&&gp.buttons[5].pressed))hb=1;
+  if(gp){const ax=gp.axes[0]||0;if(Math.abs(ax)>.12)st=-ax;const rt=gp.buttons[7],lt=gp.buttons[6];if(rt&&rt.value>.05)th=rt.value;if(lt&&lt.value>.05)br=lt.value;const bt=i=>gp.buttons[i]&&gp.buttons[i].pressed;if(bt(1))hb=1;if(bt(0)||bt(2))kk=1;if(bt(5)&&!G.gpU)G.gUp=1;G.gpU=bt(5);if(bt(4)&&!G.gpD)G.gDn=1;G.gpD=bt(4);
     if(gp.buttons[9]&&gp.buttons[9].pressed&&!G.gpP){G.gpP=1;pause(G.state!=="pause")}else if(!(gp.buttons[9]&&gp.buttons[9].pressed))G.gpP=0}
   // smooth digital inputs so keyboard steering feels analogue
   const ease=(v,t,up,dn)=>v+clamp(t-v,-(Math.abs(t)<Math.abs(v)||Math.sign(t)!==Math.sign(v)?dn:up)*dt,(Math.abs(t)<Math.abs(v)||Math.sign(t)!==Math.sign(v)?dn:up)*dt);
-  inp.steer=ease(inp.steer,st,4.2,7);inp.thr=ease(inp.thr,th,5,8);inp.brk=ease(inp.brk,br,6,10);inp.hb=hb}
+  if(G.paused){st=th=br=hb=kk=0}
+  inp.steer=ease(inp.steer,st,4.6,7.5);inp.thr=ease(inp.thr,th,5,8);inp.brk=ease(inp.brk,br,6,10);inp.hb=hb;
+  if(kk&&!G.kPrev)inp.kick=1;G.kPrev=kk;inp.kickHeld=kk;if(G.gUp){inp.up=1;G.gUp=0}if(G.gDn){inp.down=1;G.gDn=0}}
 /* frame */
 const v3=()=>new G.T.Vector3();let TMP=null;
 function loop(now){raf=requestAnimationFrame(loop);if(!open)return;const dt=Math.min(.05,(now-(G.last||now))/1000);G.last=now;G.t+=dt;
   if(!TMP)TMP={a:v3(),b:v3(),c:v3()};
   const st=G.state,c=G.car,S=G.spec,k=G.world.trk;
-  if(st==="count"){G.count-=dt;const n=Math.ceil(G.count-.2);if(n!==G.cn){G.cn=n;if(n>0)note(String(n),null,900);else{note("GO!",null,900);G.state="play"}}}
+  if(st==="count"&&G.mode!=="battle"){G.count-=dt;const n=Math.ceil(G.count-.2);if(n!==G.cn){G.cn=n;if(n>0)note(String(n),null,900);else{note("GO!",null,900);G.state="play"}}}
   if(G.state==="play"){readInput(dt);simulate(dt)}
+  if(G.mode==="battle")battleTick(dt);
   else if(st==="menu"){c.rpm+=(900-c.rpm)*dt*3}
   // place the car on the road surface
   const loc=locate(c.x,c.z,G.idx),o=G.carObj,y=loc.y+.03,fx=Math.sin(c.h),fz=Math.cos(c.h),slopeH=loc.sl*(fx*loc.tx+fz*loc.tz);
@@ -9219,7 +9292,8 @@ function loop(now){raf=requestAnimationFrame(loop);if(!open)return;const dt=Math
 function simulate(dt){const c=G.car,S=G.spec;G.acc+=dt;let steps=0;
   while(G.acc>=1/120&&steps<8){G.acc-=1/120;steps++;
     const loc=locate(c.x,c.z,G.idx);G.idx=loc.i;const fx=Math.sin(c.h),fz=Math.cos(c.h);
-    DPHYS.step(c,S,inp,1/120,{assist:cfg.assist,grip:Math.abs(loc.off)>W+.2?.8:1,slope:loc.sl*(fx*loc.tx+fz*loc.tz)});
+    DPHYS.step(c,S,inp,1/120,{assist:cfg.assist,manual:cfg.gear==="manual",grip:Math.abs(loc.off)>W+.2?.8:1,slope:loc.sl*(fx*loc.tx+fz*loc.tz)});
+    inp.kick=0;inp.up=0;inp.down=0;if(c.shiftEv){if(G.audio)G.audio.shift(c.shiftEv);G.gearFlash=.35}
     collide()}
   lapLogic(dt);scoring(dt)}
 function collide(){const c=G.car,S=G.spec,sh=carDef().shape,fx=Math.sin(c.h),fz=Math.cos(c.h),lx=fz,lz=-fx;let minGap=9,mn=null;
@@ -9234,7 +9308,8 @@ function collide(){const c=G.car,S=G.spec,sh=carDef().shape,fx=Math.sin(c.h),fz=
   G.wallGap=minGap}
 function lapLogic(dt){const k=G.world.trk,N=k.N,i=G.idx,c=G.car;G.lapT+=dt;if(G.hitCD>0)G.hitCD-=dt;
   const q=Math.floor(i/(N/4));if(q===G.cp&&G.cp<4)G.cp++;
-  if(G.cp>=4&&i<N*.05&&G.prevIdx>N*.9){// crossed the line after all checkpoints
+  if(G.cp>=4&&i<N*.05&&G.prevIdx>N*.9&&G.mode==="battle"){G.lapNo++;G.lapT=0;G.cp=1}
+  else if(G.cp>=4&&i<N*.05&&G.prevIdx>N*.9){// crossed the line after all checkpoints
     const lp=G.score.lap+Math.floor(G.score.combo*G.score.mult),b=best(cfg.track),nb=lp>b;if(nb)SS("sbd_best_"+cfg.track,String(lp));
     note("LAP "+G.lapNo+'<small>'+fmtN(lp)+' pts · '+tfmt(G.lapT)+(nb?" · NEW BEST!":"")+'</small>',null,3200);$d("#dr-best").textContent="Best lap "+fmtN(Math.max(b,lp));
     G.lapNo++;G.lapT=0;G.cp=1;G.score.lap=-Math.floor(G.score.combo*G.score.mult)}
@@ -9266,21 +9341,109 @@ function hud(){if(G.state==="menu")return;const c=G.car,sc=G.score,S=G.spec;
   const spd=c.spd*(cfg.mph?2.237:3.6);$d("#dr-kmh").textContent=Math.round(spd);$d("#dr-gear").textContent=c.fwd<-.5&&inp.brk>0?"R":String(c.gear);
   const rp=clamp(c.rpm/S.red,0,1),r=$d("#dr-rpm");r.setAttribute("stroke-dasharray",(rp*301.6).toFixed(1)+" 402.1");r.setAttribute("stroke",rp>.9?"#ff4d4d":"#ffc83d");
   $d("#dr-total").textContent=fmtN(sc.total);$d("#dr-lap").textContent="Lap "+G.lapNo+" · "+tfmt(G.lapT);
+  if(G.mode==="battle"&&B.match){const m=B.match,left=Math.max(0,((G.state==="count"?m.end-m.go:m.end-srvNow()))/1000);$d("#dr-vt").textContent=Math.floor(left/60)+":"+String(Math.floor(left%60)).padStart(2,"0");
+    $d("#dr-vn1").textContent=m.you||"You";$d("#dr-vn2").textContent=(m.opp||"Opponent")+(B.lastMsg&&Date.now()-B.lastMsg>5000&&G.state==="play"?" (lost connection)":"");
+    const me=Math.floor(sc.total+sc.combo*sc.mult),op=G.oppScore+(G.oppCombo||0);$d("#dr-vs1").textContent=fmtN(me);$d("#dr-vs2").textContent=fmtN(op);$d("#dr-vt").classList.toggle("lead",me>=op)}
+  $d("#dr-dbadge").classList.toggle("on",!!c.drift);if(G.gearFlash>0)G.gearFlash-=1/60;$d("#dr-gear").classList.toggle("fl",G.gearFlash>0);
   const cb=$d("#dr-combo");cb.classList.toggle("on",sc.combo>0);cb.classList.toggle("bank",sc.combo>0&&!sc.drifting&&sc.idle>.6);
   if(sc.combo>0){$d("#dr-cpts").textContent=fmtN(sc.combo*sc.mult);$d("#dr-mul").textContent="x"+sc.mult.toFixed(1);const l=$d("#dr-lbl");l.textContent=sc.drifting?sc.label:"";l.className="lbl"+(sc.close&&sc.drifting?" close":"");$d("#dr-angb").style.width=(sc.drifting?clamp(Math.abs(c.beta)*57.3/60,0,1)*100:0)+"%"}
-  const m=$d("#dr-map"),g=m.getContext("2d");g.clearRect(0,0,300,300);g.drawImage(G.map.img,0,0);const[x,y]=G.map.f(c.x,c.z);g.save();g.translate(x,y);g.rotate(-c.h+Math.PI);g.fillStyle="#ff5a1f";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(0,-12);g.lineTo(8,9);g.lineTo(-8,9);g.closePath();g.fill();g.stroke();g.restore()}
+  const m=$d("#dr-map"),g=m.getContext("2d");g.clearRect(0,0,300,300);g.drawImage(G.map.img,0,0);const[x,y]=G.map.f(c.x,c.z);g.save();g.translate(x,y);g.rotate(-c.h+Math.PI);g.fillStyle="#ff5a1f";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(0,-12);g.lineTo(8,9);g.lineTo(-8,9);g.closePath();g.fill();g.stroke();g.restore();
+  if(B.oppPos&&G.mode==="battle"){const[ox,oy]=G.map.f(B.oppPos[0],B.oppPos[1]);g.fillStyle="#38bdf8";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.arc(ox,oy,8,0,7);g.fill();g.stroke()}}
 /* open / close */
 function openDrift(){open=true;SS("sb_drift","1");if(!root){skeleton();boot()}else{root.style.display="";G&&(G.last=0);if(G&&G.state!=="menu")pause(true)}document.documentElement.style.overflow="hidden"}
-function closeDrift(){open=false;SS("sb_drift","0");if(root)root.style.display="none";if(G){if(G.audio)G.audio.set(false);if(G.state!=="menu"&&G.world){$d("#dr-ovl").classList.remove("on");toMenu()}}document.documentElement.style.overflow="";for(const k in keys)keys[k]=0}
+function closeDrift(){if(B.q)stopQueue(true);open=false;SS("sb_drift","0");if(root)root.style.display="none";if(G){if(G.audio)G.audio.set(false);if(G.state!=="menu"&&G.world){$d("#dr-ovl").classList.remove("on");toMenu()}}document.documentElement.style.overflow="";for(const k in keys)keys[k]=0}
 window.__openDrift=openDrift;
 // used by the automated tests to run the physics faster than real time
-window.__drift={get G(){return G},inp,simulate,locate};
+window.__drift={get G(){return G},get B(){return B},inp,simulate,locate};
 // Settings: add a "Switch to Drift" section whenever the settings dialog opens
 new MutationObserver(()=>{const box=document.querySelector(".se-box");if(!box||box.querySelector("[data-drift]"))return;const sec=el("section","se-sec");sec.dataset.drift="1";
   sec.innerHTML='<h3>Drift mode</h3><p style="margin:0 0 10px;color:var(--mute);font-size:13px">A separate drifting game with its own menus, cars and tracks. You can switch back any time.</p><button type="button" class="btn" id="se-drift" style="width:100%">Switch to Drift</button>';
   const first=box.querySelector(".se-sec");if(first)first.before(sec);else box.appendChild(sec);
   sec.querySelector("#se-drift").onclick=()=>{const x=document.getElementById("set-x");if(x)x.click();openDrift()}}).observe(document.body,{childList:true,subtree:true});
 if(LS("sb_drift")==="1"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openDrift);else setTimeout(openDrift,0)}
+
+/* ---------- 1v1 battles: queue, map vote, live opponent, result ---------- */
+const signedIn=()=>!!window.__acctName&&!document.documentElement.hasAttribute("data-guest")&&typeof sb!=="undefined";
+async function rpc(fn,args){if(typeof sb==="undefined")throw new Error("Sign in to play 1v1.");const t0=Date.now(),{data,error}=await sb.rpc(fn,args||{});
+  if(error)throw new Error(String(error.message||"Something went wrong.").replace(/^.*?:\s*/,""));
+  const m=data&&(data.match||data);if(m&&m.now){const off=m.now-(t0+Date.now())/2;G.off=G.off==null?off:G.off*.7+off*.3}return data}
+const srvNow=()=>Date.now()+(G.off||0);
+// live channel between the two players: Supabase Realtime broadcast (tests can swap in window.__driftNet)
+function openNet(id){if(window.__driftNet)return window.__driftNet(id);if(typeof sb==="undefined"||!sb.channel)return null;
+  let cb=null;const ch=sb.channel("drift-"+id,{config:{broadcast:{self:false,ack:false}}});ch.on("broadcast",{event:"s"},p=>{cb&&cb(p.payload)}).subscribe();
+  return{send(m){try{ch.send({type:"broadcast",event:"s",payload:m})}catch(_){}},on(f){cb=f},close(){try{sb.removeChannel(ch)}catch(_){}}}}
+const B={q:null,qT:0,poll:0,match:null,net:null,opp:null,oppInfo:null,snaps:[],lastMsg:0,sent:0,finished:false,shown:false,hist:null};
+function startQueue(){if(!signedIn()){menu("home");note("Sign in to play 1v1",null,1600);return}
+  B.qT=Date.now();menu("queue");const tick=async()=>{if(!B.q)return;try{const r=await rpc("drift_queue");if(!B.q)return;
+      if(r.match){stopQueue(false);enterMatch(r.match)}else{const e=$d("#dr-qn");if(e)e.textContent=r.in_queue>1?r.in_queue+" players searching":"Waiting for another player"}}
+    catch(e){const el2=$d("#dr-qn");if(el2)el2.textContent=e.message}};
+  B.q=setInterval(tick,1500);tick();
+  B.qClock=setInterval(()=>{const e=$d("#dr-qt");if(e){const s=Math.floor((Date.now()-B.qT)/1000);e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}},500)}
+function stopQueue(leave){clearInterval(B.q);clearInterval(B.qClock);B.q=null;if(leave)rpc("drift_leave").catch(()=>{})}
+function enterMatch(m){B.match=m;B.finished=false;B.shown=false;B.oppInfo=null;B.snaps=[];B.lastMsg=0;G.mode="battle";G.oppScore=0;
+  if(B.net)B.net.close();B.net=openNet(m.id);if(B.net)B.net.on(onNet);
+  menu("vote");clearInterval(B.poll);B.poll=setInterval(matchPoll,800);
+  clearInterval(B.hello);B.hello=setInterval(()=>{if(B.net&&G.state!=="play")B.net.send({k:"hi",car:carDef().id,paint:paintOf(carDef())})},1000)}
+async function matchPoll(){if(!B.match)return;try{const m=await rpc("drift_state",{p_match:B.match.id});const prev=B.match;B.match=m;
+    if(m.state==="vote"&&G.state==="menu")voteUI();
+    if(m.state==="race"&&prev.state==="vote"||m.state==="race"&&G.state==="menu"&&!B.finished)startBattle();
+    if(m.state==="done"&&!B.shown)showResult()}catch(_){}}
+function onNet(m){if(!m)return;B.lastMsg=Date.now();
+  if(m.k==="hi"||m.car){if(!B.oppInfo||B.oppInfo.car!==m.car||B.oppInfo.paint!==m.paint){B.oppInfo={car:m.car,paint:m.paint};if(G.state!=="menu")buildOpp()}}
+  if(m.k==="s"){B.snaps.push(m);if(B.snaps.length>12)B.snaps.shift();G.oppScore=m.sc||0;G.oppCombo=m.cb||0}}
+async function vote(t){if(!B.match||B.match.state!=="vote")return;try{B.match=await rpc("drift_vote",{p_match:B.match.id,p_track:t});voteUI()}catch(e){note(e.message,"warn",1500)}}
+function voteUI(){const v=$d("#dr-vote"),mt=B.match;if(G.state!=="menu"||!v||!mt)return;
+  // update in place so buttons are never swapped out under the pointer
+  const l=$d("#dr-vleft");if(l)l.textContent=Math.max(0,Math.ceil(((mt.vote_end||0)-srvNow())/1000))+"s";
+  v.querySelectorAll("[data-vote]").forEach(b=>{const t=b.dataset.vote;b.setAttribute("aria-pressed",String(mt.my_vote===t));b.querySelector("em").innerHTML=(mt.my_vote===t?'<span class="dr-chip you">You</span>':'')+(mt.opp_vote===t?'<span class="dr-chip them">'+esc2(mt.opp)+'</span>':'')})}
+function buildOpp(){const T=G.T;if(B.opp){G.scene.remove(B.opp.grp)}
+  const oc=DCARS.find(c=>c.id===(B.oppInfo&&B.oppInfo.car))||DCARS[1];let paint=(B.oppInfo&&B.oppInfo.paint)||"#1f6feb";
+  // same colour as ours? show the opponent in blue (or orange if we are blue) so the two cars are easy to tell apart
+  if(paint.toLowerCase()===String(paintOf(carDef())).toLowerCase())paint=paint.toLowerCase()==="#1f6feb"?"#ff5a1f":"#1f6feb";
+  B.opp=buildCar(T,oc,paint,G.env);B.opp.spec=oc.s;B.opp.shape=oc.shape;
+  const tag=canvasTex(T,512,96,(g,w,h)=>{g.fillStyle="rgba(10,10,20,.72)";g.beginPath();g.roundRect(4,8,w-8,h-16,30);g.fill();g.fillStyle="#7dd3fc";g.font="bold 46px Arial";g.textAlign="center";g.textBaseline="middle";g.fillText((B.match&&B.match.opp||"Opponent").slice(0,18),w/2,h/2+2)});
+  const sp=new T.Sprite(new T.SpriteMaterial({map:tag,depthTest:false,transparent:true}));sp.scale.set(3.2,.6,1);sp.position.y=2.3;sp.renderOrder=5;B.opp.grp.add(sp);
+  G.scene.add(B.opp.grp);B.opp.grp.visible=false}
+function startBattle(){const m=B.match;if(!m||!m.track)return;clearInterval(B.hello);
+  if(G.world.trk.def!==(DTRACKS.find(t=>t.id===m.track)||{}).def){G.trackOverride=m.track;buildScene()}
+  if(!B.opp)buildOpp();
+  if(G.audio)G.audio.resume();else if(cfg.snd)G.audio=mkAudio();if(G.audio)G.audio.set(cfg.snd);
+  root.classList.add("playing","battle");$d("#dr-res").classList.remove("on");G.score.reset();G.smoke.clear();G.skids.clear();
+  placeAt(8,m.me===1?3:-3);G.state="count";G.cn=99;$d("#dr-unit").textContent=cfg.mph?"MPH":"KM/H";
+  note(m.you+" vs "+m.opp+"<small>Highest drift score in 2 minutes wins · Tap SHIFT to drift</small>",null,3000)}
+// called every frame while a battle is on
+function battleTick(dt){const m=B.match;if(!m)return;const now=srvNow();
+  if(G.state==="count"){const n=Math.ceil((m.go-now)/1000);if(n!==G.cn&&n<=3){G.cn=n;if(n>0)note(String(n),null,900)}if(now>=m.go){note("GO!",null,900);G.state="play"}}
+  if(G.state==="play"&&now>=m.end){G.state="finish";const v=G.score.bank();if(v>0)pop("+"+fmtN(v));note("TIME!",null,1800);sendFinish()}
+  if(G.state==="finish"){inp.thr=0;inp.brk=.35;inp.steer=0;inp.hb=0;simulate(dt)}
+  // send our car about 12 times a second
+  if(B.net&&(G.state==="play"||G.state==="count"||G.state==="finish")&&now-B.sent>80){B.sent=now;const c=G.car,sc=G.score;
+    B.net.send({k:"s",t:now,x:+c.x.toFixed(2),z:+c.z.toFixed(2),h:+c.h.toFixed(3),vx:+c.vx.toFixed(2),vz:+c.vz.toFixed(2),st:+c.steer.toFixed(2),b:+c.beta.toFixed(3),sp:+c.spd.toFixed(1),dr:c.drift?1:0,sc:Math.floor(sc.total),cb:Math.floor(sc.combo*sc.mult),car:carDef().id,paint:paintOf(carDef())})}
+  drawOpp(dt,now)}
+function drawOpp(dt,now){const o=B.opp;if(!o)return;const S=B.snaps;if(!S.length){o.grp.visible=false;return}
+  const rt=now-110;let a=S[S.length-1],b2=null;for(let i=S.length-1;i>0;i--){if(S[i-1].t<=rt){a=S[i-1];b2=S[i];break}}
+  let x,z,h,st,sp,beta;if(b2&&b2.t>a.t){const f=clamp((rt-a.t)/(b2.t-a.t),0,1);x=a.x+(b2.x-a.x)*f;z=a.z+(b2.z-a.z)*f;let dh=b2.h-a.h;dh=(dh+Math.PI*3)%(Math.PI*2)-Math.PI;h=a.h+dh*f;st=b2.st;sp=b2.sp;beta=b2.b}
+  else{const L=S[S.length-1],e=clamp((rt-L.t)/1000,0,.3);x=L.x+L.vx*e;z=L.z+L.vz*e;h=L.h;st=L.st;sp=L.sp;beta=L.b}
+  const loc=locate(x,z,B.oidx??G.idx);B.oidx=loc.i;const y=loc.y+.03,fx=Math.sin(h),fz=Math.cos(h);
+  o.grp.visible=true;o.grp.position.set(x,y,z);o.grp.rotation.set(-Math.atan(loc.sl*(fx*loc.tx+fz*loc.tz)),h,0,"YXZ");o.pivots.forEach(p=>p.rotation.y=st);
+  const wr=sp*dt/o.spec.rw;o.wheels.forEach(w=>w.rotation.x+=wr);
+  const k=clamp((Math.abs(beta)*57.3-7)/28,0,1)*clamp((sp-3)/10,0,1),lx=fz,lz=-fx,tw=o.shape.W/2-.14;
+  for(const s of[1,-1]){const wx=x+lx*tw*s-fx*o.spec.b,wz=z+lz*tw*s-fz*o.spec.b;if(k>.15&&Math.random()<k*(cfg.q==="high"?1.4:.7))G.smoke.spawn(wx,y+.25,wz,0,0,k);G.skids.add(s>0?2:3,wx,y+.035,wz,lx,lz,k>.3)}
+  B.oppPos=[x,z,h]}
+async function sendFinish(){if(!B.match||B.finished)return;B.finished=true;for(let i=0;i<4;i++){try{B.match=await rpc("drift_finish",{p_match:B.match.id,p_score:Math.floor(G.score.total)});break}catch(_){await new Promise(r=>setTimeout(r,800))}}}
+function showResult(){const m=B.match;B.shown=true;clearInterval(B.poll);clearInterval(B.hello);
+  const r=m.result,title=r==="win"?"VICTORY":r==="loss"?"DEFEAT":"DRAW",cls=r==="win"?"w":r==="loss"?"l":"d";
+  const fx=m.forfeit==="opp"?"<p>"+esc2(m.opp)+" left the match.</p>":m.forfeit==="you"?"<p>You left the match.</p>":"";
+  const box=$d("#dr-res");box.innerHTML='<div class="dr-pan" role="dialog" aria-modal="true" aria-labelledby="dr-rh"><h2 id="dr-rh" class="dr-rt '+cls+'">'+title+'</h2>'+fx+
+    '<div class="dr-sb"><div><small>'+esc2(m.you)+'</small><b>'+(m.my_score==null?"—":fmtN(m.my_score))+'</b></div><span>vs</span><div><small>'+esc2(m.opp)+'</small><b>'+(m.opp_score==null?"—":fmtN(m.opp_score))+'</b></div></div>'+
+    '<p class="dr-tk">'+((DTRACKS.find(t=>t.id===m.track)||{}).n||"")+'</p><button class="dr-btn hot" data-act="again" type="button">Play again</button><button class="dr-btn" data-act="menu" type="button">Main menu</button></div>';
+  box.classList.add("on");if(G.audio)G.audio.set(false);G.state="done";B.hist=null;setTimeout(()=>{const b=box.querySelector(".hot");b&&b.focus()},40)}
+function leaveBattle(forfeit){const m=B.match;if(m&&forfeit&&m.state!=="done")rpc("drift_forfeit",{p_match:m.id}).catch(()=>{});
+  clearInterval(B.poll);clearInterval(B.hello);if(B.net){B.net.close();B.net=null}if(B.opp){G.scene.remove(B.opp.grp);B.opp=null}
+  B.match=null;B.snaps=[];G.mode="practice";G.trackOverride=null;root.classList.remove("battle");$d("#dr-res").classList.remove("on");
+  if(G.world&&G.world.trk.def!==trackDef().def)buildScene()}
+const esc2=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function loadHist(){if(!signedIn()||B.hist)return;try{B.hist=await rpc("drift_history");if(G.state==="menu"&&$d("#dr-hist"))menu("home")}catch(_){B.hist=[]}}
 
 })()}catch(e){console.error("drift",e)}
 
