@@ -7357,7 +7357,7 @@ try{(()=>{
 const $t=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>{try{return fmt(Math.floor(Math.abs(+n||0)))}catch(_){return String(Math.floor(Math.abs(+n||0)))}};
-const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
+const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",drift:"Drift",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
 const KIND={daily:["Daily reward","gift"],daily_case:["Daily case","gift"],rakeback:["Rakeback","vip"],race:["Daily race prize","trophy"],rain:["Rain","rain"],received:["Received","in"],tip_out:["Tip sent","out"],rain_out:["Added to the rain","out"],referral:["Referral earnings","in"],adjust:["Moderator change","mod"]};
 const SRV=()=>window.__SRV;
@@ -7643,7 +7643,7 @@ try{(()=>{
 const $p=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}};
-const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
+const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",drift:"Drift",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
 const V=()=>window.__VIP;
 const tier=i=>{const T=V()&&V().TIERS[Math.max(0,Math.min(12,i|0))];return T||["",0,"#94a3b8"]};
@@ -7957,7 +7957,7 @@ const $s=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const money=n=>{try{return fmt(Math.floor(Math.abs(+n||0)))}catch(_){return String(Math.floor(Math.abs(+n||0)))}};
 const sgn=n=>(+n>0?"+":+n<0?"−":"")+money(n);
-const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
+const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",drift:"Drift",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
 const SRV=()=>window.__SRV;
 const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)))(it);
@@ -8611,8 +8611,9 @@ new MutationObserver(()=>{if(V.classList.contains("on")){lastSig="";poll()}}).ob
 poll();raf=requestAnimationFrame(frame);
 })()}catch(e){try{console.error("vf_crashmp",e)}catch(_){}}
 
-// ---------- SlashBal Drift: 1v1 drift battles and practice, opened from Settings (site only; fragment injected into the accounts closure) ----------
-// Three.js loads from a CDN only when drift mode opens. Matches run through the drift_* SQL functions; the two players stream car positions over Realtime broadcast.
+// ---------- SlashBal Drift: wagered 1v1 drift battles and free practice (site only; fragment injected into the accounts closure) ----------
+// Opened from its sidebar link and lobby tile. Three.js loads from a CDN only when Drift opens. Matches, stakes and payouts run through the drift_* SQL functions;
+// the two players stream car positions over Realtime broadcast.
 try{(()=>{
 /*PHYS*/
 // Car physics: a bicycle model (front and rear axle) with Pacejka-style tyres, weight transfer, a traction circle on the rear
@@ -8874,6 +8875,13 @@ const DCSS=`
 #drift .dr-dbadge.on{opacity:1;transform:none}
 #drift .dr-spd .v span.fl{animation:drGear .35s ease-out}
 @keyframes drGear{0%{transform:scale(1.6);color:#fff}100%{transform:scale(1)}}
+#drift .dr-stakes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+#drift .dr-stakes button{appearance:none;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:800 14px var(--font-body,system-ui);cursor:pointer}
+#drift .dr-stakes button[aria-pressed="true"]{background:#ff5a1f;border-color:#ff8a55}#drift .dr-stakes button:disabled{opacity:.35;cursor:not-allowed}
+#drift .dr-inp{width:100%;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font:600 15px var(--font-body,system-ui)}
+#drift .dr-inp:focus{outline:2px solid #ffc83d;outline-offset:1px}
+#drift .dr-stk2{margin:0 0 8px;font-weight:800;color:#ffc83d;font-size:14px}
+#drift .dr-pay{margin:2px 0 6px;font:400 26px/1 var(--font-display,Impact,sans-serif)}#drift .dr-pay.w{color:#4ade80}#drift .dr-pay.l{color:#fb7185}#drift .dr-pay.d{color:#fcd34d}
 #drift .dr-sub{color:rgba(255,255,255,.65);font-size:13px;margin:0}
 #drift .dr-q{display:grid;justify-items:center;text-align:center;gap:8px}
 #drift .dr-big2{font:400 40px/1 var(--font-display,Impact,sans-serif);margin:4px 0 8px;font-variant-numeric:tabular-nums}
@@ -9148,7 +9156,7 @@ function skeleton(){
    '<div class="dr-touch" aria-hidden="true"><button class="tl" data-k="L" type="button">◀</button><button class="tr" data-k="R" type="button">▶</button><button class="gas" data-k="G" type="button">GAS</button><button class="brk" data-k="B" type="button">BRAKE</button><button class="hb" data-k="K" type="button">DRIFT</button></div>';
   document.body.appendChild(root);
   root.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
-    if(a==="back"){if(G&&G.mode==="battle")leaveBattle(true);closeDrift()}else if(a==="resume")pause(false);else if(a==="restart"){pause(false);startRun()}else if(a==="menu"){pause(false);if(G.mode==="battle")leaveBattle(true);toMenu()}else if(a==="again"){leaveBattle(false);toMenu();startQueue()}else if(a==="retry"){root.remove();root=null;G=null;openDrift()}});
+    if(a==="back"){if(G&&G.mode==="battle")leaveBattle(true);closeDrift()}else if(a==="resume")pause(false);else if(a==="restart"){pause(false);startRun()}else if(a==="menu"){pause(false);if(G.mode==="battle")leaveBattle(true);toMenu()}else if(a==="again"){leaveBattle(false);toMenu();menu("stake")}else if(a==="retry"){root.remove();root=null;G=null;openDrift()}});
   $d("#dr-pbtn").onclick=()=>pause(true);
   // touch controls
   root.querySelectorAll(".dr-touch button").forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1;b.classList.add("on")},off=e=>{e.preventDefault();keys[k]=0;b.classList.remove("on")};
@@ -9203,17 +9211,23 @@ function buildMap(){const k=G.world.trk,[a,b,c,d]=G.world.bounds,sz=Math.max(b-a
 /* menus */
 function toMenu(){G.state="menu";root.classList.remove("playing");if(G.audio)G.audio.set(false);placeAt(8);G.score.reset();G.smoke.clear();G.skids.clear();menu("home")}
 function menu(page){const m=$d("#dr-menu"),cd=carDef(),td=trackDef();let h="";
-  if(page==="home"){loadHist();h='<div class="dr-hero"><h1>SLASHBAL<br><i>DRIFT</i></h1><p>1v1 drift battles on mountain roads. Tap Shift to drift, hold the angle, link the corners.</p></div>'+
-    '<div class="dr-pan"><div class="dr-nav"><button class="dr-btn hot dr-big" data-m="battle" type="button">1v1 BATTLE <small style="color:#fff">'+(signedIn()?"Find a match":"Sign in to play")+'</small></button>'+
+  if(page==="home"){loadHist();h='<div class="dr-hero"><h1>SLASHBAL<br><i>DRIFT</i></h1><p>Put coins on the line. Out-drift a real player in 2 minutes and take the pot. Tap Shift to drift, hold the angle, link the corners.</p></div>'+
+    '<div class="dr-pan"><div class="dr-nav"><button class="dr-btn hot dr-big" data-m="stake" type="button">1v1 WAGER <small style="color:#fff">'+(signedIn()?"Winner takes 1.9×":"Sign in to play")+'</small></button>'+
     '<button class="dr-btn" data-m="drive" type="button">Practice <small>'+td.n+' · '+cd.n+'</small></button>'+
     '<button class="dr-btn" data-m="garage" type="button">Garage <small>'+cd.n+'</small></button><button class="dr-btn" data-m="tracks" type="button">Tracks <small>'+td.n+'</small></button>'+
     '<button class="dr-btn" data-m="controls" type="button">Controls <small>How to drift</small></button><button class="dr-btn" data-m="settings" type="button">Settings <small>'+(cfg.q==="high"?"High":"Low")+' graphics</small></button></div></div>'+
-    (signedIn()?'<div class="dr-pan" id="dr-hist"><h2>Recent battles</h2>'+(!B.hist?'<p class="dr-sub">Loading…</p>':!B.hist.length?'<p class="dr-sub">No battles yet. Hit 1v1 Battle to find a match.</p>':B.hist.map(x=>'<div class="dr-row"><span><b class="dr-res-'+x.result+'">'+(x.result==="win"?"W":x.result==="loss"?"L":"D")+'</b> vs '+esc2(x.opp)+'</span><span class="dr-sub">'+(x.me==null?"—":fmtN(x.me))+' – '+(x.them==null?"—":fmtN(x.them))+'</span></div>').join(""))+'</div>':'')+
+    (signedIn()?'<div class="dr-pan" id="dr-hist"><h2>Recent battles</h2>'+(!B.hist?'<p class="dr-sub">Loading…</p>':!B.hist.length?'<p class="dr-sub">No battles yet. Hit 1v1 Battle to find a match.</p>':B.hist.map(x=>'<div class="dr-row"><span><b class="dr-res-'+x.result+'">'+(x.result==="win"?"W":x.result==="loss"?"L":"D")+'</b> vs '+esc2(x.opp)+'</span><span class="dr-sub">'+(x.bet?'<b class="dr-res-'+x.result+'">'+(x.result==="win"?"+"+fmtB(x.bet*.9):x.result==="loss"?"−"+fmtB(x.bet):"±0")+'</b> · ':'')+(x.me==null?"—":fmtN(x.me))+' – '+(x.them==null?"—":fmtN(x.them))+'</span></div>').join(""))+'</div>':'')+
     '<div class="dr-pan"><h2>Practice best laps</h2>'+DTRACKS.map(t=>'<div class="dr-row"><span>'+t.n+'</span><b>'+(best(t.id)?fmtN(best(t.id)):"—")+'</b></div>').join("")+'</div>'}
-  else if(page==="queue"){h='<div class="dr-pan dr-q"><div class="dr-spin" aria-hidden="true"></div><h2>Finding an opponent</h2><p class="dr-sub" id="dr-qn" aria-live="polite">Joining the queue…</p><p class="dr-big2" id="dr-qt">0:00</p><button class="dr-btn" data-m="cancelq" type="button">Cancel</button></div>'}
+  else if(page==="stake"){const bal=typeof balance!=="undefined"?balance:0,pre=[0,1e3,1e4,1e5,1e6,1e7,1e8];
+    h='<div class="dr-pan"><h2>Choose your stake</h2><p class="dr-sub">You are matched with someone on the same stake. Coins are only taken once a match is found. Winner gets 1.9×, a draw refunds both, leaving forfeits.</p>'+
+      '<div class="dr-stakes" role="group" aria-label="Stake">'+pre.map(v=>'<button type="button" data-stk="'+v+'" aria-pressed="'+(B.bet===v)+'"'+(v>bal?" disabled":"")+'>'+(v?fmtB(v):"Free")+'</button>').join("")+'</div>'+
+      '<label class="dr-sub" for="dr-stk" style="display:block;margin:12px 0 6px">Or enter an amount</label><input id="dr-stk" class="dr-inp" inputmode="decimal" placeholder="e.g. 250k" autocomplete="off" value="'+(B.bet&&!pre.includes(B.bet)?B.bet:"")+'">'+
+      '<div class="dr-row"><span>Balance</span><b>'+fmtN(bal)+'</b></div><div class="dr-row"><span>Win</span><b class="dr-res-win" id="dr-win">'+fmtN((B.bet||0)*1.9)+'</b></div>'+
+      '<button class="dr-btn hot dr-big" data-m="battle" type="button" style="width:100%;margin-top:8px">FIND MATCH</button><p class="dr-sub" id="dr-serr" role="alert" style="color:#fda4af;margin-top:8px"></p></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
+  else if(page==="queue"){h='<div class="dr-pan dr-q"><div class="dr-spin" aria-hidden="true"></div><h2>Finding an opponent</h2><p class="dr-stk2">'+(B.bet?fmtN(B.bet)+' stake · win '+fmtN(B.bet*1.9):"Free battle")+'</p><p class="dr-sub" id="dr-qn" aria-live="polite">Joining the queue…</p><p class="dr-big2" id="dr-qt">0:00</p><button class="dr-btn" data-m="cancelq" type="button">Cancel</button></div>'}
   else if(page==="vote"){const mt=B.match||{},left=Math.max(0,Math.ceil(((mt.vote_end||0)-srvNow())/1000));
     h='<div class="dr-pan" id="dr-vote"><div class="dr-vh"><span class="you">'+esc2(mt.you)+'</span><i>VS</i><span class="them">'+esc2(mt.opp)+'</span></div>'+
-      '<h2>Vote for the map <span class="dr-sub" id="dr-vleft">'+left+'s</span></h2><div class="dr-cards">'+DTRACKS.map(t=>'<button class="dr-card" type="button" data-vote="'+t.id+'" aria-pressed="'+(mt.my_vote===t.id)+'"><b>'+t.n+'</b><em>'+(mt.my_vote===t.id?'<span class="dr-chip you">You</span>':'')+(mt.opp_vote===t.id?'<span class="dr-chip them">'+esc2(mt.opp)+'</span>':'')+'</em><small>'+t.d+'</small></button>').join("")+'</div>'+
+      '<p class="dr-stk2">'+(mt.bet?fmtN(mt.bet)+' each · winner takes '+fmtN(mt.prize):"Free battle")+'</p><h2>Vote for the map <span class="dr-sub" id="dr-vleft">'+left+'s</span></h2><div class="dr-cards">'+DTRACKS.map(t=>'<button class="dr-card" type="button" data-vote="'+t.id+'" aria-pressed="'+(mt.my_vote===t.id)+'"><b>'+t.n+'</b><em>'+(mt.my_vote===t.id?'<span class="dr-chip you">You</span>':'')+(mt.opp_vote===t.id?'<span class="dr-chip them">'+esc2(mt.opp)+'</span>':'')+'</em><small>'+t.d+'</small></button>').join("")+'</div>'+
       '<p class="dr-sub" style="margin:10px 0 0">If you both pick different maps, one of them is chosen at random.</p></div>'+
       '<div class="dr-pan"><h2>Your car</h2><div class="dr-seg" role="group" aria-label="Car">'+DCARS.map(c=>'<button type="button" data-vcar="'+c.id+'" aria-pressed="'+(c.id===cd.id)+'">'+c.n+'</button>').join("")+'</div></div>'}
   else if(page==="garage"){h='<div class="dr-pan"><h2>Garage</h2><div class="dr-cards">'+DCARS.map(c=>'<button class="dr-card" type="button" data-car="'+c.id+'" aria-pressed="'+(c.id===cd.id)+'"><b>'+c.n+'</b><em>'+Math.round(c.s.tq*c.s.red*.85/7121)+' hp</em><small>'+c.d+'</small>'+
@@ -9227,8 +9241,10 @@ function menu(page){const m=$d("#dr-menu"),cd=carDef(),td=trackDef();let h="";
     h='<div class="dr-pan"><h2>Settings</h2><div class="dr-row"><span>Graphics</span>'+seg("q",[["low","Low"],["high","High"]])+'</div><div class="dr-row"><span>Sound</span>'+seg("snd",[[true,"On"],[false,"Off"]])+'</div>'+
       '<div class="dr-row"><span>Drift assist</span>'+seg("assist",[[true,"On"],[false,"Off"]])+'</div><div class="dr-row"><span>Gearbox</span>'+seg("gear",[["auto","Auto"],["manual","Manual"]])+'</div><div class="dr-row"><span>Camera</span>'+seg("cam",[[0,"Chase"],[1,"Close"],[2,"Hood"]])+'</div><div class="dr-row"><span>Speed</span>'+seg("mph",[[false,"km/h"],[true,"mph"]])+'</div></div><button class="dr-btn" data-m="home" type="button">← Back</button>'}
   m.innerHTML=h;
-  m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const v=b.dataset.m;if(v==="drive")startRun();else if(v==="battle")startQueue();else if(v==="cancelq"){stopQueue(true);menu("home")}else menu(v)});
+  m.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const v=b.dataset.m;if(v==="drive")startRun();else if(v==="stake"){if(!signedIn()){note("Sign in to play 1v1",null,1600);return}if(B.bet==null)B.bet=0;menu("stake")}else if(v==="battle"){const bal=typeof balance!=="undefined"?balance:0;if(B.bet>bal){$d("#dr-serr").textContent="Not enough coins for that stake.";return}startQueue()}else if(v==="cancelq"){stopQueue(true);menu("home")}else menu(v)});
   m.querySelectorAll("[data-vote]").forEach(b=>b.onclick=()=>vote(b.dataset.vote));
+  m.querySelectorAll("[data-stk]").forEach(b=>b.onclick=()=>{B.bet=+b.dataset.stk;menu("stake")});
+  const si=m.querySelector("#dr-stk");if(si)si.oninput=()=>{const v=Math.floor(parsePrice(si.value));if(v>=1){B.bet=v;m.querySelectorAll("[data-stk]").forEach(x=>x.setAttribute("aria-pressed","false"));$d("#dr-win").textContent=fmtN(v*1.9)}};
   m.querySelectorAll("[data-vcar]").forEach(b=>b.onclick=()=>{cfg.car=b.dataset.vcar;saveCfg();buildCarObj();placeAt(8);if(B.net)B.net.send({k:"hi",car:cfg.car,paint:paintOf(carDef())});menu("vote")});
   m.querySelectorAll("[data-car]").forEach(b=>b.onclick=()=>{cfg.car=b.dataset.car;saveCfg();buildCarObj();placeAt(8);menu("garage")});
   m.querySelectorAll("[data-paint]").forEach(b=>b.onclick=()=>{cfg.paint[carDef().id]=b.dataset.paint;saveCfg();G.carObj.paintM.color.set(b.dataset.paint);menu("garage")});
@@ -9350,17 +9366,25 @@ function hud(){if(G.state==="menu")return;const c=G.car,sc=G.score,S=G.spec;
   const m=$d("#dr-map"),g=m.getContext("2d");g.clearRect(0,0,300,300);g.drawImage(G.map.img,0,0);const[x,y]=G.map.f(c.x,c.z);g.save();g.translate(x,y);g.rotate(-c.h+Math.PI);g.fillStyle="#ff5a1f";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.moveTo(0,-12);g.lineTo(8,9);g.lineTo(-8,9);g.closePath();g.fill();g.stroke();g.restore();
   if(B.oppPos&&G.mode==="battle"){const[ox,oy]=G.map.f(B.oppPos[0],B.oppPos[1]);g.fillStyle="#38bdf8";g.strokeStyle="#fff";g.lineWidth=3;g.beginPath();g.arc(ox,oy,8,0,7);g.fill();g.stroke()}}
 /* open / close */
-function openDrift(){open=true;SS("sb_drift","1");if(!root){skeleton();boot()}else{root.style.display="";G&&(G.last=0);if(G&&G.state!=="menu")pause(true)}document.documentElement.style.overflow="hidden"}
-function closeDrift(){if(B.q)stopQueue(true);open=false;SS("sb_drift","0");if(root)root.style.display="none";if(G){if(G.audio)G.audio.set(false);if(G.state!=="menu"&&G.world){$d("#dr-ovl").classList.remove("on");toMenu()}}document.documentElement.style.overflow="";for(const k in keys)keys[k]=0}
+function openDrift(){open=true;if(!root){skeleton();boot()}else{root.style.display="";G&&(G.last=0);if(G&&G.state!=="menu")pause(true)}document.documentElement.style.overflow="hidden"}
+function closeDrift(){if(B.q)stopQueue(true);open=false;if(root)root.style.display="none";if(G){if(G.audio)G.audio.set(false);if(G.state!=="menu"&&G.world){$d("#dr-ovl").classList.remove("on");toMenu()}}document.documentElement.style.overflow="";for(const k in keys)keys[k]=0}
 window.__openDrift=openDrift;
 // used by the automated tests to run the physics faster than real time
 window.__drift={get G(){return G},get B(){return B},inp,simulate,locate};
-// Settings: add a "Switch to Drift" section whenever the settings dialog opens
-new MutationObserver(()=>{const box=document.querySelector(".se-box");if(!box||box.querySelector("[data-drift]"))return;const sec=el("section","se-sec");sec.dataset.drift="1";
-  sec.innerHTML='<h3>Drift mode</h3><p style="margin:0 0 10px;color:var(--mute);font-size:13px">A separate drifting game with its own menus, cars and tracks. You can switch back any time.</p><button type="button" class="btn" id="se-drift" style="width:100%">Switch to Drift</button>';
-  const first=box.querySelector(".se-sec");if(first)first.before(sec);else box.appendChild(sec);
-  sec.querySelector("#se-drift").onclick=()=>{const x=document.getElementById("set-x");if(x)x.click();openDrift()}}).observe(document.body,{childList:true,subtree:true});
-if(LS("sb_drift")==="1"){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openDrift);else setTimeout(openDrift,0)}
+// Drift lives in the casino as a game: sidebar / tab bar link and a lobby tile next to Flip Lobbies
+const DICO='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15.500h14l-1.600-4.300a2 2 0 0 0-1.900-1.300H8.500a2 2 0 0 0-1.900 1.300L5 15.500z"/><path d="M4 15.500v2.500h3v-2"/><path d="M17 16v2h3v-2.500"/><path d="M2 9c1.500 0 2.500-1 4-1M1.500 12.500c1.300 0 2-.700 3-.700"/></svg>';
+function driftTileArt(){return '<svg viewBox="0 0 150 96" aria-hidden="true"><defs><linearGradient id="dtB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#c2410c"/></linearGradient><radialGradient id="dtS"><stop offset="0" stop-color="#e5e7eb" stop-opacity=".85"/><stop offset="1" stop-color="#e5e7eb" stop-opacity="0"/></radialGradient></defs>'+
+  '<path d="M8 84 C40 70 90 70 146 54" fill="none" stroke="#3a3550" stroke-width="22" stroke-linecap="round"/><path d="M8 84 C40 70 90 70 146 54" fill="none" stroke="#f2c230" stroke-width="1.6" stroke-dasharray="7 7"/>'+
+  '<circle cx="34" cy="62" r="16" fill="url(#dtS)"/><circle cx="20" cy="66" r="13" fill="url(#dtS)"/><circle cx="46" cy="56" r="11" fill="url(#dtS)"/>'+
+  '<g transform="rotate(-14 86 52)"><rect x="56" y="44" width="62" height="17" rx="6" fill="url(#dtB)"/><path d="M70 44l8-10h22l9 10z" fill="#111827"/><path d="M73 43l6-7h9v7zM91 43v-7h8l6 7z" fill="#60a5fa" opacity=".55"/>'+
+  '<circle cx="70" cy="62" r="7" fill="#111"/><circle cx="70" cy="62" r="3.2" fill="#9ca3af"/><circle cx="105" cy="62" r="7" fill="#111"/><circle cx="105" cy="62" r="3.2" fill="#9ca3af"/><rect x="113" y="48" width="5" height="4" rx="1" fill="#fff7d6"/><rect x="56" y="48" width="4" height="4" rx="1" fill="#ef4444"/></g>'+
+  '<rect x="100" y="8" width="42" height="17" rx="8.500" fill="rgba(15,12,40,.72)" stroke="#ff7a45" stroke-width="1"/><text x="121" y="20" text-anchor="middle" font-family="Russo One,sans-serif" font-size="10" fill="#fff7ed">1v1</text></svg>'}
+function addDriftEntry(){
+  document.querySelectorAll('.nav[data-g="flips"]').forEach(f=>{if(f.parentNode.querySelector('.nav[data-g="drift"]'))return;const b=document.createElement("button");b.className="nav";b.dataset.g="drift";b.type="button";b.innerHTML=DICO+"Drift";b.onclick=e=>{e.preventDefault();openDrift()};f.after(b)});
+  const card=document.querySelector('.gt[data-g="flips"]');if(card&&!document.querySelector('.gt[data-g="drift"]')){const c=card.cloneNode(true);c.dataset.g="drift";c.style.setProperty("--a","rgba(255,122,69,.5)");
+    const art=c.querySelector(".art");if(art)art.innerHTML=driftTileArt();const nm=c.querySelector(".nm");if(nm)nm.textContent="Drift";const pl=c.querySelector(".pl");if(pl){pl.removeAttribute("data-pl");pl.textContent="1v1 wager"}
+    c.onclick=e=>{e.preventDefault();openDrift()};card.after(c)}}
+addDriftEntry();setTimeout(addDriftEntry,1500);
 
 /* ---------- 1v1 battles: queue, map vote, live opponent, result ---------- */
 const signedIn=()=>!!window.__acctName&&!document.documentElement.hasAttribute("data-guest")&&typeof sb!=="undefined";
@@ -9372,11 +9396,14 @@ const srvNow=()=>Date.now()+(G.off||0);
 function openNet(id){if(window.__driftNet)return window.__driftNet(id);if(typeof sb==="undefined"||!sb.channel)return null;
   let cb=null;const ch=sb.channel("drift-"+id,{config:{broadcast:{self:false,ack:false}}});ch.on("broadcast",{event:"s"},p=>{cb&&cb(p.payload)}).subscribe();
   return{send(m){try{ch.send({type:"broadcast",event:"s",payload:m})}catch(_){}},on(f){cb=f},close(){try{sb.removeChannel(ch)}catch(_){}}}}
-const B={q:null,qT:0,poll:0,match:null,net:null,opp:null,oppInfo:null,snaps:[],lastMsg:0,sent:0,finished:false,shown:false,hist:null};
+const fmtB=n=>{n=+n;return n>=1e12?(n/1e12).toFixed(n%1e12?1:0)+"T":n>=1e9?(n/1e9).toFixed(n%1e9?1:0)+"B":n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+"M":n>=1e3?(n/1e3).toFixed(n%1e3?1:0)+"K":String(Math.floor(n))};
+const parsePrice=t=>{try{return parseAmt(t)}catch(_){const m=String(t).trim().toLowerCase().match(/^([\d.]+)\s*([kmbt]?)$/);return m?parseFloat(m[1])*({k:1e3,m:1e6,b:1e9,t:1e12}[m[2]]||1):NaN}};
+const resync=()=>{try{window.__SRV&&window.__SRV.resync&&window.__SRV.resync()}catch(_){}};
+const B={bet:null,q:null,qT:0,poll:0,match:null,net:null,opp:null,oppInfo:null,snaps:[],lastMsg:0,sent:0,finished:false,shown:false,hist:null};
 function startQueue(){if(!signedIn()){menu("home");note("Sign in to play 1v1",null,1600);return}
-  B.qT=Date.now();menu("queue");const tick=async()=>{if(!B.q)return;try{const r=await rpc("drift_queue");if(!B.q)return;
-      if(r.match){stopQueue(false);enterMatch(r.match)}else{const e=$d("#dr-qn");if(e)e.textContent=r.in_queue>1?r.in_queue+" players searching":"Waiting for another player"}}
-    catch(e){const el2=$d("#dr-qn");if(el2)el2.textContent=e.message}};
+  B.qT=Date.now();menu("queue");const tick=async()=>{if(!B.q)return;try{const r=await rpc("drift_queue",{p_bet:B.bet||0});if(!B.q)return;
+      if(r.match){stopQueue(false);resync();enterMatch(r.match)}else{const e=$d("#dr-qn");if(e)e.textContent=r.in_queue>1?r.in_queue+" players searching":"Waiting for another player"}}
+    catch(e){if(/not enough|valid stake/i.test(e.message)){stopQueue(true);menu("stake");const x=$d("#dr-serr");if(x)x.textContent=e.message;return}const el2=$d("#dr-qn");if(el2)el2.textContent=e.message}};
   B.q=setInterval(tick,1500);tick();
   B.qClock=setInterval(()=>{const e=$d("#dr-qt");if(e){const s=Math.floor((Date.now()-B.qT)/1000);e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}},500)}
 function stopQueue(leave){clearInterval(B.q);clearInterval(B.qClock);B.q=null;if(leave)rpc("drift_leave").catch(()=>{})}
@@ -9410,7 +9437,7 @@ function startBattle(){const m=B.match;if(!m||!m.track)return;clearInterval(B.he
   if(G.audio)G.audio.resume();else if(cfg.snd)G.audio=mkAudio();if(G.audio)G.audio.set(cfg.snd);
   root.classList.add("playing","battle");$d("#dr-res").classList.remove("on");G.score.reset();G.smoke.clear();G.skids.clear();
   placeAt(8,m.me===1?3:-3);G.state="count";G.cn=99;$d("#dr-unit").textContent=cfg.mph?"MPH":"KM/H";
-  note(m.you+" vs "+m.opp+"<small>Highest drift score in 2 minutes wins · Tap SHIFT to drift</small>",null,3000)}
+  note(m.you+" vs "+m.opp+"<small>"+(m.bet?"Winner takes "+fmtN(m.prize)+" · ":"")+"Highest drift score in 2 minutes · Tap SHIFT to drift</small>",null,3400)}
 // called every frame while a battle is on
 function battleTick(dt){const m=B.match;if(!m)return;const now=srvNow();
   if(G.state==="count"){const n=Math.ceil((m.go-now)/1000);if(n!==G.cn&&n<=3){G.cn=n;if(n>0)note(String(n),null,900)}if(now>=m.go){note("GO!",null,900);G.state="play"}}
@@ -9436,8 +9463,9 @@ function showResult(){const m=B.match;B.shown=true;clearInterval(B.poll);clearIn
   const fx=m.forfeit==="opp"?"<p>"+esc2(m.opp)+" left the match.</p>":m.forfeit==="you"?"<p>You left the match.</p>":"";
   const box=$d("#dr-res");box.innerHTML='<div class="dr-pan" role="dialog" aria-modal="true" aria-labelledby="dr-rh"><h2 id="dr-rh" class="dr-rt '+cls+'">'+title+'</h2>'+fx+
     '<div class="dr-sb"><div><small>'+esc2(m.you)+'</small><b>'+(m.my_score==null?"—":fmtN(m.my_score))+'</b></div><span>vs</span><div><small>'+esc2(m.opp)+'</small><b>'+(m.opp_score==null?"—":fmtN(m.opp_score))+'</b></div></div>'+
+    (m.bet?'<p class="dr-pay '+cls+'">'+(r==="win"?"+"+fmtN(m.payout):r==="loss"?"−"+fmtN(m.bet):"Stake refunded")+'</p>':'')+
     '<p class="dr-tk">'+((DTRACKS.find(t=>t.id===m.track)||{}).n||"")+'</p><button class="dr-btn hot" data-act="again" type="button">Play again</button><button class="dr-btn" data-act="menu" type="button">Main menu</button></div>';
-  box.classList.add("on");if(G.audio)G.audio.set(false);G.state="done";B.hist=null;setTimeout(()=>{const b=box.querySelector(".hot");b&&b.focus()},40)}
+  box.classList.add("on");if(G.audio)G.audio.set(false);G.state="done";B.hist=null;resync();setTimeout(()=>{const b=box.querySelector(".hot");b&&b.focus()},40)}
 function leaveBattle(forfeit){const m=B.match;if(m&&forfeit&&m.state!=="done")rpc("drift_forfeit",{p_match:m.id}).catch(()=>{});
   clearInterval(B.poll);clearInterval(B.hello);if(B.net){B.net.close();B.net=null}if(B.opp){G.scene.remove(B.opp.grp);B.opp=null}
   B.match=null;B.snaps=[];G.mode="practice";G.trackOverride=null;root.classList.remove("battle");$d("#dr-res").classList.remove("on");
