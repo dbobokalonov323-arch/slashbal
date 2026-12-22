@@ -6136,7 +6136,7 @@ const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)
 const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/></svg>';
 const FILTERS=[["all","All"],["coins","Coins"],["people","People"],["rig","Rig"],["tags","Tags"],["chat","Chat"],["owner","Owner"]];
 const TXT={
- give:(a,t,d)=>["gave "+t+" "+d+" coins","$"],take:(a,t,d)=>["took "+d+" coins from "+t,"$"],shop_delete:(a,t)=>["deleted the shop item "+t,"$"],shop_image:(a,t)=>["changed the picture of "+t,"$"],shop_unlink:(a,t)=>["unlinked the Minecraft account of "+t,"M"],shop_keys:(a,t)=>["changed the keys of "+t,"$"],code_make:(a,t)=>["made the code "+t,"$"],code_on:(a,t)=>["turned on the code "+t,"$"],code_off:(a,t)=>["turned off the code "+t,"$"],code_del:(a,t)=>["deleted the code "+t,"$"],setbal:(a,t,d)=>["set "+t+"'s balance to "+d,"$"],shop_add:(a,t)=>["added shop money to "+t,"$"],shop_take:(a,t)=>["took shop money from "+t,"$"],shop_set:(a,t)=>["set the shop money of "+t,"$"],rain:(a,t,d)=>["added "+d+" to the rain","~"],
+ give:(a,t,d)=>["gave "+t+" "+d+" coins","$"],take:(a,t,d)=>["took "+d+" coins from "+t,"$"],transfer_done:(a,t)=>["finished a coin transfer for "+t,"$"],transfer_back:(a,t)=>["returned a coin transfer to "+t,"$"],shop_delete:(a,t)=>["deleted the shop item "+t,"$"],shop_image:(a,t)=>["changed the picture of "+t,"$"],shop_unlink:(a,t)=>["unlinked the Minecraft account of "+t,"M"],shop_keys:(a,t)=>["changed the keys of "+t,"$"],code_make:(a,t)=>["made the code "+t,"$"],code_on:(a,t)=>["turned on the code "+t,"$"],code_off:(a,t)=>["turned off the code "+t,"$"],code_del:(a,t)=>["deleted the code "+t,"$"],setbal:(a,t,d)=>["set "+t+"'s balance to "+d,"$"],shop_add:(a,t)=>["added shop money to "+t,"$"],shop_take:(a,t)=>["took shop money from "+t,"$"],shop_set:(a,t)=>["set the shop money of "+t,"$"],rain:(a,t,d)=>["added "+d+" to the rain","~"],
  ban:(a,t)=>["banned "+t,"!"],unban:(a,t)=>["unbanned "+t,"!"],mute:(a,t)=>["muted "+t,"!"],unmute:(a,t)=>["unmuted "+t,"!"],
  mod:(a,t,d)=>[(d==="used a code"?t+" became a moderator with a code":"made "+t+" a moderator"),"M"],unmod:(a,t)=>["removed "+t+" as a moderator","M"],tempmod:(a,t)=>["made "+t+" a temporary moderator","M"],modexpire:(a,t)=>[t+"'s temporary moderator time ended","M"],
  rig:()=>["changed their rig settings","R"],
@@ -6777,7 +6777,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const money=n=>{try{return fmt(Math.floor(Math.abs(+n||0)))}catch(_){return String(Math.floor(Math.abs(+n||0)))}};
 const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",drift:"Drift",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
-const KIND={promo:["Code","gift"],daily:["Daily reward","gift"],daily_case:["Daily case","gift"],rakeback:["Rakeback","vip"],race:["Daily race prize","trophy"],rain:["Rain","rain"],received:["Received","in"],tip_out:["Tip sent","out"],rain_out:["Added to the rain","out"],referral:["Referral earnings","in"],adjust:["Moderator change","mod"]};
+const KIND={transfer:["Transfer to Discord","out"],promo:["Code","gift"],daily:["Daily reward","gift"],daily_case:["Daily case","gift"],rakeback:["Rakeback","vip"],race:["Daily race prize","trophy"],rain:["Rain","rain"],received:["Received","in"],tip_out:["Tip sent","out"],rain_out:["Added to the rain","out"],referral:["Referral earnings","in"],adjust:["Moderator change","mod"]};
 const SRV=()=>window.__SRV;
 const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)))(it);
 const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-3-1.800-3 1.800-3-1.800L6 20V5a1 1 0 0 1 1-1z"/><path d="M9.500 9h5M9.500 12.500h5"/></svg>';
@@ -13597,7 +13597,7 @@ const ready=()=>!!(me&&loaded);
 function drawTwo(){
   const linked=my&&my.mc;
   const h='<div class="card shp-b mny"><span class="t">Shop money</span><div class="v" title="'+(my?full(my.balance):"")+'">'+(my?short(my.balance):"$0")+'</div><p>'+(!ready()?"Pay in game with /pay, then buy items here.":linked?"Linked as "+E(my.mc)+".":"Link your Minecraft name to start.")+'</p><div class="r">'+(!ready()?'<button class="btn shp-free" type="button" data-do="reg">Sign up</button><button class="btn line shp-free" type="button" data-do="in">Log in</button>':linked?'<button class="btn" type="button" data-do="dep">Deposit</button><button class="btn line" type="button" data-do="wd">Withdraw</button>':'<button class="btn" type="button" data-do="dep">Link Minecraft</button>')+'</div></div>'+
-   '<div class="card shp-b cns"><span class="t">Game coins</span><div class="v"><span class="coin" aria-hidden="true"></span><span data-coins></span></div><p>For the games only. No cash value.</p><div class="r"><button class="btn line" type="button" data-do="play">Play games</button></div></div>';
+   '<div class="card shp-b cns"><span class="t">Game coins</span><div class="v"><span class="coin" aria-hidden="true"></span><span data-coins></span></div><p>For the games only. No cash value.</p><div class="r"><button class="btn line" type="button" data-do="play">Play games</button><button class="btn line" type="button" data-do="move">Transfer</button></div></div>';
   const t=q("shp-two");if(t.dataset.s!==h){t.dataset.s=h;t.innerHTML=h}coins()}
 function coins(){let v="0";try{v=fmt(Math.floor(balance))}catch(_){}D.querySelectorAll("[data-coins]").forEach(e=>{if(e.textContent!==v)e.textContent=v})}
 function drawTabs(){
@@ -13814,7 +13814,7 @@ D.addEventListener("click",e=>{const k=e.target.closest("[data-key]");if(k)showK
 D.addEventListener("click",async e=>{const c=e.target.closest("[data-copy]"),d=e.target.closest("#v-shop [data-do],#wal [data-do]");
   if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent="Copied"}catch(_){c.textContent="Select it"}setTimeout(()=>{c.textContent="Copy"},1600);return}
   if(!d)return;const k=d.dataset.do;
-  if(k==="reg"||k==="in")ask(k,"");else if(k==="dep"||k==="wd")openWal(k);else if(k==="play")go("lobby");
+  if(k==="reg"||k==="in")ask(k,"");else if(k==="dep"||k==="wd")openWal(k);else if(k==="play")go("lobby");else if(k==="move")window.__coinTransfer&&window.__coinTransfer();
   else if(k==="rename"){renaming=true;walSig="";wallet(q("wal-body"),wtab)}
   else if(k==="wmax"){const a=q("shp-wa");a.value=String(my.balance);a.oninput()}
   else if(k==="wdgo"){const a=q("shp-wa"),v=parse(a.value),w=q("shp-we");a.blur();
@@ -13898,6 +13898,40 @@ function card(){const st=q("ow-st");if(!st||q("pc-card"))return;const d=D.create
 const was=window.__ownerOpen;window.__ownerOpen=function(){was&&was.apply(this,arguments);who={};card();load()};
 const iv=setInterval(()=>{if(window.__owner&&window.__acctName){clearInterval(iv);nav({id:"nv-codes",label:"Coin codes",order:7.4,icon:ICO,onClick:()=>window.__ownerOpen()})}},800);
 })()}catch(e){try{console.error("vf_codes",e)}catch(_){}}
+
+// ---------- Game coins to the owner's Discord bot, by hand (site only; accounts closure). For fun coins only: never shop money, never a payout ----------
+try{(()=>{
+const D=document,q=i=>D.getElementById(i);
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const num=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}};
+const say=x=>String((x&&x.message)||x||"Something went wrong."),old=x=>/newest SQL/.test(say(x)),call=(f,a)=>window.__SRV.call(f,a);
+const css=D.createElement("style");css.textContent=`
+#ct .mbox{width:min(430px,100%)}#ct label{display:block;margin:14px 0 6px;color:var(--mute);font-size:14px;font-weight:500}#ct form>label:first-of-type{margin-top:0}
+#ct .shp-cmd{margin:0}#ct .shp-cmd .shp-in{border:0;border-radius:0}#ct .ct-n{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.5}#ct .ct-n b{color:var(--ink)}
+#ct form .btn{width:100%;margin-top:16px}#ct-m{min-height:20px;margin:10px 0 0;font-weight:600;font-size:14px;color:var(--bad)}#ct-m.ct-yes{color:var(--good)}#ct .shp-l{margin-top:8px}`;D.head.appendChild(css);
+const M=D.createElement("div");M.id="ct";M.className="modal";M.hidden=true;
+M.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="ct-t"><div class="mh"><h2 id="ct-t">Transfer coins</h2><button class="icon-btn" type="button" data-x aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><p class="ct-n">Move game coins to your balance in our Discord bot. The owner adds them by hand, so it is not instant. <b>Game coins and Discord coins are just for fun. They can not be traded for DonutSMP money, items or real money.</b></p><form id="ct-f"><label for="ct-a">Amount</label><div class="shp-cmd"><input class="shp-in" id="ct-a" placeholder="e.g. 5k" autocomplete="off" required><button type="button" id="ct-x">Max</button></div><label for="ct-d">Discord username</label><input class="shp-in" id="ct-d" maxlength="33" placeholder="coolplayer_1" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="btn" type="submit">Transfer</button><p id="ct-m" role="status"></p></form><ul class="shp-l" id="ct-l" aria-label="Your transfers"></ul></div>';
+D.body.appendChild(M);
+let back=null;const shut=()=>{M.hidden=true;if(back&&back.isConnected)back.focus()},ST={waiting:["Waiting","waiting"],done:["Added","done"],returned:["Returned","cancelled"]};
+async function mine(){try{const l=await call("coin_transfer_mine")||[];q("ct-l").innerHTML=l.map(t=>"<li><span>"+num(t.amt)+" coins<small>"+E(t.discord)+'</small></span><span class="shp-tag '+ST[t.status][1]+'">'+ST[t.status][0]+"</span></li>").join("")}catch(_){q("ct-l").innerHTML=""}}
+window.__coinTransfer=()=>{back=D.activeElement;q("ct-m").textContent="";q("ct-a").value="";M.hidden=false;q("ct-a").focus();mine()};
+M.addEventListener("click",e=>{if(e.target===M||e.target.closest("[data-x]"))shut()});
+M.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape")shut()});
+let all=0;q("ct-x").onclick=()=>{all=Math.floor(balance);q("ct-a").value=num(all)};q("ct-a").oninput=()=>{all=0};
+q("ct-f").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(".btn"),m=q("ct-m"),a=all||parseAmt(q("ct-a").value);m.className="";
+  if(!(a>=1)){m.textContent="Type an amount first, like 5k.";return}if(a>balance){m.textContent="You do not have that many coins.";return}
+  b.disabled=true;m.textContent="";try{const r=await call("coin_transfer",{p_amt:Math.floor(a),p_discord:q("ct-d").value.trim()});window.__SRV.settle({bal:r.bal});all=0;q("ct-a").value="";m.className="ct-yes";m.textContent="Sent. The owner will add it in Discord.";mine()}
+  catch(x){m.textContent=old(x)?"Transfers are not ready yet. Try again later.":say(x)}b.disabled=false};
+
+/* owner: requests in Owner tools (the database checks every call again) */
+let list=[];const note=(t,bad)=>{const e=q("cto-st");if(e){e.textContent=t;e.className="mt-st"+(bad?" bad":"")}};
+function paint(){const u=q("cto-l");if(!u)return;u.innerHTML=list.length?list.map(t=>'<li><div class="pc-h"><code>'+E(t.discord)+'</code><em class="'+(t.status==="waiting"?"on":"")+'">'+ST[t.status][0]+'</em></div><div class="pc-i">'+num(t.amt)+" coins · from "+E(t.user)+"</div>"+(t.status==="waiting"?'<div class="pc-b"><button class="btn" type="button" data-id="'+t.id+'" data-a="1">Added in Discord</button><button class="btn line" type="button" data-id="'+t.id+'" data-a="0">Return coins</button></div>':"")+"</li>").join(""):'<li class="none">No transfers yet.</li>'}
+async function load(){try{list=await call("coin_transfer_list")||[];paint()}catch(x){note(old(x)?"One database step is left: run coin_transfer.sql in Supabase.":say(x),1)}}
+function card(){const at=q("pc-card")||q("ow-st");if(!at||q("cto"))return;const d=D.createElement("div");d.className="mt-card";d.id="cto";
+  d.innerHTML='<b>Coin transfers</b><small>Players who moved game coins to your Discord bot. Add the coins there first, then press Added in Discord. These are for-fun coins, so never pay DonutSMP money or items for them.</small><div class="mt-st" id="cto-st" role="status" aria-live="polite"></div><ul class="pc-l" id="cto-l" aria-label="Coin transfers"></ul>';at.after(d);
+  q("cto-l").onclick=async e=>{const b=e.target.closest("[data-id]");if(!b)return;b.disabled=true;try{await call("coin_transfer_close",{p_id:+b.dataset.id,p_done:b.dataset.a==="1"});note(b.dataset.a==="1"?"Marked as added.":"Coins returned.");await load()}catch(x){note(say(x),1);b.disabled=false}}}
+const was=window.__ownerOpen;window.__ownerOpen=function(){was&&was.apply(this,arguments);card();load()};
+})()}catch(e){try{console.error("vf_transfer",e)}catch(_){}}
 
 boot();
 })();
