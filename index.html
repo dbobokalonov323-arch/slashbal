@@ -6136,7 +6136,7 @@ const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)
 const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/></svg>';
 const FILTERS=[["all","All"],["coins","Coins"],["people","People"],["rig","Rig"],["tags","Tags"],["chat","Chat"],["owner","Owner"]];
 const TXT={
- give:(a,t,d)=>["gave "+t+" "+d+" coins","$"],take:(a,t,d)=>["took "+d+" coins from "+t,"$"],shop_keys:(a,t)=>["changed the keys of "+t,"$"],code_make:(a,t)=>["made the code "+t,"$"],code_on:(a,t)=>["turned on the code "+t,"$"],code_off:(a,t)=>["turned off the code "+t,"$"],code_del:(a,t)=>["deleted the code "+t,"$"],setbal:(a,t,d)=>["set "+t+"'s balance to "+d,"$"],shop_add:(a,t)=>["added shop money to "+t,"$"],shop_take:(a,t)=>["took shop money from "+t,"$"],shop_set:(a,t)=>["set the shop money of "+t,"$"],rain:(a,t,d)=>["added "+d+" to the rain","~"],
+ give:(a,t,d)=>["gave "+t+" "+d+" coins","$"],take:(a,t,d)=>["took "+d+" coins from "+t,"$"],shop_unlink:(a,t)=>["unlinked the Minecraft account of "+t,"M"],shop_keys:(a,t)=>["changed the keys of "+t,"$"],code_make:(a,t)=>["made the code "+t,"$"],code_on:(a,t)=>["turned on the code "+t,"$"],code_off:(a,t)=>["turned off the code "+t,"$"],code_del:(a,t)=>["deleted the code "+t,"$"],setbal:(a,t,d)=>["set "+t+"'s balance to "+d,"$"],shop_add:(a,t)=>["added shop money to "+t,"$"],shop_take:(a,t)=>["took shop money from "+t,"$"],shop_set:(a,t)=>["set the shop money of "+t,"$"],rain:(a,t,d)=>["added "+d+" to the rain","~"],
  ban:(a,t)=>["banned "+t,"!"],unban:(a,t)=>["unbanned "+t,"!"],mute:(a,t)=>["muted "+t,"!"],unmute:(a,t)=>["unmuted "+t,"!"],
  mod:(a,t,d)=>[(d==="used a code"?t+" became a moderator with a code":"made "+t+" a moderator"),"M"],unmod:(a,t)=>["removed "+t+" as a moderator","M"],tempmod:(a,t)=>["made "+t+" a temporary moderator","M"],modexpire:(a,t)=>[t+"'s temporary moderator time ended","M"],
  rig:()=>["changed their rig settings","R"],
@@ -13754,6 +13754,20 @@ window.__shopCmd=async(c,p)=>{
   catch(x){sysLocal(/not set up/.test(x.message)?NEED:x.message)}
   return true};
 
+/* ---------- owner: a player's Minecraft link, shown when their row is open in Mod tools ---------- */
+const mcs=new Map();
+const mcFill=(u,h)=>D.querySelectorAll("[data-mcu]").forEach(e=>{if(e.dataset.mcu===u)e.innerHTML=h});
+const mcHtml=(u,m)=>'<span class="mt-why">Minecraft: <b>'+E(m||"not linked")+"</b></span>"+(m?'<button type="button" class="btn line" data-unlink="'+E(u)+'">Unlink</button>':"");
+window.__mcRow=u=>{const c=mcs.get(u);
+  if(!c||Date.now()-c.at>15000){mcs.set(u,{at:Date.now(),h:c?c.h:'<span class="mt-why">Minecraft: loading…</span>'});
+    rpc("shop_players",{p_q:u}).then(r=>{const x=(r||[]).find(z=>z.username.toLowerCase()===u.toLowerCase());return mcHtml(u,x&&x.mc)}).catch(x=>'<span class="mt-why">Minecraft: '+E(/not set up/.test(x.message)?"run shop_owner.sql first":"could not load")+"</span>").then(h=>{mcs.set(u,{at:Date.now(),h});mcFill(u,h)})}
+  return'<div class="mt-grp" data-mcu="'+E(u)+'">'+mcs.get(u).h+"</div>"};
+D.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-unlink]");if(!b)return;const u=b.dataset.unlink;
+  if(!confirm("Unlink "+u+"'s Minecraft account? Their shop money and orders stay, and they can link again."))return;
+  b.disabled=true;try{const r=await rpc("shop_unlink",{p_username:u});const h=mcHtml(u,"");mcs.set(u,{at:Date.now(),h});mcFill(u,h);
+    toast("Unlinked "+(r.was||"Minecraft")+" from "+u+"."+(r.waiting?" They still have "+r.waiting+" waiting order"+(r.waiting===1?"":"s")+" for that name.":""));load()}
+  catch(x){toast(/not set up/.test(x.message)?"One database step is left: run shop_unlink.sql in Supabase.":x.message);b.disabled=false}});
+
 /* ---------- clicks and timers ---------- */
 q("shp-q").oninput=e=>{find=e.target.value;if(tab==="items")drawItems(q("shp-body"))};
 q("shp-new").onclick=()=>addItem();
@@ -14166,7 +14180,7 @@ function rowHtml(r,my){
   else if(open){
     h+='<div class="mt-act">'+(true?'<div class="mt-grp"><input class="mt-in" id="mt-amt" inputmode="decimal" placeholder="Amount, e.g. 5k" autocomplete="off" data-enter="[data-cmd=give]" aria-label="Amount"><button type="button" class="btn line" data-cmd="give" data-u="'+esc(r.u)+'">Give</button><button type="button" class="btn line" data-cmd="take" data-u="'+esc(r.u)+'">Take</button><button type="button" class="btn line" data-cmd="set" data-u="'+esc(r.u)+'">Set</button></div>':'')+
      (!FULL()?'':'<div class="mt-grp"><button type="button" class="btn line" data-cmd="'+(r.muted?'unmute':'mute')+'" data-u="'+esc(r.u)+'">'+(r.muted?'Unmute':'Mute')+'</button>'+(!FULL()?'':r.owner?'':(r.mod||r.temp)?'<button type="button" class="btn line" data-cmd="unmod" data-u="'+esc(r.u)+'">Remove mod</button>':'<button type="button" class="btn line" data-cmd="mod" data-u="'+esc(r.u)+'">Make mod</button><input class="mt-in mt-dur" id="mt-dur" maxlength="8" placeholder="Time: 30m, 2h, 1d" autocomplete="off" data-enter="[data-cmd=tempmod]" aria-label="Temporary mod duration, leave empty for no end"><button type="button" class="btn line" data-cmd="tempmod" data-u="'+esc(r.u)+'">Temp mod</button>')+'</div>')+
-     (!FULL()||r.owner&&!window.__owner?'':'<div class="mt-grp"><input class="mt-in mt-tgn" id="mt-tgn" maxlength="12" placeholder="Tag name" autocomplete="off" data-enter="[data-cmd=tag]" aria-label="Tag name"><input type="color" class="mt-col" id="mt-tgc" value="#a855f7" aria-label="Tag color"><button type="button" class="btn line" data-cmd="tag" data-u="'+esc(r.u)+'">Set tag</button><button type="button" class="btn line" data-cmd="untag" data-u="'+esc(r.u)+'">Remove tag</button><button type="button" class="btn line" data-savepre="1" title="Save this name and color to your tag list">Save to list</button></div>'+presetChips(r.u))+
+     (!FULL()||r.owner&&!window.__owner?'':'<div class="mt-grp"><input class="mt-in mt-tgn" id="mt-tgn" maxlength="12" placeholder="Tag name" autocomplete="off" data-enter="[data-cmd=tag]" aria-label="Tag name"><input type="color" class="mt-col" id="mt-tgc" value="#a855f7" aria-label="Tag color"><button type="button" class="btn line" data-cmd="tag" data-u="'+esc(r.u)+'">Set tag</button><button type="button" class="btn line" data-cmd="untag" data-u="'+esc(r.u)+'">Remove tag</button><button type="button" class="btn line" data-savepre="1" title="Save this name and color to your tag list">Save to list</button></div>'+presetChips(r.u))+(window.__owner&&window.__mcRow?window.__mcRow(r.u):'')+
      (!FULL()?'':r.banned?'<div class="mt-grp"><span class="mt-why">'+esc(r.reason||"No reason given")+'</span><button type="button" class="btn line" data-cmd="unban" data-u="'+esc(r.u)+'">Unban</button></div>':
       ((r.mod||r.temp||r.owner)?'':'<div class="mt-grp"><input class="mt-in" id="mt-why" maxlength="100" placeholder="Ban reason (optional)" autocomplete="off" data-enter="[data-cmd=ban]" aria-label="Ban reason"><button type="button" class="btn danger" data-cmd="ban" data-u="'+esc(r.u)+'">Ban</button></div>'))+'</div>'}
   return h+'</div>'}
