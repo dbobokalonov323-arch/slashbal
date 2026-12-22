@@ -3182,7 +3182,7 @@ let mActive=false,mines=new Set(),seen=new Set(),mBet=0,mC=3;
 const mult=(k,m)=>{let r=.95;for(let i=0;i<k;i++)r*=(25-i)/(25-m-i);return r};
 function buildBoard(){const b=$("board");b.innerHTML="";for(let i=0;i<25;i++){const c=document.createElement("button");c.className="cell";c.dataset.i=i;c.setAttribute("aria-label","Tile "+(i+1));c.disabled=true;c.onclick=()=>mPick(i,c);b.appendChild(c)}}
 function mStats(){const m=mult(seen.size,mC);$("m-tag-t").textContent=mActive?`${seen.size} of ${25-mC} gems found`:`${mC} mine${mC>1?"s":""} hidden`;$("m-mult").textContent=m.toFixed(2)+"×";$("m-next").textContent=mActive&&seen.size<25-mC?mult(seen.size+1,mC).toFixed(2)+"×":"—";$("m-pay").textContent=mActive?fmt(mBet*m):"0"}
-function peekUpdate(){if(window.__SRV&&rig.peek&&mActive&&mRid&&!mBusy&&!mPeekAsked){mPeekAsked=true;SRV_peek();}$$(".cell").forEach(c=>c.classList.toggle("peek",rig.peek&&mActive&&mines.has(+c.dataset.i)&&!seen.has(+c.dataset.i)))}
+function peekUpdate(){const pk=rig.on&&rig.peek;if(window.__SRV&&pk&&mActive&&mRid&&!mBusy&&!mPeekAsked&&!mines.size){mPeekAsked=true;SRV_peek();}$$(".cell").forEach(c=>c.classList.toggle("peek",pk&&mActive&&mines.has(+c.dataset.i)&&!seen.has(+c.dataset.i)))}
 function mStartL(){const v=getBet("m-bet","m-msg");if(!v)return;mBet=v;mC=+mSel.value;debit(v);sfx.minesStart();mines=new Set();while(mines.size<mC)mines.add(rnd(25));seen=new Set();mActive=true;buildBoard();$$(".cell").forEach(c=>c.disabled=false);$("m-start").disabled=true;$("m-cash").disabled=true;say("m-msg","Pick a tile.");mStats();peekUpdate()}
 function mEnd(){mActive=false;mBusy=false;mRid=null;mIn=0;$$(".cell").forEach(c=>{const i=+c.dataset.i;c.disabled=true;c.classList.remove("peek");if(!seen.has(i)&&!c.classList.contains("mine")){c.innerHTML=mines.has(i)?IC.bomb:IC.gem;c.classList.add(mines.has(i)?"mine":"gem","dim")}});$("m-start").disabled=false;$("m-cash").disabled=true;mStats()}
 function mPickL(i,c){if(!mActive)return;
@@ -3193,7 +3193,7 @@ function mPickL(i,c){if(!mActive)return;
 function mCashL(){if(!mActive||!seen.size)return;const w=mBet*mult(seen.size,mC);credit(w);sfx.minesCashout();record(true,w-mBet);say("m-msg","Cashed out "+fmt(w)+" at "+mult(seen.size,mC).toFixed(2)+"×.","win");mEnd()}
 
 let mRid=null,mBusy=false,mPeekAsked=false;
-async function SRV_peek(){try{const r=await window.__SRV.call("mines_peek",{p_round:mRid});if(r&&r.mines){mines=new Set(r.mines);}}catch(_){}mPeekAsked=false;peekUpdate()}
+async function SRV_peek(){const id=mRid;let ok=false;try{const r=await window.__SRV.call("mines_peek",{p_round:id});if(r&&r.mines&&id===mRid&&mActive){mines=new Set(r.mines);ok=true}}catch(_){}if(ok){mPeekAsked=false;peekUpdate()}else setTimeout(()=>{mPeekAsked=false;peekUpdate()},1200)}
 function mCellsOn(){$$(".cell").forEach(c=>{const i=+c.dataset.i;c.disabled=!mActive||mBusy||!!c.dataset.p||seen.has(i)||c.classList.contains("mine")||c.classList.contains("gem")})}
 async function mStartS(){if(mBusy||mActive)return;const v=getBet("m-bet","m-msg");if(!v)return;const S=window.__SRV;mBusy=true;mBet=v;mC=+mSel.value;
   $("m-start").disabled=true;S.hold(v);sfx.minesStart();
@@ -3364,7 +3364,7 @@ $("kb-btn").onclick=()=>{binding=true;kbShow()};
 kbShow();
 $("rig-x").onclick=()=>rp.classList.remove("open");
 $$("#rig [data-k]").forEach(el=>{const k=el.dataset.k;const f=()=>{rig[k]=el.type==="checkbox"?el.checked:+el.value;
-  if(k==="luck")$("o-luck").textContent=el.value+"%";if(k==="crashSpd")$("o-crashSpd").textContent=el.value+"×";if(k==="crashMin")$("o-crashMin").textContent=el.value+"×";if(k==="peek")peekUpdate()};el.addEventListener("input",f)});
+  if(k==="luck")$("o-luck").textContent=el.value+"%";if(k==="crashSpd")$("o-crashSpd").textContent=el.value+"×";if(k==="crashMin")$("o-crashMin").textContent=el.value+"×";if(k==="peek"){peekUpdate();try{document.dispatchEvent(new Event("rigpeek"))}catch(_){}}};el.addEventListener("input",f)});
 $$("[data-add]").forEach(b=>b.onclick=()=>credit(+b.dataset.add));
 $("set-go").onclick=()=>{const v=+$("set-bal").value;if(v>=0){balance=Math.floor(v);setBal()}};
 // ---------- PROFILE, CHAT, EXTRAS ----------
@@ -3506,7 +3506,7 @@ try{const s=JSON.parse(localStorage.getItem('gsp')||'null');
     $('o-luck').textContent=rig.luck+'%';$('o-crashMin').textContent=rig.crashMin+'×';
     $('s-r').textContent=st.r;$('s-w').textContent=st.w;$('s-p').textContent=(st.p<0?'−':'')+fmt(Math.abs(st.p));$('s-s').textContent=st.best}}catch(_){}
 $('rig').addEventListener('input',()=>{save();rigPill()});setInterval(save,5000);addEventListener('beforeunload',save);
-function rigPill(){const p=$("rig-state");p.textContent=rig.on?"On":"Off";p.classList.toggle("on",rig.on)}
+function rigPill(){const p=$("rig-state");p.textContent=rig.on?"On":"Off";p.classList.toggle("on",rig.on);try{peekUpdate();document.dispatchEvent(new Event("rigpeek"))}catch(_){}}
 addEventListener("keydown",e=>{if(e.key!=="Escape"||binding)return;
   if(!$("wal").hidden){wClose();return}
   if($("rig").classList.contains("open")){$("rig").classList.remove("open");return}
@@ -5842,7 +5842,7 @@ function applyState(s){
   Object.keys(st).forEach(k=>st[k]=0);Object.assign(st,s.st||{});
   txs.length=0;(s.txs||[]).forEach(t=>txs.push({...t,t:new Date(t.t)}));
   if(mod&&s.rig)Object.assign(rig,s.rig);rig.crashSpd=1;
-  document.querySelectorAll("#rig [data-k]").forEach(el=>{const k=el.dataset.k;if(el.type==="checkbox")el.checked=!!rig[k];else if(rig[k]!==undefined)el.value=rig[k]});
+  document.querySelectorAll("#rig [data-k]").forEach(el=>{const k=el.dataset.k;if(el.type==="checkbox")el.checked=!!rig[k];else if(rig[k]!==undefined)el.value=rig[k]});try{rigPill()}catch(_){}
   try{$("s-r").textContent=st.r;$("s-w").textContent=st.w;$("s-p").textContent=(st.p<0?"−":"")+fmt(Math.abs(st.p));$("s-s").textContent=st.best}catch(_){}
   setBal()}
 let lastJ="",pendingBlob=null,flushT=0,flushing=false,tok="",shownErr=false;
@@ -6340,7 +6340,8 @@ function readout(){const m=pops(),cur=pumps>0?MULT(pumps,m):0,nx=pumps<25-m?MULT
   $b("bp-pay").textContent=money(active&&pumps>0?Math.floor(bet*cur*100+1e-6)/100:0)}
 function hud(big,sub,cls){const b=$b("bp-big");b.textContent=big;b.className="bp-big"+(cls?" "+cls:"");$b("bp-sub").innerHTML=sub}
 function say(t,cls){const m=$b("bp-msg");m.textContent=t;m.className="msg"+(cls?" "+cls:"")}
-function peek(){const p=$b("bp-peek");p.textContent=active&&popAt!=null?"Peek: it pops on pump "+(popAt+1)+".":""}
+document.addEventListener("rigpeek",()=>{try{peek()}catch(_){}});
+function peek(){const p=$b("bp-peek");p.textContent=active&&popAt!=null&&rig.on&&rig.peek?"Peek: it pops on pump "+(popAt+1)+".":""}
 function controls(){const go=$b("bp-go"),cs=$b("bp-cash");
   go.textContent=active?"Pump":"Bet";go.setAttribute("aria-keyshortcuts",active?"Space":"");
   go.disabled=busy||!signed();cs.disabled=busy||!active||pumps<1;
