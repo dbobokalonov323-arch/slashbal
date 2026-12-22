@@ -13469,6 +13469,7 @@ orb:"....1111....|..11333311..|.1334433221.|.1344332221.|134433222221|1333322222
 ingot:"............|............|............|......11111.|....11333331|..113333331.|113444332221|13333222221.|122222211...|1222211.....|1111........|............",
 box:"111111111111|133333333331|132222222221|122222222221|122211112221|111113311111|112213312211|122221122221|132222222221|122222222221|122222222221|111111111111"};
 
+P.money="...111111...|..12222221..|.1222442221.|122244442221|122242222221|122244442221|122222242221|122244442221|122224422221|.1222222221.|..12222221..|...111111...";
 const shade=(h,k)=>{const n=parseInt(String(h||"#8b93a7").slice(1),16);return"rgb("+[n>>16,n>>8&255,n&255].map(v=>Math.round(k<0?v*(1+k):v+(255-v)*k)).join()+")"};
 function pic(kind,tint){const c=D.createElement("canvas");c.width=c.height=12;c.setAttribute("aria-hidden","true");const x=c.getContext("2d"),K={1:shade(tint,-.55),2:shade(tint,0),3:shade(tint,.32),4:shade(tint,.75),5:"#a87b45",6:"#6e4b25"};(P[kind]||P.block).split("|").forEach((r,j)=>[...r].forEach((z,i)=>{if(K[z]){x.fillStyle=K[z];x.fillRect(i,j,1,1)}}));return c}
 
@@ -13494,8 +13495,9 @@ const css=D.createElement("style");css.id="shp-css";css.textContent=`
 .shp-cats button[aria-pressed=true]{background:var(--violet-wash);border-color:var(--violet-soft);color:var(--ink)}
 .shp-it{cursor:default;display:flex!important;flex-direction:column}
 .shp-it .art{flex:none}
-.shp-it .art canvas{position:relative;z-index:1;width:72px;height:72px;image-rendering:pixelated;filter:drop-shadow(0 7px 0 rgba(0,0,0,.28));transition:transform .3s var(--ease)}
-@media(hover:hover){.shp-it:hover .art canvas{transform:translateY(-5px) scale(1.1)}}
+.shp-it .art canvas,.shp-it .art img{position:relative;z-index:1;width:72px;height:72px;image-rendering:pixelated;filter:drop-shadow(0 7px 0 rgba(0,0,0,.28));transition:transform .3s var(--ease)}
+.shp-it .art img{width:86px;height:86px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 5px 8px rgba(0,0,0,.4))}.shp-it.out .art img{opacity:.5}
+@media(hover:hover){.shp-it:hover .art canvas,.shp-it:hover .art img{transform:translateY(-5px) scale(1.1)}}
 .shp-it .un{position:absolute;z-index:2;right:12px;bottom:8px;font:400 18px/1 var(--font-display);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 .shp-ed{position:absolute;z-index:4;top:10px;right:10px;min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}.shp-ed:hover{border-color:var(--violet-soft);background:var(--raise)}
 .shp-it .ky{position:absolute;z-index:2;left:12px;top:12px;padding:3px 10px;border-radius:999px;background:var(--gold);color:#241800;font-size:12px;font-weight:700}.shp-kb{min-height:36px!important;padding:0 14px!important;font-size:13px!important}.shp-l li>.shp-rt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}#shp-dlg textarea.shp-in{min-height:130px;padding:12px 14px;resize:vertical;font:14px/1.5 ui-monospace,Consolas,monospace}#shp-dlg .seg{margin:0 0 14px}
@@ -13520,6 +13522,7 @@ const css=D.createElement("style");css.id="shp-css";css.textContent=`
 .shp-mini div{padding:11px 14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--surface-2);min-width:0}
 .shp-mini small{display:block;color:var(--mute);font-size:13px}.shp-mini b{display:block;font:400 20px/1.35 var(--font-display);overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.shp-mini .mny b{color:var(--good)}
 .shp-code{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}.shp-code .shp-cmd{margin:0 0 8px}.shp-code .shp-in{border:0;border-radius:0;text-transform:uppercase;font-weight:600}.shp-code .shp-in::placeholder{text-transform:none;font-weight:400}#wal .shp-code p{margin:0}.shp-code .shp-cmd button{padding:0 16px}#wal .shp-cm{margin-top:8px;font-weight:600;font-size:14px;color:var(--bad)}#wal .shp-cm.shp-yes{color:var(--good)}.shp-cm:empty{display:none}
+.sa-up{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.sa-up .btn{flex:1 1 140px;min-height:44px;font-size:14px}#shp-dlg .sa-ub{position:relative;display:inline-flex;align-items:center;justify-content:center;margin:0;color:var(--ink);cursor:pointer;overflow:hidden}.sa-ub input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.sa-ub:focus-within{outline:2px solid var(--violet-soft);outline-offset:2px}.sa-up [hidden]{display:none!important}#sa-v img,#se-v img,#se-v canvas{width:46px;height:46px;object-fit:contain;display:block}#se-v canvas{image-rendering:pixelated}.se-pic{display:flex;align-items:center;gap:12px;margin-top:14px}.se-pic .sa-up{flex:1;margin:0}
 .sa-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sa-3{grid-template-columns:minmax(0,1fr) 84px 46px;align-items:end}#sa-v canvas{width:46px;height:46px;image-rendering:pixelated;display:block}#shp-dlg #sa-f label{margin:14px 0 6px}#shp-dlg #sa-f>label:first-child{margin-top:0}#sa-c{margin:8px 0 0!important}#sa-f [hidden]{display:none!important}.shp-bar #shp-new{min-height:46px;padding:0 18px}
 @media(max-width:620px){.shp-tb td:last-child{position:sticky;right:0;background:var(--surface);padding-left:10px}.shp-tb .acts2{flex-direction:column}.shp-bar #shp-new{width:100%}}
 .shp-man{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--gold) 10%,transparent);line-height:1.45;font-size:14px}
@@ -13543,18 +13546,35 @@ html[data-guest] .shp-b.cns{display:none}html[data-guest] .shp-two{grid-template
 `;D.head.appendChild(css);
 
 /* ---------- state ---------- */
-let front={items:[],online:false,pay_to:""},my=null,opened="",tab="items",cat="All",find="",sig="",adm=null,atab="orders",ownCode="",renaming=false,err="",busy=false,last=0,walSig="",got=false,kItems=new Map(),myKeys=[],noKeys=false;
+let front={items:[],online:false,pay_to:""},my=null,opened="",tab="items",cat="All",find="",sig="",adm=null,atab="orders",ownCode="",renaming=false,err="",busy=false,last=0,walSig="",got=false,imgs=new Map(),noImgs=false,imgAt=0,kItems=new Map(),myKeys=[],noKeys=false;
 const on=()=>{const v=q("v-shop");return !!v&&v.classList.contains("on")},walOn=()=>!q("wal").hidden;
 let tm=0;const box=D.createElement("div");box.id="shp-toast";box.setAttribute("role","status");D.body.appendChild(box);
 const toast=t=>{box.textContent=t;box.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>box.classList.remove("on"),3800)};
 const cash=()=>{try{sfx.cash()}catch(_){}};
 async function rpc(f,a){let r;try{r=await sb.rpc(f,a)}catch(_){throw new Error("Can't reach the shop. Check your connection.")}
   if(r.error){const m=r.error.message||"";throw new Error(/fetch|network/i.test(m)?"Can't reach the shop. Check your connection.":/could not find the function|schema cache/i.test(m)?"The shop is not set up in this database.":m)}return r.data}
+const okImg=s=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s||"");
+// pictures are fetched once and again only when one changes
+async function loadImgs(force){if(noImgs||(!force&&Date.now()-imgAt<30000))return;imgAt=Date.now();
+  try{const v=await rpc("shop_image_list")||{},need=Object.keys(v).filter(k=>!imgs.has(+k)||imgs.get(+k).v!==+v[k]);
+    [...imgs.keys()].forEach(k=>{if(!(k in v))imgs.delete(k)});
+    for(let n=0;n<need.length;n+=20){const g=await rpc("shop_image_get",{p_ids:need.slice(n,n+20).map(Number)})||{};Object.keys(g).forEach(k=>{if(okImg(g[k]))imgs.set(+k,{v:+v[k],src:g[k]})})}}
+  catch(x){if(/not set up/.test(x.message))noImgs=true}}
+const imgEl=src=>{const e=new Image();e.src=src;e.alt="";e.draggable=false;return e};
+// makes any picture small enough to store: fits in 144x144, keeps its shape and see-through parts
+async function shrink(f){
+  if(!f||!/^image\//.test(f.type))throw new Error("Pick a picture file, like PNG or JPG.");if(f.size>15e6)throw new Error("That picture is too big. Use one under 15 MB.");
+  const u=URL.createObjectURL(f);try{const im=await new Promise((ok,no)=>{const e=new Image();e.onload=()=>ok(e);e.onerror=()=>no(new Error("That picture could not be opened. Try a PNG or JPG."));e.src=u});
+    const w=im.naturalWidth||144,h=im.naturalHeight||144,k=Math.min(144/w,144/h),c=D.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext("2d");x.imageSmoothingEnabled=k<1;x.imageSmoothingQuality="high";x.drawImage(im,0,0,c.width,c.height);
+    let o=c.toDataURL("image/webp",.88);if(!okImg(o)||o.length>190000)o=c.toDataURL("image/png");if(!okImg(o)||o.length>190000)throw new Error("That picture could not be used. Try another one.");return o}finally{URL.revokeObjectURL(u)}}
+const setImg=async(id,src)=>{await rpc("shop_image_set",{p_item:+id,p_img:src||""});noImgs=false;await loadImgs(true)};
+const upBox=t=>'<div class="sa-up"><label class="btn line sa-ub">'+t+'<input type="file" id="su-f" accept="image/*"></label><button class="btn line" type="button" id="su-x" hidden>Remove picture</button></div>';
 async function load(){
   if(!sb||busy)return;busy=true;last=Date.now();
   try{front=await rpc("shop_front")||front;const id=me&&loaded?me.id:"",was=my;
     if(!id){my=null;opened=""}else{if(opened!==id){await rpc("shop_open");opened=id}my=await rpc("shop_me")}
     if(!noKeys)try{const k=await rpc("shop_key_list");kItems=new Map((k||[]).map(x=>[+x.id,!!x.shared]));myKeys=id&&(kItems.size||myKeys.length||(my&&my.orders.some(o=>o.status==="done")))?await rpc("shop_my_keys")||[]:[]}catch(x){if(/not set up/.test(x.message)){noKeys=true;kItems=new Map();myKeys=[]}}
+    await loadImgs();
     err="";got=true;
     if(was&&my&&was.username===my.username){
       if(!was.mc&&my.mc){toast("Linked as "+my.mc+"!");cash()}
@@ -13587,14 +13607,14 @@ function drawTabs(){
   t.hidden=L.length<2;if(t.innerHTML!==h)t.innerHTML=h;q("shp-q").hidden=tab!=="items";q("shp-new").hidden=!(my&&my.admin)}
 function drawItems(B){
   const cats=["All",...new Set(front.items.map(i=>i.cat))];if(!cats.includes(cat))cat="All";
-  const f=find.trim().toLowerCase(),ad=!!(my&&my.admin),s="i"+JSON.stringify([front.items,cat,f,err,got,ad,[...kItems]]);if(s===sig)return;sig=s;
+  const f=find.trim().toLowerCase(),ad=!!(my&&my.admin),s="i"+JSON.stringify([front.items,cat,f,err,got,ad,[...kItems],[...imgs].map(x=>[x[0],x[1].v])]);if(s===sig)return;sig=s;
   const L=front.items.filter(i=>(cat==="All"||i.cat===cat)&&i.name.toLowerCase().includes(f)).sort((a,b)=>!a.stock-!b.stock);
   B.innerHTML='<div class="shp-cats" role="group" aria-label="Item types">'+cats.map(c=>'<button type="button" class="shp-free" data-c="'+E(c)+'" aria-pressed="'+(c===cat)+'">'+E(c)+"</button>").join("")+'</div><div class="ggrid" id="shp-g"></div>';
   if(cats.length<3)B.firstChild.hidden=true;
   const g=q("shp-g");
   L.forEach((i,n)=>{const d=D.createElement("article");d.className="gt shp-it"+(i.stock?"":" out");d.style.setProperty("--a",/^#[0-9a-f]{6}$/i.test(i.tint)?i.tint+"88":"rgba(139,147,167,.5)");d.style.setProperty("--i",Math.min(n,10));
-    d.innerHTML='<div class="art">'+(kItems.has(+i.id)?'<b class="ky">Key</b>':"")+(String(i.unit)!=="1"?'<b class="un">'+E(i.unit)+"</b>":"")+'</div><div class="bd2"><h3>'+E(i.name)+'</h3><div class="pr" title="'+full(i.price)+'">'+short(i.price)+'</div><div class="st">'+(i.stock?(kItems.has(+i.id)?"You get a key right away":i.stock+" in stock"):"Sold out")+'</div><button class="btn'+(i.stock?"":" line")+'" type="button" '+(i.stock?"":"disabled")+' aria-label="Buy '+E(i.name)+'">'+(i.stock?"Buy":"Sold out")+"</button></div>";
-    d.firstChild.prepend(pic(i.icon,/^#[0-9a-f]{6}$/i.test(i.tint)?i.tint:"#8b93a7"));d.querySelector("button").onclick=()=>buy(i);if(ad){const e=D.createElement("button");e.type="button";e.className="shp-ed";e.textContent="Edit";e.setAttribute("aria-label","Edit "+i.name);e.onclick=()=>editItem(i);d.firstChild.appendChild(e)}g.appendChild(d)});
+    d.innerHTML='<div class="art">'+(kItems.has(+i.id)?'<b class="ky">Key</b>':"")+(String(i.unit)!=="1"?'<b class="un">'+E(i.unit)+"</b>":"")+'</div><div class="bd2"><h3>'+E(i.name)+'</h3><div class="pr" title="'+full(i.price)+'">'+short(i.price)+'</div><div class="st">'+(i.stock?(kItems.has(+i.id)?i.stock+" in stock · you get a key right away":i.stock+" in stock"):"Sold out")+'</div><button class="btn'+(i.stock?"":" line")+'" type="button" '+(i.stock?"":"disabled")+' aria-label="Buy '+E(i.name)+'">'+(i.stock?"Buy":"Sold out")+"</button></div>";
+    d.firstChild.prepend(imgs.has(+i.id)?imgEl(imgs.get(+i.id).src):pic(i.icon,/^#[0-9a-f]{6}$/i.test(i.tint)?i.tint:"#8b93a7"));d.querySelector("button").onclick=()=>buy(i);if(ad){const e=D.createElement("button");e.type="button";e.className="shp-ed";e.textContent="Edit";e.setAttribute("aria-label","Edit "+i.name);e.onclick=()=>editItem(i);d.firstChild.appendChild(e)}g.appendChild(d)});
   if(!L.length){g.className="";g.innerHTML='<p class="shp-e">'+E(err||(!got?"Loading items…":front.items.length?"Nothing matches. Try another search.":"No items yet."))+"</p>"}}
 const ST={waiting:"Waiting",done:"Delivered",cancelled:"Cancelled"};
 const ordRow=o=>{const w=o.item===WD;return'<li><span>'+(w?"Withdrawal":E(o.item)+(o.qty>1?" × "+o.qty:""))+"<small>#"+o.id+(o.old?"":" · "+full(o.total))+'</small></span><span class="shp-rt">'+(myKeys.some(k=>+k.order===+o.id)?'<button class="btn line shp-kb" type="button" data-key="'+o.id+'">Show key</button>':"")+'<span class="shp-tag '+E(o.status)+'">'+(w?({waiting:"Waiting for owner",done:"Paid",cancelled:"Denied, money returned"})[o.status]:ST[o.status]||"")+"</span></span></li>"};
@@ -13650,9 +13670,12 @@ function buy(i){
 // owner: change name, price and stock right from the item card
 function editItem(i){
   back=D.activeElement;q("shp-dh").textContent="Edit item";M.hidden=false;
-  q("shp-db").innerHTML='<form id="shp-ef"><label for="se1">Name</label><input class="shp-in" id="se1" value="'+E(i.name)+'" required><label for="se2" style="margin-top:14px">Price (like 2.5M)</label><input class="shp-in" id="se2" value="'+short(i.price).slice(1)+'" required><label for="se3" style="margin-top:14px">Stock</label><input class="shp-in" id="se3" type="number" min="0" value="'+E(i.stock)+'"><div class="shp-sum" style="margin-top:16px"><span>New price</span><b id="se4"></b></div><p class="shp-err" id="se5" role="alert"></p><div class="shp-r2"><button class="btn" type="submit">Save</button><button class="btn line" type="button" data-x>Cancel</button></div><button class="btn line block" type="button" id="se6">'+(kItems.has(+i.id)?"Change the key buyers get":"Give buyers a key")+'</button><button class="btn danger block" type="button" id="se7">Delete item</button></form>';
+  q("shp-db").innerHTML='<form id="shp-ef"><label for="se1">Name</label><input class="shp-in" id="se1" value="'+E(i.name)+'" required><label for="se2" style="margin-top:14px">Price (like 2.5M)</label><input class="shp-in" id="se2" value="'+short(i.price).slice(1)+'" required><label for="se3" style="margin-top:14px">Stock</label><input class="shp-in" id="se3" type="number" min="0" value="'+E(i.stock)+'"><div class="se-pic"><div id="se-v" aria-hidden="true"></div>'+upBox("Upload picture")+'</div><div class="shp-sum" style="margin-top:16px"><span>New price</span><b id="se4"></b></div><p class="shp-err" id="se5" role="alert"></p><div class="shp-r2"><button class="btn" type="submit">Save</button><button class="btn line" type="button" data-x>Cancel</button></div><button class="btn line block" type="button" id="se6">'+(kItems.has(+i.id)?"Change the key buyers get":"Give buyers a key")+'</button><button class="btn danger block" type="button" id="se7">Delete item</button></form>';
   q("se7").onclick=()=>askDelete(i);
   q("se6").onclick=()=>keySetup(i);
+  const pv=()=>{const v=q("se-v");if(!v)return;const m=imgs.get(+i.id);v.innerHTML="";v.appendChild(m?imgEl(m.src):pic(i.icon,/^#[0-9a-f]{6}$/i.test(i.tint)?i.tint:"#8b93a7"));q("su-x").hidden=!m};pv();
+  const chg=async f=>{const er=q("se5");er.textContent="";try{await setImg(i.id,await f());toast("Picture saved.");pv();sig="";draw()}catch(x){er.textContent=/not set up/.test(x.message)?"Run shop_images.sql in Supabase first.":x.message}};
+  q("su-f").onchange=z=>{const f=z.target.files[0];chg(()=>shrink(f));z.target.value=""};q("su-x").onclick=()=>chg(async()=>"");
   const pr=q("se2"),st=pr.value,b=q("shp-ef").querySelector(".btn"),val=()=>pr.value.trim()===st?+i.price:parse(pr.value),up=()=>{const v=val();q("se4").textContent=v>=1?full(v):"Not a price";b.disabled=!(v>=1)};pr.oninput=up;up();pr.focus();pr.select();
   q("shp-ef").onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await rpc("shop_item",{p:{id:String(i.id),name:q("se1").value.trim(),unit:String(i.unit),price:String(val()),stock:q("se3").value||"0",active:"true"}});shut();toast("Saved.");await load()}catch(x){q("se5").textContent=x.message;b.disabled=false}}}
 
@@ -13689,23 +13712,28 @@ async function addItem(){
   B.innerHTML='<form id="sa-f"><label for="sa-n">Name</label><input class="shp-in" id="sa-n" maxlength="60" autocomplete="off" required><div class="sa-2"><div><label for="sa-p">Price</label><input class="shp-in" id="sa-p" placeholder="2.5M" autocomplete="off" required></div><div id="sa-sw"><label for="sa-s">Stock</label><input class="shp-in" id="sa-s" type="number" min="0" value="1"></div></div>'+
    '<label for="sa-g">What buyers get</label><select class="shp-in" id="sa-g"><option value="item">An item I hand over in game</option><option value="list">A code from my list (one each)</option><option value="shared">The same key for everyone</option></select>'+
    '<div id="sa-lw" hidden><label for="sa-l">Your codes, one per line</label><textarea class="shp-in" id="sa-l" spellcheck="false" autocomplete="off" placeholder="ABC-111&#10;ABC-222&#10;ABC-333"></textarea><p class="shp-n" id="sa-c"></p></div><div id="sa-kw" hidden><label for="sa-k">Key every buyer gets</label><input class="shp-in" id="sa-k" maxlength="300" spellcheck="false" autocomplete="off"></div>'+
-   '<div class="sa-2"><div><label for="sa-t">Type</label><select class="shp-in" id="sa-t">'+cats.map(c=>"<option>"+E(c)+"</option>").join("")+'</select></div><div id="sa-uw"><label for="sa-u">Each is</label><input class="shp-in" id="sa-u" value="1" maxlength="12"></div></div><div class="sa-2 sa-3"><div><label for="sa-i">Picture</label><select class="shp-in" id="sa-i">'+Object.keys(P).map(k=>"<option"+(k==="block"?" selected":"")+">"+k+"</option>").join("")+'</select></div><div><label for="sa-o">Color</label><input class="shp-in" id="sa-o" type="color" value="#8b7cf6" style="padding:4px"></div><div id="sa-v" aria-hidden="true"></div></div>'+
+   '<div class="sa-2"><div><label for="sa-t">Type</label><select class="shp-in" id="sa-t">'+cats.map(c=>"<option>"+E(c)+"</option>").join("")+'</select></div><div id="sa-uw"><label for="sa-u">Each is</label><input class="shp-in" id="sa-u" value="1" maxlength="12"></div></div><div class="sa-2 sa-3"><div><label for="sa-i">Picture</label><select class="shp-in" id="sa-i">'+Object.keys(P).map(k=>"<option"+(k==="block"?" selected":"")+">"+k+"</option>").join("")+'</select></div><div><label for="sa-o">Color</label><input class="shp-in" id="sa-o" type="color" value="#8b7cf6" style="padding:4px"></div><div id="sa-v" aria-hidden="true"></div></div>'+upBox("Upload my own picture")+
    '<p class="shp-err" id="sa-e" role="alert"></p><div class="shp-r2"><button class="btn" type="submit">Add item</button><button class="btn line" type="button" data-x>Cancel</button></div></form>';
-  const g=q("sa-g"),codes=()=>[...new Set(q("sa-l").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))],e=q("sa-e"),b=q("sa-f").querySelector(".btn");
-  const up=()=>{const m=g.value;q("sa-lw").hidden=m!=="list";q("sa-kw").hidden=m!=="shared";q("sa-sw").hidden=m==="list";q("sa-uw").hidden=m!=="item";const n=codes().length;q("sa-c").textContent=n+(n===1?" code":" codes")+". Each buyer gets the next one, and the stock follows by itself.";const v=q("sa-v");v.innerHTML="";v.appendChild(pic(q("sa-i").value,q("sa-o").value))};
+  let own="",hue=false;const g=q("sa-g"),codes=()=>[...new Set(q("sa-l").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean))],e=q("sa-e"),b=q("sa-f").querySelector(".btn");
+  const up=()=>{const m=g.value;q("sa-lw").hidden=m!=="list";q("sa-kw").hidden=m!=="shared";q("sa-sw").hidden=m==="list";q("sa-uw").hidden=m!=="item";const n=codes().length;q("sa-c").textContent=n+(n===1?" code":" codes")+". Each buyer gets the next one, and the stock follows by itself.";const v=q("sa-v");v.innerHTML="";v.appendChild(own?imgEl(own):pic(q("sa-i").value,q("sa-o").value));q("su-x").hidden=!own};
+  q("sa-o").addEventListener("input",()=>{hue=true});q("sa-i").addEventListener("change",()=>{if(!hue)q("sa-o").value=q("sa-i").value==="money"?"#2fbf71":"#8b7cf6"});
+  q("su-f").onchange=async z=>{e.textContent="";try{own=await shrink(z.target.files[0])}catch(x){e.textContent=x.message}z.target.value="";up()};q("su-x").onclick=()=>{own="";up()};
   q("sa-f").addEventListener("input",up);q("sa-f").addEventListener("change",up);up();q("sa-n").focus();
   q("sa-f").onsubmit=async ev=>{ev.preventDefault();const m=g.value,pr=parse(q("sa-p").value),nm=q("sa-n").value.trim(),st=q("sa-s").value||"0",un=m==="item"?q("sa-u").value.trim()||"1":"1",ks=m==="list"?codes():m==="shared"?[q("sa-k").value.trim()].filter(Boolean):[];
     e.textContent=!nm?"Give it a name.":!(pr>=1)?"That price does not look right. Try 2.5M.":m!=="item"&&!ks.length?(m==="list"?"Paste at least one code.":"Enter the key."):"";if(e.textContent)return;
     b.disabled=true;let it=null;
-    try{const old=new Set((await rpc("shop_admin")).items.map(x=>+x.id));if(m!=="item")await rpc("shop_keys_admin",{p_item:0});
+    try{const old=new Set((await rpc("shop_admin")).items.map(x=>+x.id));if(m!=="item")await rpc("shop_keys_admin",{p_item:0});if(own)await rpc("shop_image_list").catch(x=>{throw /not set up/.test(x.message)?new Error("Run shop_images.sql in Supabase first, or remove the picture."):x});
       // key items start at stock 0, so nobody can buy one before its key is saved
       await rpc("shop_item",{p:{name:nm,unit:un,price:String(pr),stock:m==="item"?st:"0",cat:q("sa-t").value,icon:q("sa-i").value,tint:q("sa-o").value}});
-      if(m!=="item"){it=(await rpc("shop_admin")).items.filter(x=>!old.has(+x.id)).pop();if(!it)throw new Error("The item was added, but its key was not saved. Press Edit on the item to add it.");
+      let pf="";
+      if(m!=="item"||own){it=(await rpc("shop_admin")).items.filter(x=>!old.has(+x.id)).pop();if(!it)throw new Error("The item was added, but the rest was not saved. Press Edit on the item to finish it.");
+        if(own)try{await setImg(it.id,own)}catch(x){pf=" The picture was not saved: "+x.message}}
+      if(m!=="item"){
         const r=await rpc("shop_keys_save",{p_item:+it.id,p_mode:m,p_keys:ks});
         if(m==="shared")await rpc("shop_item",{p:{id:String(it.id),name:nm,unit:un,price:String(pr),stock:st,active:"true"}});
-        toast(m==="list"?"Added with "+r.n+(r.n===1?" code.":" codes."):"Added with its key.")}else toast("Added.");
+        toast((m==="list"?"Added with "+r.n+(r.n===1?" code.":" codes."):"Added with its key.")+pf)}else toast("Added."+pf);
       noKeys=false;shut();await load();if(tab==="manage")await loadAdm()}
-    catch(x){await load();if(it){toast("The item was added, but its key was not saved: "+x.message);keySetup(it);return}e.textContent=/not set up/.test(x.message)?"Run shop_keys.sql in Supabase first.":x.message;b.disabled=false}}}
+    catch(x){await load();if(it&&m!=="item"){toast("The item was added, but its key was not saved: "+x.message);keySetup(it);return}e.textContent=/not set up/.test(x.message)?"Run shop_keys.sql in Supabase first.":x.message;b.disabled=false}}}
 
 /* ---------- owner pages (the database checks every call again) ---------- */
 async function loadAdm(){try{adm=await rpc("shop_admin");if(tab==="manage"&&on())drawAdm()}catch(x){toast(x.message)}}
