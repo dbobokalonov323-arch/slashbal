@@ -13628,6 +13628,7 @@ function draw(){
 const cmd=t=>'<div class="shp-cmd"><code>'+E(t)+'</code><button type="button" data-copy="'+E(t)+'">Copy</button></div>';
 const line=()=>'<p class="shp-dot'+(front.online?" on":"")+'">'+(front.online?"Deposits are being checked right now":"Deposits are offline. Wait until this turns green to pay.")+"</p>";
 function wallet(B,t){
+  if(window.__reqDraw&&window.__reqDraw(B,t))return;
   if(B.contains(D.activeElement)&&D.activeElement.tagName==="INPUT")return;
   let h='<div class="shp-w"><div class="shp-mini"><div class="mny"><small>Shop money</small><b title="'+(my?full(my.balance):"")+'">'+(my?short(my.balance):"…")+'</b></div><div><small>Game coins</small><b data-coins></b></div></div>';
   if(!my)h+='<p class="shp-n">'+E(err||"Loading your shop wallet…")+"</p>";
@@ -13650,6 +13651,7 @@ D.addEventListener("submit",async e=>{if(e.target.id!=="shp-cd")return;e.prevent
   const i=q("shp-ci"),m=q("shp-cm"),b=e.target.querySelector("button"),v=i.value.trim();if(!v){m.className="shp-cm";m.textContent="Type a code first.";return}
   b.disabled=true;m.textContent="";const r=await window.__codeUse(v);b.disabled=false;m.className="shp-cm"+(r.ok?" shp-yes":"");m.textContent=r.text;if(r.ok)i.value="";coins()});
 window.__shopWallet=(B,t)=>{wallet(B,t);if(Date.now()-last>1500)load()};
+window.__shopRe=()=>{load();if(tab==="manage"&&on())loadAdm()};
 const openWal=t=>{wOpen();wTab(t)};
 
 /* ---------- buying ---------- */
@@ -13923,15 +13925,63 @@ q("ct-f").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("
   b.disabled=true;m.textContent="";try{const r=await call("coin_transfer",{p_amt:Math.floor(a),p_discord:q("ct-d").value.trim()});window.__SRV.settle({bal:r.bal});all=0;q("ct-a").value="";m.className="ct-yes";m.textContent="Sent. The owner will add it in Discord.";mine()}
   catch(x){m.textContent=old(x)?"Transfers are not ready yet. Try again later.":say(x)}b.disabled=false};
 
-/* owner: requests in Owner tools (the database checks every call again) */
-let list=[];const note=(t,bad)=>{const e=q("cto-st");if(e){e.textContent=t;e.className="mt-st"+(bad?" bad":"")}};
-function paint(){const u=q("cto-l");if(!u)return;u.innerHTML=list.length?list.map(t=>'<li><div class="pc-h"><code>'+E(t.discord)+'</code><em class="'+(t.status==="waiting"?"on":"")+'">'+ST[t.status][0]+'</em></div><div class="pc-i">'+num(t.amt)+" coins · from "+E(t.user)+"</div>"+(t.status==="waiting"?'<div class="pc-b"><button class="btn" type="button" data-id="'+t.id+'" data-a="1">Added in Discord</button><button class="btn line" type="button" data-id="'+t.id+'" data-a="0">Return coins</button></div>':"")+"</li>").join(""):'<li class="none">No transfers yet.</li>'}
-async function load(){try{list=await call("coin_transfer_list")||[];paint()}catch(x){note(old(x)?"One database step is left: run coin_transfer.sql in Supabase.":say(x),1)}}
-function card(){const at=q("pc-card")||q("ow-st");if(!at||q("cto"))return;const d=D.createElement("div");d.className="mt-card";d.id="cto";
-  d.innerHTML='<b>Coin transfers</b><small>Players who moved game coins to your Discord bot. Add the coins there first, then press Added in Discord. These are for-fun coins, so never pay DonutSMP money or items for them.</small><div class="mt-st" id="cto-st" role="status" aria-live="polite"></div><ul class="pc-l" id="cto-l" aria-label="Coin transfers"></ul>';at.after(d);
-  q("cto-l").onclick=async e=>{const b=e.target.closest("[data-id]");if(!b)return;b.disabled=true;try{await call("coin_transfer_close",{p_id:+b.dataset.id,p_done:b.dataset.a==="1"});note(b.dataset.a==="1"?"Marked as added.":"Coins returned.");await load()}catch(x){note(say(x),1);b.disabled=false}}}
-const was=window.__ownerOpen;window.__ownerOpen=function(){was&&was.apply(this,arguments);card();load()};
 })()}catch(e){try{console.error("vf_transfer",e)}catch(_){}}
+
+// ---------- Wallet > Requests: every withdrawal and coin transfer in one place (owner only; the database checks every call again) ----------
+try{(()=>{
+const D=document,q=i=>D.getElementById(i);
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const num=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}},usd=n=>"$"+Math.round(+n||0).toLocaleString("en-US");
+const say=x=>String((x&&x.message)||x||"Something went wrong."),old=x=>/newest SQL|not set up|Could not find/.test(say(x)),call=(f,a)=>window.__SRV.call(f,a);
+const css=D.createElement("style");css.textContent=`
+#wal.rq-on .mbox{width:min(720px,100%)}#rq-n{display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--gold);color:#241800;font-size:12px;font-weight:700;line-height:18px}#rq-n:empty{display:none}
+#rq{display:grid;gap:12px}#rq .rq-f{display:grid;grid-template-columns:1fr auto auto;gap:8px}#rq .rq-f .shp-in{min-height:44px;font-size:15px}#rq select.shp-in{width:auto;padding-right:10px}
+#rq .rq-h{margin:0;color:var(--mute);font-size:14px;line-height:1.5}#rq-m{margin:0;font-weight:600;font-size:14px;color:var(--good)}#rq-m:empty{display:none}#rq-m.rq-bad{color:var(--bad)}
+#rq-l{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:min(460px,52vh);overflow:auto}#rq-l li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:13px 14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--surface-2)}
+#rq-l .rq-w{font-weight:700;overflow-wrap:anywhere}#rq-l .rq-w small{margin-left:8px;color:var(--mute);font-weight:500;font-size:13px}#rq-l .rq-a{font-weight:700;font-size:17px;text-align:right;font-variant-numeric:tabular-nums}#rq-l .rq-a.usd{color:var(--good)}
+#rq-l .rq-t{color:var(--mute);font-size:13px}#rq-l .shp-tag{text-align:right}#rq-l .rq-b{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#rq-l .rq-b .btn{min-height:40px;padding:0 14px;font-size:14px}#rq-l .rq-e{display:block;border:0;background:none;color:var(--mute);text-align:center;padding:26px 8px}
+@media(max-width:620px){#rq .rq-f{grid-template-columns:1fr 1fr}#rq .rq-f input{grid-column:1/-1}#rq select.shp-in{width:100%}#wal-tabs button{padding:0 4px;font-size:14px}#wal-tabs [data-t=req]{position:relative}#rq-n{position:absolute;top:-7px;right:-5px;margin:0;padding:0 5px}}`;D.head.appendChild(css);
+let kind="shop",st="waiting",sort="new",find="",data={shop:null,coin:null},err={shop:"",coin:""},seen=0;
+const isWait=r=>r.st==="waiting",open=()=>!q("wal").hidden&&wtab==="req";
+async function load(){seen=Date.now();
+  const a=call("shop_admin").then(r=>{data.shop=(r.orders||[]).filter(o=>o.item==="Balance refund").map(o=>({id:+o.id,user:o.username,to:o.mc_name,amt:+o.total,st:o.status,at:Date.parse(o.created_at)||0}));err.shop=""}).catch(x=>{err.shop=say(x)});
+  const b=call("coin_transfer_list").then(r=>{data.coin=(r||[]).map(o=>({id:+o.id,user:o.user,to:o.discord,amt:+o.amt,st:o.status,at:+o.at||0}));err.coin=data.coin.some(r=>!r.at)?"Run the newest coin_transfer.sql in Supabase to see submit times here.":""}).catch(x=>{err.coin=old(x)?"One database step is left: run coin_transfer.sql in Supabase.":say(x)});
+  await Promise.all([a,b]);badge();if(open())paint()}
+const waiting=k=>(data[k]||[]).filter(isWait).length;
+function badge(){const n=q("rq-n");if(n){const c=waiting("shop")+waiting("coin");n.textContent=c||""}}
+const ago=t=>{if(!t)return"No time saved";const m=Math.floor((Date.now()-t)/6e4),s=m<1?"Just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" hr ago":Math.floor(m/1440)+(m<2880?" day ago":" days ago");return s+" · "+new Date(t).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};
+const SORT={new:["Newest first",(a,b)=>b.at-a.at||b.id-a.id],old:["Oldest first",(a,b)=>a.at-b.at||a.id-b.id],hi:["Biggest amount",(a,b)=>b.amt-a.amt||b.id-a.id],lo:["Smallest amount",(a,b)=>a.amt-b.amt||b.id-a.id],az:["Name A to Z",(a,b)=>String(a.user).localeCompare(String(b.user))||b.id-a.id]};
+const TAG={shop:{done:["Paid","done"],cancelled:["Denied, money returned","cancelled"]},coin:{done:["Added","done"],returned:["Returned","cancelled"]}};
+const row=r=>{const s=kind==="shop",cmd="/pay "+r.to+" "+r.amt,t=TAG[kind][r.st];return'<li><span class="rq-w">'+E(r.user)+"<small>"+(s?"Minecraft: ":"Discord: ")+E(r.to)+'</small></span><span class="rq-a'+(s?" usd":"")+'">'+(s?usd(r.amt):num(r.amt)+" coins")+'</span><span class="rq-t">#'+r.id+" · "+E(ago(r.at))+"</span>"+(t?'<span class="shp-tag '+t[1]+'">'+t[0]+"</span>":'<span class="shp-tag waiting">Waiting</span>')+
+  (isWait(r)?'<div class="rq-b"><button class="btn" type="button" data-id="'+r.id+'" data-a="1">'+(s?"Paid":"Added in Discord")+'</button><button class="btn line" type="button" data-copy="'+E(s?cmd:r.to)+'">'+(s?"Copy /pay":"Copy name")+'</button><button class="btn line" type="button" data-id="'+r.id+'" data-a="0">'+(s?"Deny":"Return coins")+"</button></div>":"")+"</li>"};
+function paint(){const L=q("rq-l");if(!L)return;const s=kind==="shop",all=data[kind];
+  q("rq").querySelectorAll("[data-k]").forEach(b=>{const on=b.dataset.k===kind,n=waiting(b.dataset.k);b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.textContent=(b.dataset.k==="shop"?"Shop money":"Game coins")+(n?" ("+n+")":"")});
+  q("rq-h").textContent=s?"Pay them in game first, then press Paid. Deny puts the money back in their shop balance.":"Add the coins in your Discord bot first, then press Added in Discord. These are for-fun coins, so never pay DonutSMP money or items for them.";
+  if(err[kind])note(err[kind],1);else if(q("rq-m").className==="rq-bad")note("");
+  const f=find.trim().toLowerCase(),R=(all||[]).filter(r=>(st==="all"||(st==="waiting")===isWait(r))&&(!f||(r.user+" "+r.to+" #"+r.id).toLowerCase().includes(f))).sort(SORT[sort][1]);
+  L.innerHTML=R.length?R.map(row).join(""):'<li class="rq-e">'+(!all?(err[kind]?"Nothing to show yet.":"Loading…"):f?"No request matches that.":st==="waiting"?"No requests waiting.":"No requests yet.")+"</li>"}
+const note=(t,bad)=>{const e=q("rq-m");if(e){e.textContent=t;e.className=bad?"rq-bad":""}};
+function tabBtn(){let b=q("wal-tabs").querySelector('[data-t="req"]');
+  if(!window.__owner){if(b)b.remove();data={shop:null,coin:null};return false}
+  if(!b){b=D.createElement("button");b.dataset.t="req";b.type="button";b.setAttribute("aria-pressed","false");b.innerHTML='Requests<span id="rq-n"></span>';b.onclick=()=>wTab("req");q("wal-tabs").appendChild(b)}
+  if(Date.now()-seen>15000)load();badge();return true}
+/* the wallet window calls this on every draw. true = this tab drew itself */
+window.__reqDraw=(B,t)=>{const own=tabBtn(),on=own&&t==="req";q("wal").classList.toggle("rq-on",on);
+  if(!on){if(t==="req")setTimeout(()=>wTab("dep"));return t==="req"}
+  if(q("rq"))return true;
+  B.innerHTML='<div id="rq"><div class="seg" role="group" aria-label="Request type"><button type="button" data-k="shop"></button><button type="button" data-k="coin"></button></div><p class="rq-h" id="rq-h"></p><div class="rq-f"><input class="shp-in" id="rq-q" placeholder="Search name" aria-label="Search name" autocomplete="off" autocapitalize="off" spellcheck="false"><select class="shp-in" id="rq-s" aria-label="Show"><option value="waiting">Waiting</option><option value="closed">Closed</option><option value="all">All</option></select><select class="shp-in" id="rq-o" aria-label="Sort by">'+Object.entries(SORT).map(([k,v])=>'<option value="'+k+'">'+v[0]+"</option>").join("")+'</select></div><p id="rq-m" role="status"></p><ul id="rq-l" aria-label="Requests"></ul></div>';
+  q("rq-q").value=find;q("rq-s").value=st;q("rq-o").value=sort;
+  q("rq-q").oninput=e=>{find=e.target.value;paint()};q("rq-s").onchange=e=>{st=e.target.value;paint()};q("rq-o").onchange=e=>{sort=e.target.value;paint()};
+  q("rq").onclick=async e=>{const k=e.target.closest("[data-k]"),b=e.target.closest("[data-id]");
+    if(k){kind=k.dataset.k;note("");paint();return}if(!b)return;
+    const ok=b.dataset.a==="1",s=kind==="shop",id=+b.dataset.id;if(!ok&&!confirm(s?"Deny withdrawal #"+id+"? The money goes back to their shop balance.":"Return transfer #"+id+"? The coins go back to their game balance."))return;
+    b.closest(".rq-b").querySelectorAll("button").forEach(x=>x.disabled=true);
+    try{await call(s?"shop_order":"coin_transfer_close",s?{p_id:id,p_status:ok?"done":"cancelled"}:{p_id:id,p_done:ok});await load();note(s?(ok?"Marked as paid.":"Denied, money returned."):(ok?"Marked as added.":"Coins returned."));window.__shopRe&&window.__shopRe()}
+    catch(x){await load();note(say(x),1)}};
+  paint();if(Date.now()-seen>3000)load();return true};
+setInterval(()=>{if(window.__owner&&open()&&!D.hidden)load()},20000);
+const iv=setInterval(()=>{if(window.__owner&&window.__navAdd&&window.__acctName){clearInterval(iv);window.__navAdd({id:"nv-req",label:"Requests",order:7.3,icon:'<svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>',onClick:()=>{wOpen();wTab("req")}})}},800);
+})()}catch(e){try{console.error("vf_requests",e)}catch(_){}}
 
 boot();
 })();
