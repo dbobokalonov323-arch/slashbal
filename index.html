@@ -13519,6 +13519,7 @@ const css=D.createElement("style");css.id="shp-css";css.textContent=`
 .shp-mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
 .shp-mini div{padding:11px 14px;border:1px solid var(--line-soft);border-radius:var(--r-md);background:var(--surface-2);min-width:0}
 .shp-mini small{display:block;color:var(--mute);font-size:13px}.shp-mini b{display:block;font:400 20px/1.35 var(--font-display);overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.shp-mini .mny b{color:var(--good)}
+.shp-code{margin-top:18px;padding-top:16px;border-top:1px solid var(--line-soft)}.shp-code .shp-cmd{margin:0 0 8px}.shp-code .shp-in{border:0;border-radius:0;text-transform:uppercase;font-weight:600}.shp-code .shp-in::placeholder{text-transform:none;font-weight:400}#wal .shp-code p{margin:0}.shp-code .shp-cmd button{padding:0 16px}#wal .shp-cm{margin-top:8px;font-weight:600;font-size:14px;color:var(--bad)}#wal .shp-cm.shp-yes{color:var(--good)}.shp-cm:empty{display:none}
 .shp-man{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;margin-bottom:14px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--gold) 10%,transparent);line-height:1.45;font-size:14px}
 .shp-man b{display:block;font-size:15px;color:var(--gold)}
 .shp-w .btn,#shp-dlg .btn.block{width:100%;margin-top:10px}.shp-w label,#shp-dlg label{display:block;margin:0 0 6px;color:var(--mute);font-size:14px;font-weight:500}
@@ -13618,10 +13619,14 @@ function wallet(B,t){
     h+='<div class="shp-man"><span><b>Manual for now</b>The owner checks each request and pays you in game, so it is not instant.</span></div>';
     h+=my.balance>0?'<label for="shp-wa">Amount</label><div class="shp-cmd" style="margin:0 0 12px"><input class="shp-in" id="shp-wa" style="border:0;border-radius:0" placeholder="e.g. 2.5M" autocomplete="off" inputmode="text"><button type="button" data-do="wmax">Max</button></div><div class="shp-sum"><span>You get</span><b id="shp-wg">$0</b></div><div class="shp-sum"><span>Paid to</span><b>'+E(my.mc)+'</b></div><p class="shp-n" style="margin-top:8px">The amount leaves your balance right away, and comes back if the request is denied.</p><p class="shp-err" id="shp-we" role="alert"></p><button class="btn" type="button" data-do="wdgo">Request withdrawal</button>':'<p class="shp-n">'+(w.length?"Your request is waiting for the owner.":"You have no shop money to withdraw.")+"</p>";
     if(w.length)h+='<ul class="shp-l" style="margin-top:16px">'+w.map(ordRow).join("")+"</ul>"}
+  if(t==="dep")h+='<form class="shp-code" id="shp-cd"><label for="shp-ci">Have a code?</label><div class="shp-cmd"><input class="shp-in" id="shp-ci" maxlength="24" placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit">Redeem</button></div><p class="shp-n">Codes give free game coins, not shop money.</p><p class="shp-cm" id="shp-cm" role="status"></p></form>';
   h+="</div>";
   if(walSig!==h||!B.querySelector(".shp-w")){walSig=h;B.innerHTML=h;const f=q("shp-lf");if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector("button");b.disabled=true;try{await rpc("shop_link",{p_name:q("shp-mc").value.trim()});renaming=false;q("shp-mc").blur();await load()}catch(x){toast(x.message);b.disabled=false}}}
   const wa=q("shp-wa");if(wa&&!wa.oninput){wa.oninput=()=>{const v=parse(wa.value);q("shp-wg").textContent=v>=1?full(v):"$0";q("shp-we").textContent=""}}
   coins()}
+D.addEventListener("submit",async e=>{if(e.target.id!=="shp-cd")return;e.preventDefault();
+  const i=q("shp-ci"),m=q("shp-cm"),b=e.target.querySelector("button"),v=i.value.trim();if(!v){m.className="shp-cm";m.textContent="Type a code first.";return}
+  b.disabled=true;m.textContent="";const r=await window.__codeUse(v);b.disabled=false;m.className="shp-cm"+(r.ok?" shp-yes":"");m.textContent=r.text;if(r.ok)i.value="";coins()});
 window.__shopWallet=(B,t)=>{wallet(B,t);if(Date.now()-last>1500)load()};
 const openWal=t=>{wOpen();wTab(t)};
 
@@ -13764,8 +13769,7 @@ const css=D.createElement("style");css.textContent=`
 .pc-i{margin:3px 0 9px;color:var(--mute);font-size:13px}.pc-b{display:flex;gap:7px;flex-wrap:wrap}.pc-b .btn{min-height:38px;padding:0 12px;font-size:13px}
 .pc-w{margin:9px 0 0;color:var(--mute);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 #pc .mbox{width:min(420px,100%)}#pc-i{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);color:var(--ink);font:700 18px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em}
-#pc-i::placeholder{letter-spacing:0;font-weight:400;text-transform:none}#pc .btn{width:100%;margin-top:12px}#pc-m{min-height:22px;margin:12px 0 0;text-align:center;font-weight:600;color:var(--bad)}#pc-m.ok{color:var(--good)}
-.pc-dr{display:block;margin:14px auto 0}
+#pc-i::placeholder{letter-spacing:0;font-weight:400;text-transform:none}#pc .btn{width:100%;margin-top:12px}#pc-m{min-height:22px;margin:12px 0 0;text-align:center;font-weight:600;color:var(--bad)}#pc-m.pc-yes{color:var(--good)}
 `;D.head.appendChild(css);
 
 /* ---------- players: use a code ---------- */
@@ -13773,15 +13777,18 @@ const M=D.createElement("div");M.id="pc";M.className="modal";M.hidden=true;
 M.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pc-t"><div class="mh"><h2 id="pc-t">Redeem a code</h2><button class="icon-btn" type="button" data-x aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><form id="pc-f"><label for="pc-i">Code</label><input id="pc-i" maxlength="24" placeholder="Type your code" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="btn" type="submit">Get coins</button><p id="pc-m" role="status"></p></form></div>';
 D.body.appendChild(M);
 let back=null;const shut=()=>{M.hidden=true;if(back&&back.isConnected)back.focus()};
-function open(c){back=D.activeElement;const m=q("pc-m");m.textContent="";q("pc-i").value=c||"";const dr=q("dr");if(dr)dr.hidden=true;M.hidden=false;q("pc-i").focus()}
+function open(c){back=D.activeElement;const m=q("pc-m");m.textContent="";q("pc-i").value=c||"";M.hidden=false;q("pc-i").focus()}
 M.addEventListener("click",e=>{if(e.target===M||e.target.closest("[data-x]"))shut()});
 M.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape")shut()});
+// one place that uses a code; the wallet's Deposit tab calls it too
+window.__codeUse=async c=>{
+  try{const r=await call("promo_redeem",{p_code:c});
+    if(r&&r.ok){window.__SRV.settle({bal:r.bal});sysLocal("You got "+num(r.amt)+" coins from a code.");try{sfx.cash()}catch(_){}return{ok:true,text:"You got "+num(r.amt)+" coins!"}}
+    try{sfx.error()}catch(_){}return{ok:false,text:(r&&r.msg)||"That did not work."}}
+  catch(x){return{ok:false,text:/promo_codes/.test(say(x))?"Codes are not ready yet. Try again later.":say(x)}}};
 q("pc-f").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(".btn"),m=q("pc-m"),c=q("pc-i").value.trim();if(!c)return;b.disabled=true;m.className="";m.textContent="";
-  try{const r=await call("promo_redeem",{p_code:c});if(r&&r.ok){window.__SRV.settle({bal:r.bal});m.className="ok";m.textContent="You got "+num(r.amt)+" coins!";q("pc-i").value="";sysLocal("You got "+num(r.amt)+" coins from a code.");try{sfx.cash()}catch(_){}}else{m.textContent=(r&&r.msg)||"That did not work.";try{sfx.error()}catch(_){}}}
-  catch(x){m.textContent=/promo_codes/.test(say(x))?"Codes are not ready yet. Try again later.":say(x)}
-  b.disabled=false};
+  const r=await window.__codeUse(c);m.className=r.ok?"pc-yes":"";m.textContent=r.text;if(r.ok)q("pc-i").value="";b.disabled=false};
 nav({id:"nv-code",label:"Redeem code",order:2.5,icon:ICO,onClick:()=>open()});
-D.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dr-open"))setTimeout(()=>{const x=D.querySelector("#dr .mbox");if(x&&!x.querySelector(".pc-dr")){const b=D.createElement("button");b.type="button";b.className="btn line pc-dr";b.textContent="Have a code?";b.onclick=()=>open();x.appendChild(b)}},0)});
 // slashbal.com/#code=NAME opens the box with the code filled in (after signing up, if needed)
 const KEY="sb_code";let asked=false;
 const grab=()=>{const m=/^#code=([A-Za-z0-9_-]{3,24})$/.exec(location.hash);if(!m)return;asked=false;try{sessionStorage.setItem(KEY,m[1].toUpperCase())}catch(_){}try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}};
