@@ -2,5 +2,8 @@
   // Cloudflare settings: serve the files in this folder as the website
   "name": "slashbal",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "." }
+  "assets": { "directory": "." },
+  // the site's own address, plus the free workers.dev link
+  "routes": [{ "pattern": "slashbal.com", "custom_domain": true }],
+  "workers_dev": true
 }
