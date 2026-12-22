@@ -6136,7 +6136,7 @@ const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)
 const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/></svg>';
 const FILTERS=[["all","All"],["coins","Coins"],["people","People"],["rig","Rig"],["tags","Tags"],["chat","Chat"],["owner","Owner"]];
 const TXT={
- give:(a,t,d)=>["gave "+t+" "+d+" coins","$"],take:(a,t,d)=>["took "+d+" coins from "+t,"$"],setbal:(a,t,d)=>["set "+t+"'s balance to "+d,"$"],shop_add:(a,t)=>["added shop money to "+t,"$"],shop_take:(a,t)=>["took shop money from "+t,"$"],shop_set:(a,t)=>["set the shop money of "+t,"$"],rain:(a,t,d)=>["added "+d+" to the rain","~"],
+ give:(a,t,d)=>["gave "+t+" "+d+" coins","$"],take:(a,t,d)=>["took "+d+" coins from "+t,"$"],shop_keys:(a,t)=>["changed the keys of "+t,"$"],code_make:(a,t)=>["made the code "+t,"$"],code_on:(a,t)=>["turned on the code "+t,"$"],code_off:(a,t)=>["turned off the code "+t,"$"],code_del:(a,t)=>["deleted the code "+t,"$"],setbal:(a,t,d)=>["set "+t+"'s balance to "+d,"$"],shop_add:(a,t)=>["added shop money to "+t,"$"],shop_take:(a,t)=>["took shop money from "+t,"$"],shop_set:(a,t)=>["set the shop money of "+t,"$"],rain:(a,t,d)=>["added "+d+" to the rain","~"],
  ban:(a,t)=>["banned "+t,"!"],unban:(a,t)=>["unbanned "+t,"!"],mute:(a,t)=>["muted "+t,"!"],unmute:(a,t)=>["unmuted "+t,"!"],
  mod:(a,t,d)=>[(d==="used a code"?t+" became a moderator with a code":"made "+t+" a moderator"),"M"],unmod:(a,t)=>["removed "+t+" as a moderator","M"],tempmod:(a,t)=>["made "+t+" a temporary moderator","M"],modexpire:(a,t)=>[t+"'s temporary moderator time ended","M"],
  rig:()=>["changed their rig settings","R"],
@@ -6777,7 +6777,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const money=n=>{try{return fmt(Math.floor(Math.abs(+n||0)))}catch(_){return String(Math.floor(Math.abs(+n||0)))}};
 const GN={mines:"Mines",crash:"Crash",dice:"Dice",plinko:"Plinko",limbo:"Limbo",keno:"Keno",coinflip:"Coinflip",hilo:"Hilo",towers:"Towers",balpop:"Balpop",drift:"Drift",blackjack:"Blackjack",cases:"Cases",crossing:"Crossing",roulette:"Roulette",battles:"Case Battles",flips:"Flip Lobbies",rps:"Rock Paper Scissors",jackpot:"Jackpot",sports:"Sports"};
 const gname=g=>GN[g]||String(g||"").replace(/^./,c=>c.toUpperCase());
-const KIND={daily:["Daily reward","gift"],daily_case:["Daily case","gift"],rakeback:["Rakeback","vip"],race:["Daily race prize","trophy"],rain:["Rain","rain"],received:["Received","in"],tip_out:["Tip sent","out"],rain_out:["Added to the rain","out"],referral:["Referral earnings","in"],adjust:["Moderator change","mod"]};
+const KIND={promo:["Code","gift"],daily:["Daily reward","gift"],daily_case:["Daily case","gift"],rakeback:["Rakeback","vip"],race:["Daily race prize","trophy"],rain:["Rain","rain"],received:["Received","in"],tip_out:["Tip sent","out"],rain_out:["Added to the rain","out"],referral:["Referral earnings","in"],adjust:["Moderator change","mod"]};
 const SRV=()=>window.__SRV;
 const navAdd=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)))(it);
 const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-3-1.800-3 1.800-3-1.800L6 20V5a1 1 0 0 1 1-1z"/><path d="M9.500 9h5M9.500 12.500h5"/></svg>';
@@ -13498,6 +13498,7 @@ const css=D.createElement("style");css.id="shp-css";css.textContent=`
 @media(hover:hover){.shp-it:hover .art canvas{transform:translateY(-5px) scale(1.1)}}
 .shp-it .un{position:absolute;z-index:2;right:12px;bottom:8px;font:400 18px/1 var(--font-display);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6)}
 .shp-ed{position:absolute;z-index:4;top:10px;right:10px;min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}.shp-ed:hover{border-color:var(--violet-soft);background:var(--raise)}
+.shp-it .ky{position:absolute;z-index:2;left:12px;top:12px;padding:3px 10px;border-radius:999px;background:var(--gold);color:#241800;font-size:12px;font-weight:700}.shp-kb{min-height:36px!important;padding:0 14px!important;font-size:13px!important}.shp-l li>.shp-rt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}#shp-dlg textarea.shp-in{min-height:130px;padding:12px 14px;resize:vertical;font:14px/1.5 ui-monospace,Consolas,monospace}#shp-dlg .seg{margin:0 0 14px}
 .shp-it .bd2{position:relative;z-index:3;display:flex;flex-direction:column;flex:1;padding:12px 16px 16px;border-top:1px solid var(--line-soft)}
 .shp-it h3{margin:0;font-size:15px;font-weight:600;line-height:1.3;color:var(--ink)}
 .shp-it .pr{margin-top:2px;font:400 21px/1.3 var(--font-display);color:var(--good)}
@@ -13539,7 +13540,7 @@ html[data-guest] .shp-b.cns{display:none}html[data-guest] .shp-two{grid-template
 `;D.head.appendChild(css);
 
 /* ---------- state ---------- */
-let front={items:[],online:false,pay_to:""},my=null,opened="",tab="items",cat="All",find="",sig="",adm=null,atab="orders",ownCode="",renaming=false,err="",busy=false,last=0,walSig="",got=false;
+let front={items:[],online:false,pay_to:""},my=null,opened="",tab="items",cat="All",find="",sig="",adm=null,atab="orders",ownCode="",renaming=false,err="",busy=false,last=0,walSig="",got=false,kItems=new Map(),myKeys=[],noKeys=false;
 const on=()=>{const v=q("v-shop");return !!v&&v.classList.contains("on")},walOn=()=>!q("wal").hidden;
 let tm=0;const box=D.createElement("div");box.id="shp-toast";box.setAttribute("role","status");D.body.appendChild(box);
 const toast=t=>{box.textContent=t;box.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>box.classList.remove("on"),3800)};
@@ -13550,6 +13551,7 @@ async function load(){
   if(!sb||busy)return;busy=true;last=Date.now();
   try{front=await rpc("shop_front")||front;const id=me&&loaded?me.id:"",was=my;
     if(!id){my=null;opened=""}else{if(opened!==id){await rpc("shop_open");opened=id}my=await rpc("shop_me")}
+    if(!noKeys)try{const k=await rpc("shop_key_list");kItems=new Map((k||[]).map(x=>[+x.id,!!x.shared]));myKeys=id&&(kItems.size||myKeys.length||(my&&my.orders.some(o=>o.status==="done")))?await rpc("shop_my_keys")||[]:[]}catch(x){if(/not set up/.test(x.message)){noKeys=true;kItems=new Map();myKeys=[]}}
     err="";got=true;
     if(was&&my&&was.username===my.username){
       if(!was.mc&&my.mc){toast("Linked as "+my.mc+"!");cash()}
@@ -13582,18 +13584,18 @@ function drawTabs(){
   t.hidden=L.length<2;if(t.innerHTML!==h)t.innerHTML=h;q("shp-q").hidden=tab!=="items"}
 function drawItems(B){
   const cats=["All",...new Set(front.items.map(i=>i.cat))];if(!cats.includes(cat))cat="All";
-  const f=find.trim().toLowerCase(),ad=!!(my&&my.admin),s="i"+JSON.stringify([front.items,cat,f,err,got,ad]);if(s===sig)return;sig=s;
+  const f=find.trim().toLowerCase(),ad=!!(my&&my.admin),s="i"+JSON.stringify([front.items,cat,f,err,got,ad,[...kItems]]);if(s===sig)return;sig=s;
   const L=front.items.filter(i=>(cat==="All"||i.cat===cat)&&i.name.toLowerCase().includes(f)).sort((a,b)=>!a.stock-!b.stock);
   B.innerHTML='<div class="shp-cats" role="group" aria-label="Item types">'+cats.map(c=>'<button type="button" class="shp-free" data-c="'+E(c)+'" aria-pressed="'+(c===cat)+'">'+E(c)+"</button>").join("")+'</div><div class="ggrid" id="shp-g"></div>';
   if(cats.length<3)B.firstChild.hidden=true;
   const g=q("shp-g");
   L.forEach((i,n)=>{const d=D.createElement("article");d.className="gt shp-it"+(i.stock?"":" out");d.style.setProperty("--a",/^#[0-9a-f]{6}$/i.test(i.tint)?i.tint+"88":"rgba(139,147,167,.5)");d.style.setProperty("--i",Math.min(n,10));
-    d.innerHTML='<div class="art">'+(String(i.unit)!=="1"?'<b class="un">'+E(i.unit)+"</b>":"")+'</div><div class="bd2"><h3>'+E(i.name)+'</h3><div class="pr" title="'+full(i.price)+'">'+short(i.price)+'</div><div class="st">'+(i.stock?i.stock+" in stock":"Sold out")+'</div><button class="btn'+(i.stock?"":" line")+'" type="button" '+(i.stock?"":"disabled")+' aria-label="Buy '+E(i.name)+'">'+(i.stock?"Buy":"Sold out")+"</button></div>";
+    d.innerHTML='<div class="art">'+(kItems.has(+i.id)?'<b class="ky">Key</b>':"")+(String(i.unit)!=="1"?'<b class="un">'+E(i.unit)+"</b>":"")+'</div><div class="bd2"><h3>'+E(i.name)+'</h3><div class="pr" title="'+full(i.price)+'">'+short(i.price)+'</div><div class="st">'+(i.stock?(kItems.has(+i.id)?"You get a key right away":i.stock+" in stock"):"Sold out")+'</div><button class="btn'+(i.stock?"":" line")+'" type="button" '+(i.stock?"":"disabled")+' aria-label="Buy '+E(i.name)+'">'+(i.stock?"Buy":"Sold out")+"</button></div>";
     d.firstChild.prepend(pic(i.icon,/^#[0-9a-f]{6}$/i.test(i.tint)?i.tint:"#8b93a7"));d.querySelector("button").onclick=()=>buy(i);if(ad){const e=D.createElement("button");e.type="button";e.className="shp-ed";e.textContent="Edit";e.setAttribute("aria-label","Edit "+i.name);e.onclick=()=>editItem(i);d.firstChild.appendChild(e)}g.appendChild(d)});
   if(!L.length){g.className="";g.innerHTML='<p class="shp-e">'+E(err||(!got?"Loading items…":front.items.length?"Nothing matches. Try another search.":"No items yet."))+"</p>"}}
 const ST={waiting:"Waiting",done:"Delivered",cancelled:"Cancelled"};
-const ordRow=o=>{const w=o.item===WD;return'<li><span>'+(w?"Withdrawal":E(o.item)+(o.qty>1?" × "+o.qty:""))+"<small>#"+o.id+" · "+full(o.total)+'</small></span><span class="shp-tag '+E(o.status)+'">'+(w?({waiting:"Waiting for owner",done:"Paid",cancelled:"Denied, money returned"})[o.status]:ST[o.status]||"")+"</span></li>"};
-function drawOrders(B){const s="o"+JSON.stringify(my&&my.orders);if(s===sig)return;sig=s;const L=(my&&my.orders)||[];B.innerHTML=L.length?'<ul class="shp-l">'+L.map(ordRow).join("")+"</ul>":'<p class="shp-e">No orders yet. Items you buy show up here.</p>'}
+const ordRow=o=>{const w=o.item===WD;return'<li><span>'+(w?"Withdrawal":E(o.item)+(o.qty>1?" × "+o.qty:""))+"<small>#"+o.id+(o.old?"":" · "+full(o.total))+'</small></span><span class="shp-rt">'+(myKeys.some(k=>+k.order===+o.id)?'<button class="btn line shp-kb" type="button" data-key="'+o.id+'">Show key</button>':"")+'<span class="shp-tag '+E(o.status)+'">'+(w?({waiting:"Waiting for owner",done:"Paid",cancelled:"Denied, money returned"})[o.status]:ST[o.status]||"")+"</span></span></li>"};
+function drawOrders(B){const s="o"+JSON.stringify([my&&my.orders,myKeys]);if(s===sig)return;sig=s;const L=[...((my&&my.orders)||[])],has=new Set(L.map(o=>+o.id));myKeys.forEach(k=>{if(!has.has(+k.order))L.push({id:k.order,item:k.item,qty:1,total:0,status:"done",old:1})});B.innerHTML=L.length?'<ul class="shp-l">'+L.map(ordRow).join("")+"</ul>":'<p class="shp-e">No orders yet. Items you buy show up here.</p>'}
 function draw(){
   const c=q("shp-chip");if(c){c.hidden=!my;if(my){c.textContent=short(my.balance);c.title="Shop money: "+full(my.balance)}}
   if(on()){drawTwo();drawTabs();const B=q("shp-body");if(tab==="orders")drawOrders(B);else if(tab==="manage"){if(sig!=="m"){sig="m";B.innerHTML='<p class="shp-e">Loading…</p>';loadAdm()}}else drawItems(B)}
@@ -13632,17 +13634,39 @@ function buy(i){
   if(!ready())return ask("reg","Create a free account to buy items.");
   if(!my)return toast(err||"One moment, still loading.");
   if(!my.mc){openWal("dep");return toast("Link your Minecraft account first.")}
+  const ky=kItems.has(+i.id),one=kItems.get(+i.id)===true;
   back=D.activeElement;q("shp-dh").textContent=i.name;M.hidden=false;
-  q("shp-db").innerHTML='<form id="shp-bf"><label for="shp-n">How many'+(String(i.unit)!=="1"?" (each is "+E(i.unit)+")":"")+'</label><input class="shp-in" id="shp-n" type="number" inputmode="numeric" min="1" max="'+Math.min(1000,i.stock)+'" value="1" required><div style="margin-top:16px"><div class="shp-sum"><span>Total</span><b id="shp-t"></b></div><div class="shp-sum"><span>Shop money after</span><b id="shp-a"></b></div><div class="shp-sum"><span>Handed to</span><b>'+E(my.mc)+'</b></div></div><p class="shp-err" id="shp-be" role="alert"></p><div class="shp-r2"><button class="btn" type="submit">Buy</button><button class="btn line" type="button" data-x>Cancel</button></div></form>';
+  q("shp-db").innerHTML='<form id="shp-bf"><label for="shp-n">How many'+(String(i.unit)!=="1"?" (each is "+E(i.unit)+")":"")+'</label><input class="shp-in" id="shp-n" type="number" inputmode="numeric" min="1" max="'+(one?1:Math.min(1000,i.stock))+'" value="1" '+(one?"readonly ":"")+'required><div style="margin-top:16px"><div class="shp-sum"><span>Total</span><b id="shp-t"></b></div><div class="shp-sum"><span>Shop money after</span><b id="shp-a"></b></div><div class="shp-sum"><span>'+(ky?"You get":"Handed to")+'</span><b>'+(ky?"A key, right away":E(my.mc))+'</b></div></div>'+(ky?'<p class="shp-n" style="margin-top:8px">You see the key as soon as you buy it, so it can not be returned.</p>':"")+'<p class="shp-err" id="shp-be" role="alert"></p><div class="shp-r2"><button class="btn" type="submit">Buy</button><button class="btn line" type="button" data-x>Cancel</button></div></form>';
   const n=q("shp-n"),b=q("shp-bf").querySelector(".btn"),up=()=>{const k=Math.floor(+n.value)||0,t=i.price*k;q("shp-t").textContent=full(t);q("shp-a").textContent=my.balance>=t?full(my.balance-t):"Not enough";b.disabled=k<1||k>i.stock||my.balance<t};n.oninput=up;up();n.focus();
-  q("shp-bf").onsubmit=async e=>{e.preventDefault();b.disabled=true;try{const r=await rpc("shop_buy",{p_item:i.id,p_qty:Math.floor(+n.value)});shut();cash();toast("Order #"+r.order+" placed.");await load()}catch(x){q("shp-be").textContent=x.message;b.disabled=false}}}
+  q("shp-bf").onsubmit=async e=>{e.preventDefault();b.disabled=true;try{const r=await rpc("shop_buy",{p_item:i.id,p_qty:Math.floor(+n.value)});shut();cash();toast(ky?"Bought! Here is your key.":"Order #"+r.order+" placed.");await load();if(ky)showKey(r.order)}catch(x){q("shp-be").textContent=x.message;b.disabled=false}}}
 
 // owner: change name, price and stock right from the item card
 function editItem(i){
   back=D.activeElement;q("shp-dh").textContent="Edit item";M.hidden=false;
-  q("shp-db").innerHTML='<form id="shp-ef"><label for="se1">Name</label><input class="shp-in" id="se1" value="'+E(i.name)+'" required><label for="se2" style="margin-top:14px">Price (like 2.5M)</label><input class="shp-in" id="se2" value="'+short(i.price).slice(1)+'" required><label for="se3" style="margin-top:14px">Stock</label><input class="shp-in" id="se3" type="number" min="0" value="'+E(i.stock)+'"><div class="shp-sum" style="margin-top:16px"><span>New price</span><b id="se4"></b></div><p class="shp-err" id="se5" role="alert"></p><div class="shp-r2"><button class="btn" type="submit">Save</button><button class="btn line" type="button" data-x>Cancel</button></div></form>';
+  q("shp-db").innerHTML='<form id="shp-ef"><label for="se1">Name</label><input class="shp-in" id="se1" value="'+E(i.name)+'" required><label for="se2" style="margin-top:14px">Price (like 2.5M)</label><input class="shp-in" id="se2" value="'+short(i.price).slice(1)+'" required><label for="se3" style="margin-top:14px">Stock</label><input class="shp-in" id="se3" type="number" min="0" value="'+E(i.stock)+'"><div class="shp-sum" style="margin-top:16px"><span>New price</span><b id="se4"></b></div><p class="shp-err" id="se5" role="alert"></p><div class="shp-r2"><button class="btn" type="submit">Save</button><button class="btn line" type="button" data-x>Cancel</button></div><button class="btn line block" type="button" id="se6">'+(kItems.has(+i.id)?"Change the key buyers get":"Give buyers a key")+'</button></form>';
+  q("se6").onclick=()=>keySetup(i);
   const pr=q("se2"),st=pr.value,b=q("shp-ef").querySelector(".btn"),val=()=>pr.value.trim()===st?+i.price:parse(pr.value),up=()=>{const v=val();q("se4").textContent=v>=1?full(v):"Not a price";b.disabled=!(v>=1)};pr.oninput=up;up();pr.focus();pr.select();
   q("shp-ef").onsubmit=async e=>{e.preventDefault();b.disabled=true;try{await rpc("shop_item",{p:{id:String(i.id),name:q("se1").value.trim(),unit:String(i.unit),price:String(val()),stock:q("se3").value||"0",active:"true"}});shut();toast("Saved.");await load()}catch(x){q("se5").textContent=x.message;b.disabled=false}}}
+
+// a player's own key, after buying or from My orders
+function showKey(id){const k=myKeys.find(x=>+x.order===+id);if(!k)return toast("Your key is in My orders.");
+  if(M.hidden)back=D.activeElement;q("shp-dh").textContent=k.item;M.hidden=false;
+  q("shp-db").innerHTML='<p>'+(k.keys.length>1?"Your keys:":"Your key:")+"</p>"+k.keys.map(cmd).join("")+'<p class="shp-n">Keep it private. You can always find it again in Shop, under My orders.</p><button class="btn block" type="button" data-x>Done</button>'}
+
+// owner: choose what key an item gives
+async function keySetup(i){
+  if(M.hidden)back=D.activeElement;q("shp-dh").textContent="Keys for "+i.name;M.hidden=false;const B=q("shp-db");B.innerHTML='<p class="shp-n">Loading…</p>';
+  let a,mode;try{a=await rpc("shop_keys_admin",{p_item:+i.id})}catch(x){B.innerHTML='<p class="shp-n">'+E(/not set up/.test(x.message)?"One database step is left: run shop_keys.sql in Supabase to turn this on.":x.message)+"</p>";return}
+  mode=a.on&&a.shared===null?"list":"shared";
+  const save=async(m,k,t)=>{const e=q("sk-e"),bs=B.querySelectorAll("button");bs.forEach(b=>b.disabled=true);try{a=await rpc("shop_keys_save",{p_item:+i.id,p_mode:m,p_keys:k||[]});toast(t(a));noKeys=false;await load();if(tab==="manage")await loadAdm();paint()}catch(x){e.textContent=x.message;bs.forEach(b=>b.disabled=false)}};
+  const paint=()=>{const L=mode==="list";B.innerHTML='<p class="shp-n">'+(a.on?"Buyers get the key right after they buy. Sold so far: "+a.sold+".":"This is a normal item now. Save a key here and buyers get it right after they buy.")+'</p><div class="seg" role="group" aria-label="Kind of key"><button type="button" class="'+(L?"":"on")+'" data-m="shared" aria-pressed="'+!L+'">Same key for all</button><button type="button" class="'+(L?"on":"")+'" data-m="list" aria-pressed="'+L+'">One key each</button></div>'+
+    (L?'<label for="sk-k">Add keys, one per line</label><textarea class="shp-in" id="sk-k" spellcheck="false" autocomplete="off"></textarea><p class="shp-n" style="margin-top:8px">'+a.left+" unsold "+(a.left===1?"key":"keys")+" now. Each key is sold once, and the stock follows this number.</p>":'<label for="sk-k">Key every buyer gets</label><input class="shp-in" id="sk-k" maxlength="300" spellcheck="false" autocomplete="off" value="'+E(a.shared||"")+'"><p class="shp-n" style="margin-top:8px">Each player can buy it once. Set the stock to how many you want to sell.</p>')+
+    '<p class="shp-err" id="sk-e" role="alert"></p><div class="shp-r2"><button class="btn" type="button" id="sk-s">'+(L?"Add keys":"Save key")+'</button><button class="btn line" type="button" data-x>Close</button></div>'+(a.on?'<button class="btn line block" type="button" id="sk-o">Stop giving keys</button>':"")+(L&&a.left?'<button class="btn line block" type="button" id="sk-c">Remove unsold keys</button>':"");
+    B.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{mode=b.dataset.m;paint()});
+    q("sk-s").onclick=()=>{const k=q("sk-k").value.split(L?/\r?\n/:/$^/).map(x=>x.trim()).filter(Boolean);if(!k.length){q("sk-e").textContent=L?"Paste at least one key.":"Enter the key first.";return}save(mode,k,r=>L?r.n+(r.n===1?" key":" keys")+" added.":"Key saved.")};
+    if(q("sk-o"))q("sk-o").onclick=()=>save("off",[],()=>"This is a normal item again.");
+    if(q("sk-c"))q("sk-c").onclick=()=>{if(confirm("Remove all "+a.left+" unsold keys from "+i.name+"?"))save("clear",[],r=>r.n+" keys removed.")}};
+  paint()}
 
 /* ---------- owner pages (the database checks every call again) ---------- */
 async function loadAdm(){try{adm=await rpc("shop_admin");if(tab==="manage"&&on())drawAdm()}catch(x){toast(x.message)}}
@@ -13658,8 +13682,9 @@ function drawAdm(){
     A.querySelectorAll("[data-x2]").forEach(b=>b.onclick=()=>{if(confirm((w?"Deny withdrawal #":"Cancel order #")+b.dataset.x2+"? The money goes back to their shop balance."))run(b,"shop_order",{p_id:+b.dataset.x2,p_status:"cancelled"},"Done, money returned.")})}
   else if(atab==="ppl")drawPpl(A);
   else if(atab==="items"){
-    A.innerHTML='<div class="card"><h2>Items</h2><p class="shp-n">Stock is how many you actually have to hand over. At 0 it shows as sold out. Prices can be typed like 2.5M.</p>'+T(["Item","Each is","Price","Stock","Show",""],adm.items.map(i=>'<tr data-i="'+E(i.id)+'"><td><input class="shp-in" value="'+E(i.name)+'" aria-label="Name"></td><td><input class="shp-in s" value="'+E(i.unit)+'" aria-label="Each is"></td><td><input class="shp-in n" value="'+short(i.price).slice(1)+'" data-p="'+E(i.price)+'" aria-label="Price"></td><td><input class="shp-in s" type="number" min="0" value="'+E(i.stock)+'" aria-label="Stock"></td><td><input type="checkbox" '+(i.active?"checked":"")+' aria-label="Show in shop" style="width:22px;height:22px;accent-color:var(--violet)"></td><td><button class="btn" type="button">Save</button></td></tr>'))+'</div><div class="card"><h2>Add an item</h2><form class="shp-add" id="shp-ni"><div><label for="sn1">Name</label><input class="shp-in" id="sn1" required></div><div><label for="sn2">Each is</label><input class="shp-in" id="sn2" value="1"></div><div><label for="sn3">Price</label><input class="shp-in" id="sn3" placeholder="2.5M" required></div><div><label for="sn4">Stock</label><input class="shp-in" id="sn4" type="number" min="0" value="0"></div><div><label for="sn5">Type</label><select class="shp-in" id="sn5">'+[...new Set([...adm.items.map(i=>i.cat),"Other"])].map(c=>"<option>"+E(c)+"</option>").join("")+'</select></div><div><label for="sn6">Picture</label><select class="shp-in" id="sn6">'+Object.keys(P).map(k=>"<option"+(k==="block"?" selected":"")+">"+k+"</option>").join("")+'</select></div><div><label for="sn7">Color</label><input class="shp-in" id="sn7" type="color" value="#8b93a7" style="padding:4px"></div><button class="btn" type="submit">Add</button></form></div>';
+    A.innerHTML='<div class="card"><h2>Items</h2><p class="shp-n">Stock is how many you actually have to hand over. At 0 it shows as sold out. Prices can be typed like 2.5M.</p>'+T(["Item","Each is","Price","Stock","Show",""],adm.items.map(i=>'<tr data-i="'+E(i.id)+'"><td><input class="shp-in" value="'+E(i.name)+'" aria-label="Name"></td><td><input class="shp-in s" value="'+E(i.unit)+'" aria-label="Each is"></td><td><input class="shp-in n" value="'+short(i.price).slice(1)+'" data-p="'+E(i.price)+'" aria-label="Price"></td><td><input class="shp-in s" type="number" min="0" value="'+E(i.stock)+'" aria-label="Stock"></td><td><input type="checkbox" '+(i.active?"checked":"")+' aria-label="Show in shop" style="width:22px;height:22px;accent-color:var(--violet)"></td><td><div class="acts2"><button class="btn" type="button">Save</button><button class="btn line" type="button" data-ks="'+E(i.id)+'">Keys</button></div></td></tr>'))+'</div><div class="card"><h2>Add an item</h2><form class="shp-add" id="shp-ni"><div><label for="sn1">Name</label><input class="shp-in" id="sn1" required></div><div><label for="sn2">Each is</label><input class="shp-in" id="sn2" value="1"></div><div><label for="sn3">Price</label><input class="shp-in" id="sn3" placeholder="2.5M" required></div><div><label for="sn4">Stock</label><input class="shp-in" id="sn4" type="number" min="0" value="0"></div><div><label for="sn5">Type</label><select class="shp-in" id="sn5">'+[...new Set([...adm.items.map(i=>i.cat),"Other"])].map(c=>"<option>"+E(c)+"</option>").join("")+'</select></div><div><label for="sn6">Picture</label><select class="shp-in" id="sn6">'+Object.keys(P).map(k=>"<option"+(k==="block"?" selected":"")+">"+k+"</option>").join("")+'</select></div><div><label for="sn7">Color</label><input class="shp-in" id="sn7" type="color" value="#8b93a7" style="padding:4px"></div><button class="btn" type="submit">Add</button></form></div>';
     A.querySelectorAll("tr[data-i]").forEach(r=>{const[nm,u,p,s,a]=r.querySelectorAll("input"),b=r.querySelector("button");b.onclick=()=>{const pr=p.value.trim()===p.defaultValue?+p.dataset.p:parse(p.value);if(!(pr>=1))return toast("That price does not look right.");run(b,"shop_item",{p:{id:r.dataset.i,name:nm.value,unit:u.value,price:String(pr),stock:s.value||"0",active:String(a.checked)}},"Saved.")}});
+    A.querySelectorAll("[data-ks]").forEach(b=>b.onclick=()=>{const i=adm.items.find(x=>String(x.id)===b.dataset.ks);if(i)keySetup(i)});
     q("shp-ni").onsubmit=e=>{e.preventDefault();const pr=parse(q("sn3").value);if(!(pr>=1))return toast("That price does not look right.");run(e.target.querySelector(".btn"),"shop_item",{p:{name:q("sn1").value,unit:q("sn2").value,price:String(pr),stock:q("sn4").value||"0",cat:q("sn5").value,icon:q("sn6").value,tint:q("sn7").value}},"Added.")}}
   else{
     A.innerHTML='<div class="card"><h2>Who gets paid</h2><p class="shp-n">Players pay this account, so it has to be the one you play on while the watcher runs.</p><p>Players pay: <b>'+E(adm.pay_to||"nobody yet")+"</b></p>"+(ownCode?'<form class="shp-add" id="shp-pf"><div><label for="spt">New name</label><input class="shp-in" id="spt" maxlength="17" value="'+E(adm.pay_to||"")+'" autocapitalize="off" spellcheck="false" required></div><button class="btn" type="submit">Save</button><button class="btn line" type="button" id="shp-pl">Lock</button></form>':'<form class="shp-add" id="shp-cf"><div><label for="scc">Owner code to change it</label><input class="shp-in" id="scc" type="password" autocomplete="off" required></div><button class="btn" type="submit">Unlock</button></form>')+'<p class="shp-dot'+(front.online?" on":"")+'">'+(front.online?"The payment watcher is running":"The payment watcher is not running. Start it on your computer.")+'</p></div><div class="card"><h2>Payments without an account</h2><p class="shp-n">Someone paid you but had not linked that name. Type their username to add the money to them, or pay it back in game.</p>'+(adm.lost.length?T(["From","Amount","Username",""],adm.lost.map((x,k)=>"<tr><td><b>"+E(x.mc_name)+'</b><br><span class="shp-n">'+E(new Date(x.created_at).toLocaleString())+"</span></td><td>"+full(x.amount)+'</td><td><input class="shp-in" aria-label="Username"></td><td><button class="btn" type="button" data-m="'+k+'">Add to them</button></td></tr>')):'<p class="shp-e">None.</p>')+"</div>";
@@ -13703,6 +13728,7 @@ window.__shopCmd=async(c,p)=>{
 q("shp-q").oninput=e=>{find=e.target.value;if(tab==="items")drawItems(q("shp-body"))};
 q("shp-tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;sig="";ownCode="";draw()};
 q("shp-body").addEventListener("click",e=>{const c=e.target.closest("[data-c]"),a=e.target.closest("[data-a]");if(c){cat=c.dataset.c;drawItems(q("shp-body"))}else if(a){atab=a.dataset.a;ownCode="";loadAdm()}});
+D.addEventListener("click",e=>{const k=e.target.closest("[data-key]");if(k)showKey(k.dataset.key)});
 D.addEventListener("click",async e=>{const c=e.target.closest("[data-copy]"),d=e.target.closest("#v-shop [data-do],#wal [data-do]");
   if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent="Copied"}catch(_){c.textContent="Select it"}setTimeout(()=>{c.textContent="Copy"},1600);return}
   if(!d)return;const k=d.dataset.do;
@@ -13720,6 +13746,74 @@ let seen="";setInterval(()=>{if(D.hidden||!sb)return;const id=ready()?me.id:"";i
 const byHash=()=>{if(location.hash==="#shop")openShop()};addEventListener("hashchange",byHash);setTimeout(byHash,400);
 window.__shopOpen=openShop;
 })()}catch(e){try{console.error("vf_shop",e)}catch(_){}}
+
+// ---------- Coin codes: the owner makes them in Owner tools, players use them once each (site only; accounts closure) ----------
+try{(()=>{
+const D=document,q=i=>D.getElementById(i);
+const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const num=n=>{try{return fmt(Math.floor(+n||0))}catch(_){return String(Math.floor(+n||0))}};
+const say=x=>{const m=String((x&&x.message)||x||"Something went wrong.");return/newest SQL/.test(m)?"One database step is left: run promo_codes.sql in Supabase.":m};
+const call=(f,a)=>window.__SRV.call(f,a),nav=it=>(window.__navAdd||(x=>(window.__navQ=window.__navQ||[]).push(x)))(it);
+const ICO='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3.500a1.500 1.500 0 0 0 0 3V17H4v-3.500a1.500 1.500 0 0 0 0-3z"/><path d="M14 7v2M14 11v2M14 15v2"/></svg>';
+const css=D.createElement("style");css.textContent=`
+.pc-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.pc-f label span,#pc label{display:block;margin-bottom:5px;color:var(--mute);font-size:13px;font-weight:500}
+.pc-f .mt-in{width:100%;min-width:0;flex:none}.pc-f .btn{grid-column:1/-1}
+.pc-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-height:380px;overflow:auto}
+.pc-l li{padding:11px 12px;border:1px solid var(--line-soft,var(--line));border-radius:12px;background:var(--bg);min-width:0}.pc-l .none{border:0;background:none;color:var(--mute);padding:4px 2px}
+.pc-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pc-h code{font:700 15px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.pc-h em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:var(--mute)}.pc-h em.on{color:var(--good)}
+.pc-i{margin:3px 0 9px;color:var(--mute);font-size:13px}.pc-b{display:flex;gap:7px;flex-wrap:wrap}.pc-b .btn{min-height:38px;padding:0 12px;font-size:13px}
+.pc-w{margin:9px 0 0;color:var(--mute);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#pc .mbox{width:min(420px,100%)}#pc-i{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);color:var(--ink);font:700 18px ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em}
+#pc-i::placeholder{letter-spacing:0;font-weight:400;text-transform:none}#pc .btn{width:100%;margin-top:12px}#pc-m{min-height:22px;margin:12px 0 0;text-align:center;font-weight:600;color:var(--bad)}#pc-m.ok{color:var(--good)}
+.pc-dr{display:block;margin:14px auto 0}
+`;D.head.appendChild(css);
+
+/* ---------- players: use a code ---------- */
+const M=D.createElement("div");M.id="pc";M.className="modal";M.hidden=true;
+M.innerHTML='<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pc-t"><div class="mh"><h2 id="pc-t">Redeem a code</h2><button class="icon-btn" type="button" data-x aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><form id="pc-f"><label for="pc-i">Code</label><input id="pc-i" maxlength="24" placeholder="Type your code" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button class="btn" type="submit">Get coins</button><p id="pc-m" role="status"></p></form></div>';
+D.body.appendChild(M);
+let back=null;const shut=()=>{M.hidden=true;if(back&&back.isConnected)back.focus()};
+function open(c){back=D.activeElement;const m=q("pc-m");m.textContent="";q("pc-i").value=c||"";const dr=q("dr");if(dr)dr.hidden=true;M.hidden=false;q("pc-i").focus()}
+M.addEventListener("click",e=>{if(e.target===M||e.target.closest("[data-x]"))shut()});
+M.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Escape")shut()});
+q("pc-f").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(".btn"),m=q("pc-m"),c=q("pc-i").value.trim();if(!c)return;b.disabled=true;m.className="";m.textContent="";
+  try{const r=await call("promo_redeem",{p_code:c});if(r&&r.ok){window.__SRV.settle({bal:r.bal});m.className="ok";m.textContent="You got "+num(r.amt)+" coins!";q("pc-i").value="";sysLocal("You got "+num(r.amt)+" coins from a code.");try{sfx.cash()}catch(_){}}else{m.textContent=(r&&r.msg)||"That did not work.";try{sfx.error()}catch(_){}}}
+  catch(x){m.textContent=/promo_codes/.test(say(x))?"Codes are not ready yet. Try again later.":say(x)}
+  b.disabled=false};
+nav({id:"nv-code",label:"Redeem code",order:2.5,icon:ICO,onClick:()=>open()});
+D.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#dr-open"))setTimeout(()=>{const x=D.querySelector("#dr .mbox");if(x&&!x.querySelector(".pc-dr")){const b=D.createElement("button");b.type="button";b.className="btn line pc-dr";b.textContent="Have a code?";b.onclick=()=>open();x.appendChild(b)}},0)});
+// slashbal.com/#code=NAME opens the box with the code filled in (after signing up, if needed)
+const KEY="sb_code";let asked=false;
+const grab=()=>{const m=/^#code=([A-Za-z0-9_-]{3,24})$/.exec(location.hash);if(!m)return;asked=false;try{sessionStorage.setItem(KEY,m[1].toUpperCase())}catch(_){}try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}};
+grab();addEventListener("hashchange",grab);
+setInterval(()=>{let c="";try{c=sessionStorage.getItem(KEY)||""}catch(_){}if(!c)return;
+  if(me&&loaded){try{sessionStorage.removeItem(KEY)}catch(_){}open(c)}
+  else if(!asked&&D.documentElement.hasAttribute("data-guest")){asked=true;window.__guestMsg="Create a free account to use code "+c+".";form("reg")}},600);
+
+/* ---------- owner: make and manage codes (the database checks every call again) ---------- */
+let list=[],who={};
+const post=c=>"Use code **"+c.code+"** on SlashBal for "+num(c.amt)+" free game coins!"+(c.max?" First "+c.max+(c.max===1?" person":" people")+" only.":"")+(c.exp?" Ends <t:"+Math.floor(c.exp/1000)+":R>.":"")+"\nhttps://slashbal.com/#code="+c.code;
+const note=(t,bad)=>{const e=q("pc-st");if(!e)return;e.textContent=t;e.className="mt-st"+(bad?" bad":"")};
+const state=c=>c.exp&&c.exp<=Date.now()?"Ended":c.max&&c.uses>=c.max?"Used up":c.active?"On":"Off";
+function paint(){const u=q("pc-l");if(!u)return;
+  u.innerHTML=list.length?list.map((c,k)=>{const s=state(c);return'<li><div class="pc-h"><code>'+E(c.code)+'</code><em class="'+(s==="On"?"on":"")+'">'+s+'</em></div><div class="pc-i">'+num(c.amt)+" coins each · used "+c.uses+(c.max?" of "+c.max:"")+(c.exp?" · ends "+E(new Date(c.exp).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})):"")+'</div><div class="pc-b"><button class="btn line" type="button" data-k="'+k+'" data-a="copy">Copy code</button><button class="btn line" type="button" data-k="'+k+'" data-a="post">Copy Discord post</button><button class="btn line" type="button" data-k="'+k+'" data-a="who">Who used it</button><button class="btn line" type="button" data-k="'+k+'" data-a="flip">'+(c.active?"Turn off":"Turn on")+'</button><button class="btn line" type="button" data-k="'+k+'" data-a="del">Delete</button></div>'+(who[c.code]?'<p class="pc-w">'+(who[c.code].length?who[c.code].map(E).join(", "):"Nobody yet.")+"</p>":"")+"</li>"}).join(""):'<li class="none">No codes yet.</li>'}
+async function load(){try{list=await call("promo_list")||[];paint()}catch(x){note(say(x),1)}}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);note(m)}catch(_){prompt("Copy this:",t)}}
+function card(){const st=q("ow-st");if(!st||q("pc-card"))return;const d=D.createElement("div");d.className="mt-card";d.id="pc-card";
+  d.innerHTML='<b>Coin codes</b><small>Make a code for free game coins and share it, like in your Discord. Each account can use a code once.</small><form class="pc-f" id="pc-n"><label><span>Code (empty = random)</span><input class="mt-in" id="pc-c" maxlength="24" placeholder="DISCORD" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><label><span>Coins per use</span><input class="mt-in" id="pc-a" placeholder="5k" autocomplete="off" required></label><label><span>How many uses (empty = no limit)</span><input class="mt-in" id="pc-u" type="number" min="1" max="1000000" inputmode="numeric" placeholder="50"></label><label><span>Ends</span><select class="mt-in" id="pc-e"><option value="">Never</option><option value="1">In 1 hour</option><option value="6">In 6 hours</option><option value="24">In 1 day</option><option value="72">In 3 days</option><option value="168">In 7 days</option><option value="720">In 30 days</option></select></label><button class="btn" type="submit">Make code</button></form><div class="mt-st" id="pc-st" role="status" aria-live="polite"></div><ul class="pc-l" id="pc-l" aria-label="Your codes"></ul>';
+  st.after(d);
+  q("pc-n").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector(".btn"),a=parseAmt(q("pc-a").value),u=q("pc-u").value.trim(),h=q("pc-e").value;
+    if(!(a>=1)){note("Type how many coins each use gives, like 5k.",1);return}
+    b.disabled=true;try{const r=await call("promo_make",{p_code:q("pc-c").value.trim(),p_amt:Math.floor(a),p_max:u?Math.floor(+u):null,p_hours:h?+h:null});q("pc-c").value="";note("Code "+r.code+" is ready to share.");await load()}catch(x){note(say(x),1)}b.disabled=false};
+  q("pc-l").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;const c=list[+b.dataset.k],a=b.dataset.a;if(!c)return;
+    if(a==="copy")return copy(c.code,"Copied "+c.code+".");if(a==="post")return copy(post(c),"Copied. Paste it in your Discord.");
+    try{if(a==="who"){if(who[c.code])delete who[c.code];else who[c.code]=await call("promo_who",{p_code:c.code})||[];paint();return}
+      if(a==="del"&&!confirm("Delete "+c.code+"? Players keep the coins they already got."))return;
+      b.disabled=true;if(a==="flip")await call("promo_set",{p_code:c.code,p_on:!c.active});else if(a==="del"){await call("promo_delete",{p_code:c.code});delete who[c.code]}
+      note(a==="del"?"Deleted "+c.code+".":c.code+" is now "+(c.active?"off":"on")+".");await load()}catch(x){note(say(x),1);b.disabled=false}}}
+const was=window.__ownerOpen;window.__ownerOpen=function(){was&&was.apply(this,arguments);who={};card();load()};
+const iv=setInterval(()=>{if(window.__owner&&window.__acctName){clearInterval(iv);nav({id:"nv-codes",label:"Coin codes",order:7.4,icon:ICO,onClick:()=>window.__ownerOpen()})}},800);
+})()}catch(e){try{console.error("vf_codes",e)}catch(_){}}
 
 boot();
 })();
